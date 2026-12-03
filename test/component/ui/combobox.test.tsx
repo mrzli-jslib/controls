@@ -1,4 +1,4 @@
-import { Fragment, useRef } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
@@ -246,6 +246,84 @@ describe('combobox', () => {
           expect(document.querySelector('[data-slot="combobox-content"]')).toBeNull();
         });
       }
+    });
+
+    describe('when it opens on a picked item', () => {
+      // The names of the options shown, in their order.
+      function optionNames(): readonly string[] {
+        return [...document.querySelectorAll('[role="option"]')].map(
+          (option) => option.textContent,
+        );
+      }
+
+      it('shows every item until the user types', async () => {
+        const screen = await render(<Tickers defaultValue='MSFT' />);
+        const input = screen.getByPlaceholder('Symbol');
+        await input.click();
+        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await userEvent.keyboard('{Backspace}');
+        await expect.poll(() => optionNames()).toStrictEqual(['MSFT']);
+      });
+
+      it('shows every item for a value that the caller keeps', async () => {
+        function Kept() {
+          const [value, setValue] = useState<string | null>('AMZN');
+          return (
+            <Combobox items={TICKERS} value={value} onValueChange={setValue}>
+              <ComboboxInput placeholder='Symbol' />
+              <ComboboxContent>
+                <ComboboxList>
+                  {(ticker: string) => (
+                    <ComboboxItem key={ticker} value={ticker}>
+                      {ticker}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+          );
+        }
+        const screen = await render(<Kept />);
+        await screen.getByPlaceholder('Symbol').click();
+        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await screen.getByRole('option', { name: 'NVDA' }).click();
+        await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+        await screen.getByPlaceholder('Symbol').click();
+        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+      });
+
+      it('shows every item for a value it keeps itself, after a pick', async () => {
+        const screen = await render(<Tickers />);
+        await userEvent.fill(screen.getByPlaceholder('Symbol'), 'nv');
+        await screen.getByRole('option', { name: 'NVDA' }).click();
+        await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+        await screen.getByPlaceholder('Symbol').click();
+        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+      });
+    });
+
+    it('matches items by its filter, when it has one', async () => {
+      const screen = await render(
+        <Combobox
+          items={TICKERS}
+          filter={(ticker: string, query: string) => ticker.startsWith(query)}
+        >
+          <ComboboxInput placeholder='Symbol' />
+          <ComboboxContent>
+            <ComboboxList>
+              {(ticker: string) => (
+                <ComboboxItem key={ticker} value={ticker}>
+                  {ticker}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>,
+      );
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'A');
+      await expect.element(screen.getByRole('option', { name: 'AMZN' })).toBeVisible();
+      // MSFT holds no A, and NVDA holds one only at its end.
+      await expect.element(screen.getByRole('option', { name: 'NVDA' })).not.toBeInTheDocument();
     });
 
     it('starts with the item of its defaultValue', async () => {

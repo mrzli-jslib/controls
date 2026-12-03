@@ -106,8 +106,17 @@ menus, and its parts follow Base UI's API rather than cmdk's:
 ## The combobox
 
 shadcn's combobox is built on Base UI's combobox, and so is the library's
-`Combobox`, which passes the props of Base UI's root on as they are and adds
-no behavior of its own. The parts differ from shadcn's in these ways:
+`Combobox`, which passes the props of Base UI's root on, and gives it a
+`filter` when the caller gives none: the `contains` of Base UI's
+`Combobox.useFilter()` with the picked value, which Base UI documents as
+keeping every item visible while the typed text still matches the picked
+item. So the popup shows every item when it opens on a picked item, until the
+user types, as Base UI's own filtering does without saying so in its docs.
+For a combobox that keeps its value itself, `Combobox` notes the value from
+`onValueChange`, unless the caller cancels the change, since the filter needs
+it.
+
+The parts differ from shadcn's in these ways:
 
 - The label of a group is `ComboboxGroupLabel`, as the command's is, where
   shadcn names it `ComboboxLabel`, because Base UI's `Combobox.Label` is

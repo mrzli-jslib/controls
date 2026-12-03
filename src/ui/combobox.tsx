@@ -1,6 +1,6 @@
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { Check, ChevronDown, X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { cn } from '../cn';
 import { Button } from './button';
@@ -28,6 +28,12 @@ import type { StyledProps } from './styled-props';
  * `onInputValueChange`. `disabled` disables the whole field, with its buttons,
  * so that no press opens the popup.
  *
+ * While the typed text is still the picked item's label, such as when the
+ * popup opens on a picked item, every item shows. Otherwise an item shows when
+ * its label contains the typed text, as the `contains` of Base UI's
+ * `Combobox.useFilter()` compares them in `locale`, unless `filter` gives a
+ * rule of its own.
+ *
  * @template TValue The type of a picked value.
  * @template TMultiple Whether several items can be picked.
  * @template TItem The type of an item, the value's unless `items` is a
@@ -52,10 +58,36 @@ import type { StyledProps } from './styled-props';
  *   </ComboboxContent>
  * </Combobox>
  */
-export function Combobox<TValue, TMultiple extends boolean | undefined = false, TItem = TValue>(
-  props: ComboboxPrimitive.Root.Props<TValue, TMultiple, TItem>,
-): ReactNode {
-  return <ComboboxPrimitive.Root {...props} />;
+export function Combobox<TValue, TMultiple extends boolean | undefined = false, TItem = TValue>({
+  onValueChange,
+  filter,
+  ...props
+}: ComboboxPrimitive.Root.Props<TValue, TMultiple, TItem>): ReactNode {
+  // The picked value of a combobox that keeps it itself, which the default
+  // filter needs, as the caller's value is for one that the caller keeps.
+  const [ownValue, setOwnValue] = useState(props.defaultValue);
+  const picked = props.value === undefined ? ownValue : props.value;
+  // Base UI documents the filter's value as keeping every item visible while
+  // the typed text still matches the picked item.
+  const { contains } = ComboboxPrimitive.useFilter({
+    value: picked,
+    multiple: props.multiple,
+    locale: props.locale,
+  });
+  return (
+    <ComboboxPrimitive.Root
+      {...props}
+      filter={filter === undefined ? contains : filter}
+      onValueChange={(next, eventDetails) => {
+        onValueChange?.(next, eventDetails);
+        // A change that the caller cancels leaves the value as it is, as Base
+        // UI documents for its change events.
+        if (!eventDetails.isCanceled) {
+          setOwnValue(next);
+        }
+      }}
+    />
+  );
 }
 
 /**

@@ -357,9 +357,12 @@ Base UI's combobox: a field whose typed text filters a popup list of items to
 pick from. `Combobox` takes the props of Base UI's root as they are, such as
 the items as data, in `items`, a flat list or groups. The picked item is its
 `value` and the typed text its `inputValue`, each kept by the combobox unless
-the caller keeps it, with `onValueChange` and `onInputValueChange`. `filter`
-decides which items match the typed text, and `autoHighlight` highlights the
-first that does. `disabled` disables the whole field, with its buttons.
+the caller keeps it, with `onValueChange` and `onInputValueChange`. While the
+typed text is still the picked item's label, such as when the popup opens on
+a picked item, every item shows. Otherwise an item shows when its label
+contains the typed text, unless `filter` gives a rule of its own.
+`autoHighlight` highlights the first item that shows. `disabled` disables the
+whole field, with its buttons.
 
 `ComboboxInput` is the field, with a button at its end that opens the popup
 unless `showTrigger` is `false`, and, with `showClear`, Base UI's button that
