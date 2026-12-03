@@ -48,7 +48,7 @@ when it moves onto the library.
 Storybook's sidebar groups the stories by what a control is for, not by where
 it came from. A story file's `title` is `<group>/<control name>`, such as
 `Inputs/Switch`, and no two files share a title. A new control goes in the
-group below that fits it, and a batch adds no group of its own.
+group below that fits it, and new controls add no group of their own.
 
 - Actions: button, icon button, button group, toggle, toggle group.
 - Inputs: input, textarea, native select, select, checkbox, radio group,
