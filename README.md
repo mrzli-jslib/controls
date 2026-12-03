@@ -26,6 +26,32 @@ resolve: {
 },
 ```
 
+TypeScript has the same problem with React's types. Its type check reads the
+library's source, and it resolves `react` and `react-dom` from the library's own
+`node_modules`, so it reads the library's copy of `@types/react` as well as the
+app's. When the two versions differ, the copies clash: a callback ref from the
+app doesn't fit a control's `ref`. The app maps `react`, `react/*`,
+`react-dom` and `react-dom/*` to its own `@types` in `compilerOptions.paths`:
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"]
+    }
+  }
+}
+```
+
+The targets are relative to the configuration that sets `paths`, or to its
+`baseUrl` when it has one. Every configuration that type-checks code importing
+the library needs the mapping, set in it or inherited through `extends`. One
+that sets its own `paths` replaces the inherited ones, so it repeats the
+mapping.
+
 Base UI, on which the controls are built, asks the app for two styles: its
 root element in a stacking context of its own, so that popups stay above the
 page, and, for the backdrops on iOS 26 and later, a `body` positioned
