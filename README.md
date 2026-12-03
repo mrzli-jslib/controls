@@ -72,6 +72,12 @@ The theme holds the library's CSS variables, light in `:root` and dark in
   of it, also in the app's own classes, so a radius such as shadcn's
   `0.625rem` rounds them all in proportion.
 
+The theme also brings the animations of the controls, those of
+`tw-animate-css`, such as a dialog fading and zooming in, so the app installs
+nothing more for them. The theme imports all of `tw-animate-css`, so the app's
+own classes get its utilities too, such as `animate-in`, and an app that
+already imports `tw-animate-css` itself can drop that import.
+
 The app turns the dark theme on with the `dark` class on an element, such as
 `<html>`, and the theme makes Tailwind's `dark:` classes follow the same class.
 To change a value, the app sets its variable again after the import, such as

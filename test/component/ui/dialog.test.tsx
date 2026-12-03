@@ -101,6 +101,19 @@ describe('dialog', () => {
       await userEvent.keyboard('{Escape}');
       await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
     });
+
+    // The animation classes come from tw-animate-css, which the theme imports.
+    it('animates in while it opens', async () => {
+      const screen = await render(
+        <Dialog open>
+          <DialogContent>
+            <DialogTitle>Saved</DialogTitle>
+          </DialogContent>
+        </Dialog>,
+      );
+      const dialog = screen.getByRole('dialog', { name: 'Saved' }).element();
+      await expect.poll(() => getComputedStyle(dialog).animationName).toBe('enter');
+    });
   });
 
   describe('DialogFooter()', () => {

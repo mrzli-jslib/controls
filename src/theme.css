@@ -8,8 +8,13 @@
  * The colors are shadcn's on its neutral base color, as many as the controls
  * use. The corners are square: every Tailwind radius, from rounded-xs to
  * rounded-4xl, is a multiple of --radius, which is 0. An app that sets
- * --radius, such as to shadcn's 0.625rem, rounds them all in proportion.
+ * --radius, such as to shadcn's 0.625rem, rounds them all in proportion. The
+ * animations of the controls, such as animate-in and fade-in-0, are those of
+ * tw-animate-css, which the theme imports. The import overrides the react rule
+ * that the theme imports nothing; docs/conventions/library.md says why.
  */
+
+@import 'tw-animate-css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

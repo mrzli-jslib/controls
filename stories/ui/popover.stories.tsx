@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, screen } from 'storybook/test';
+import { expect, screen, waitFor } from 'storybook/test';
 
 import {
   Button,
@@ -36,7 +36,11 @@ export const WithTrigger: Story = {
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Filters' }));
-    await expect(await screen.findByRole('dialog', { name: 'Filters' })).toBeVisible();
+    const popup = await screen.findByRole('dialog', { name: 'Filters' });
+    // It fades in, so it is visible once the animation has started to show it.
+    await waitFor(async () => {
+      await expect(popup).toBeVisible();
+    });
   },
 };
 

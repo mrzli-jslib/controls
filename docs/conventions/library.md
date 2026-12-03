@@ -28,9 +28,10 @@ These add to `docs/conventions/react/shadcn.md`.
   they follow the theme's `--radius`, which is 0. Paddings and gaps are smaller
   than shadcn's where shadcn's are generous, such as a dialog's or a table
   head's.
-- The classes work with Tailwind and the library's theme alone. So the
-  adaptation leaves out what needs another stylesheet, such as the animations
-  of `tw-animate-css` and the utilities of `shadcn/tailwind.css`, puts explicit
+- The classes work with Tailwind and the library's theme alone, which imports
+  `tw-animate-css`, so the animation classes stay as shadcn has them, such as
+  `data-open:animate-in`. The adaptation leaves out what needs another
+  stylesheet, such as the utilities of `shadcn/tailwind.css`, puts explicit
   classes in place of shadcn's style hooks, the `cn-*` classes that only the
   shadcn CLI fills in, and gives a border its color, such as `border-border`,
   which shadcn sets on every element in a base style. A `data-*` variant
@@ -42,6 +43,16 @@ These add to `docs/conventions/react/shadcn.md`.
 - A part that a component renders, such as the calendar's day button, is a
   component of its own at the module's level, never one defined during a
   render, which would mount it again on every render.
+
+## The theme's import
+
+This overrides the `react` rule that the theme holds only the library's CSS
+variables, the classes made from them and the `dark` variant, and imports
+nothing, because shadcn's animation classes, such as `data-open:animate-in`,
+need the utilities of `tw-animate-css`, and an app gets those utilities through
+the theme, which it imports anyway. So `src/theme.css` imports
+`tw-animate-css`, a dependency of the library, and the app installs nothing
+more for the animations.
 
 ## Checking props
 

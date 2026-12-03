@@ -47,7 +47,10 @@ describe('tooltip', () => {
       const content = screen.getByText('What the list shows');
       await expect.element(content).toBeVisible();
       const triggerBox = trigger.element().getBoundingClientRect();
-      expect(content.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(triggerBox.top);
+      // The tooltip slides in, so its place settles when the animation ends.
+      await expect
+        .poll(() => content.element().getBoundingClientRect().bottom)
+        .toBeLessThanOrEqual(triggerBox.top);
     });
   });
 

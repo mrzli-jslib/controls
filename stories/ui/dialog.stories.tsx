@@ -45,7 +45,11 @@ export const WithTrigger: Story = {
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Delete the set' }));
-    await expect(await screen.findByRole('dialog', { name: 'Delete the set' })).toBeVisible();
+    const dialog = await screen.findByRole('dialog', { name: 'Delete the set' });
+    // It fades in, so it is visible once the animation has started to show it.
+    await waitFor(async () => {
+      await expect(dialog).toBeVisible();
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(async () => {
       await expect(screen.queryByRole('dialog')).toBeNull();

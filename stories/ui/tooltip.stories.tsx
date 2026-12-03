@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, screen } from 'storybook/test';
+import { expect, screen, waitFor } from 'storybook/test';
 
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../src';
 
@@ -31,7 +31,11 @@ export const OnHover: Story = {
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole('button', { name: 'Hover me' }));
-    await expect(await screen.findByText('What the button does')).toBeVisible();
+    const content = await screen.findByText('What the button does');
+    // It fades in, so it is visible once the animation has started to show it.
+    await waitFor(async () => {
+      await expect(content).toBeVisible();
+    });
   },
 };
 

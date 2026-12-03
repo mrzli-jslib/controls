@@ -74,8 +74,10 @@ describe('popover', () => {
       const popup = screen.getByRole('dialog', { name: 'Filters' });
       await expect.element(popup).toBeVisible();
       const triggerBox = trigger.element().getBoundingClientRect();
-      const popupBox = popup.element().getBoundingClientRect();
-      expect(popupBox.top).toBeGreaterThanOrEqual(triggerBox.bottom);
+      // The popup slides in, so its place settles when the animation ends.
+      await expect
+        .poll(() => popup.element().getBoundingClientRect().top)
+        .toBeGreaterThanOrEqual(triggerBox.bottom);
     });
 
     it('stands by its anchor, aligned to its start', async () => {
@@ -86,7 +88,9 @@ describe('popover', () => {
       await expect
         .poll(() => popup.element().getBoundingClientRect().left)
         .toBeCloseTo(anchorBox.left, 0);
-      expect(popup.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(anchorBox.bottom);
+      await expect
+        .poll(() => popup.element().getBoundingClientRect().top)
+        .toBeGreaterThanOrEqual(anchorBox.bottom);
     });
   });
 
