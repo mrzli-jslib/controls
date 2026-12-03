@@ -125,6 +125,8 @@ no behavior of its own. The parts differ from shadcn's in these ways:
 - `ComboboxEmpty` stays in the page, empty while items match, as Base UI asks
   so that assistive technology reads out its text when it shows, so it has no
   padding while it is empty. shadcn's hides it while the popup has items.
+- `ComboboxContent` is as wide as its anchor, the field or the box of the
+  chips, where shadcn's is 28 px wider than the field.
 - A highlighted item has the theme's accent colors, as shadcn's has, so the
   theme has `--accent` and `--accent-foreground`.
 - shadcn's `useComboboxAnchor` is left out, since it only renames `useRef`:

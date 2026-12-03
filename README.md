@@ -365,7 +365,7 @@ first that does. `disabled` disables the whole field, with its buttons.
 unless `showTrigger` is `false`, and one that clears the value with
 `showClear`. Its `className` styles the field's box, such as its width, and
 its other props go to the input. `ComboboxContent` is the popup, below the
-field. It holds `ComboboxEmpty`, which shows while no item matches, and
+field and as wide as it. It holds `ComboboxEmpty`, which shows while no item matches, and
 `ComboboxList`, which renders the items that match through its child, a
 function of an item or of a group. A group is a `ComboboxGroup` with the
 group's items, a `ComboboxGroupLabel` and a `ComboboxCollection` that renders

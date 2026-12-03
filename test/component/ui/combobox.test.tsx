@@ -386,14 +386,14 @@ describe('combobox', () => {
   });
 
   describe('ComboboxContent()', () => {
-    it('stands below the field, at least as wide as it', async () => {
+    it('stands below the field, as wide as it', async () => {
       const screen = await render(<Tickers className='w-40' />);
       await screen.getByPlaceholder('Symbol').click();
       const popup = slot('combobox-content');
       const field = slot('input-group').getBoundingClientRect();
       await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(field.bottom);
       // The layout's width, which the popup's zoom while it opens leaves alone.
-      expect(popup.offsetWidth).toBeGreaterThanOrEqual(field.width);
+      expect(popup.offsetWidth).toBe(field.width);
     });
 
     it('stands below its anchor, such as the box of chips', async () => {

@@ -13,8 +13,9 @@ import type { StyledProps } from './styled-props';
 // registry's, and the buttons in it named for assistive technology. The group
 // label is ComboboxGroupLabel, as the command's is, and the popup's empty text
 // stays in the page while items match, empty and without padding, as Base UI
-// asks. The list's scroll bar is shown, the item's highlight uses the theme's
-// accent colors, and a chip's corners follow the theme's radius. shadcn's
+// asks. The popup is as wide as its anchor, where shadcn's is 28 px wider, the
+// list's scroll bar is shown, the item's highlight uses the theme's accent
+// colors, and a chip's corners follow the theme's radius. shadcn's
 // useComboboxAnchor is left out: a chips field's anchor is a ref from useRef.
 
 // The classes of a button at the end of the field, those of shadcn's input
@@ -220,9 +221,10 @@ export interface ComboboxContentProps
 
 /**
  * The popup of an open `Combobox`, below its field and aligned with its start
- * unless `side` and `align` say otherwise, 6 px away, as wide as the field and
- * a little wider, or as the element given as `anchor`, such as the box of
- * `ComboboxChips`. It holds the combobox's `ComboboxList` and `ComboboxEmpty`.
+ * unless `side` and `align` say otherwise, 6 px away, as wide as the field, or
+ * as the element given as `anchor`, such as the box of `ComboboxChips`, unless
+ * a class makes it wider. It holds the combobox's `ComboboxList` and
+ * `ComboboxEmpty`.
  *
  * @param props The popup's props.
  * @returns The popup, in a portal.
@@ -260,9 +262,8 @@ export function ComboboxContent({
       >
         <ComboboxPrimitive.Popup
           data-slot='combobox-content'
-          data-chips={anchor !== undefined && anchor !== null}
           className={cn(
-            'group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-7 *:data-[slot=input-group]:border-none *:data-[slot=input-group]:bg-input/20 *:data-[slot=input-group]:shadow-none dark:bg-popover',
+            'group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-7 *:data-[slot=input-group]:border-none *:data-[slot=input-group]:bg-input/20 *:data-[slot=input-group]:shadow-none dark:bg-popover',
             className,
           )}
           {...props}
