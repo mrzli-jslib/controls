@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
@@ -87,6 +87,37 @@ function Symbols({ onRun, onValueChange }: SymbolsProps) {
         )}
       </CommandList>
     </Command>
+  );
+}
+
+const PAGES = ['Settings', 'Watch list'] as const;
+
+interface PaletteProps {
+  readonly onRun?: (page: string) => void;
+}
+
+// A command in a dialog that is open until it closes itself.
+function Palette({ onRun }: PaletteProps) {
+  const [open, setOpen] = useState(true);
+  return (
+    <CommandDialog open={open} onOpenChange={setOpen} title='Go to'>
+      <Command items={PAGES}>
+        <CommandInput placeholder='Page' />
+        <CommandList>
+          {(page: string) => (
+            <CommandItem
+              key={page}
+              value={page}
+              onClick={() => {
+                onRun?.(page);
+              }}
+            >
+              {page}
+            </CommandItem>
+          )}
+        </CommandList>
+      </Command>
+    </CommandDialog>
   );
 }
 
@@ -282,30 +313,18 @@ describe('command', () => {
   describe('CommandDialog()', () => {
     it('shows a command in a dialog, named by its title', async () => {
       const onRun = vi.fn<(page: string) => void>();
-      const screen = await render(
-        <CommandDialog open title='Go to'>
-          <Command items={['Settings', 'Watch list']}>
-            <CommandInput placeholder='Page' />
-            <CommandList>
-              {(page: string) => (
-                <CommandItem
-                  key={page}
-                  value={page}
-                  onClick={() => {
-                    onRun(page);
-                  }}
-                >
-                  {page}
-                </CommandItem>
-              )}
-            </CommandList>
-          </Command>
-        </CommandDialog>,
-      );
+      const screen = await render(<Palette onRun={onRun} />);
       await expect.element(screen.getByRole('dialog', { name: 'Go to' })).toBeVisible();
       await expect.element(screen.getByPlaceholder('Page')).toHaveFocus();
       await userEvent.keyboard('watch{Enter}');
       expect(onRun).toHaveBeenCalledWith('Watch list');
+    });
+
+    it('closes on Escape in its input', async () => {
+      const screen = await render(<Palette />);
+      await expect.element(screen.getByPlaceholder('Page')).toHaveFocus();
+      await userEvent.keyboard('{Escape}');
+      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
     });
   });
 });
