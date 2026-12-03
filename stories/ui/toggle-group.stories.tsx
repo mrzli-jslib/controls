@@ -27,7 +27,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: Story = {};
+
+export const PressesAnItemWhenClicked: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const bold = canvas.getByRole('button', { name: 'Bold' });
     await userEvent.click(bold);
