@@ -1,4 +1,9 @@
 export { cn } from './cn';
+export { clampDay, DateField, parseDayOrUndefined } from './date';
+export { FadingScroll } from './fading-scroll';
+export { Heading } from './heading';
+export { IconButton } from './icon-button';
+export { ICON_BUTTON_SIZES } from './icon-button-sizes';
 export {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
@@ -51,6 +56,12 @@ export {
   TooltipProvider,
   TooltipTrigger,
 } from './ui';
+export { VirtualList } from './virtual-list';
+export type { DateFieldProps } from './date';
+export type { FadingScrollProps } from './fading-scroll';
+export type { HeadingProps } from './heading';
+export type { IconButtonProps } from './icon-button';
+export type { IconButtonSize } from './icon-button-sizes';
 export type {
   ButtonProps,
   ButtonSize,
@@ -66,3 +77,4 @@ export type {
   TableProps,
   TooltipContentProps,
 } from './ui';
+export type { VirtualListProps } from './virtual-list';

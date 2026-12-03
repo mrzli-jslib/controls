@@ -3,8 +3,9 @@
 Generic React controls built on shadcn/ui and Base UI, styled with Tailwind.
 
 The controls are shadcn's basic components in the variant built on Base UI,
-adapted to a square, dense and compact look. Their icons are `lucide-react`'s.
-An app may use any icons of its own.
+adapted to a square, dense and compact look, and the generic controls built on
+them, such as a date field and a list of 100,000 rows. Their icons are
+`lucide-react`'s. An app may use any icons of its own.
 
 ## Using it in an app
 
@@ -279,6 +280,97 @@ day, for a calendar whose `components` give a day button of its own.
 
 ```tsx
 <Calendar mode='single' selected={day} onSelect={setDay} captionLayout='dropdown' />
+```
+
+### Date field: `DateField`, `parseDayOrUndefined`, `clampDay`
+
+`DateField` is a day typed as `YYYY-MM-DD`, with a button that opens a
+calendar of the days from `min` to `max`. The page keeps its text and decides
+what Enter or leaving the field (`onCommit`) and Esc (`onCancel`) do with it;
+a day picked in the calendar comes as `onPick`. It throws when `max` is before
+`min`. Its props are `DateFieldProps`. `parseDayOrUndefined` reads a day typed
+as `YYYY-MM-DD`, and gives `undefined` for any other text or a day that does
+not exist. `clampDay` brings a day within a range of days.
+
+```tsx
+<DateField
+  text={text}
+  onTextChange={setText}
+  onCommit={() => {
+    go(parseDayOrUndefined(text.trim()));
+  }}
+  onCancel={() => {
+    setText(day.toString());
+  }}
+  min={first}
+  max={last}
+  onPick={(picked) => {
+    setText(picked.toString());
+    go(picked);
+  }}
+  title='Go to a date'
+/>
+```
+
+```ts
+parseDayOrUndefined('2024-02-29')?.toString(); // '2024-02-29'
+parseDayOrUndefined('2023-02-29'); // undefined
+const min = Temporal.PlainDate.from('2024-01-01');
+const max = Temporal.PlainDate.from('2024-12-31');
+clampDay(Temporal.PlainDate.from('2025-03-01'), min, max).toString(); // '2024-12-31'
+```
+
+### `IconButton` and `ICON_BUTTON_SIZES`
+
+A square, outlined `Button` that shows only an icon. Its `title` says what it
+does, as its tooltip and its accessible name, unless `label` gives a shorter
+name. `danger` shows it in the destructive color under the pointer. Its size is
+one of `ICON_BUTTON_SIZES` (`'icon'`, `'icon-xs'`, `'icon-sm'` and
+`'icon-lg'`, typed `IconButtonSize`). Its props are `IconButtonProps`.
+
+```tsx
+<IconButton title='Delete the list' icon={<Trash2 />} danger onClick={remove} />
+```
+
+### `Heading`
+
+A screen's or a panel's heading, an `<h2>`, small and muted, with no margin of
+its own. Its props are `HeadingProps`.
+
+```tsx
+<Heading title='12 undecided of 40'>12/40</Heading>
+```
+
+### `FadingScroll`
+
+A box that scrolls its content up and down, its top and bottom edges fading
+out while more of the content is past them. Its props are `FadingScrollProps`.
+
+```tsx
+<FadingScroll className='min-h-0 flex-1'>
+  {items.map((item) => (
+    <div key={item.id}>{item.name}</div>
+  ))}
+</FadingScroll>
+```
+
+### `VirtualList`
+
+A list of rows that are all one height, which draws only those on screen and a
+few beyond them. The selected row has `data-state='selected'` and the muted
+background, and comes into view when it changes. `rowClassName` styles each
+row's box, such as its look while selected. It throws when `count` is not a
+non-negative integer, or `rowHeight` not a positive number. Its props are
+`VirtualListProps`.
+
+```tsx
+<VirtualList
+  className='min-h-0 flex-1'
+  count={items.length}
+  rowHeight={24}
+  selected={selected}
+  renderRow={(index) => <div className='px-2'>{items[index]?.name}</div>}
+/>
 ```
 
 ## License

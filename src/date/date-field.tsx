@@ -1,0 +1,175 @@
+import type { Temporal } from '@js-temporal/polyfill';
+import { CalendarDays } from 'lucide-react';
+import { type ReactNode, type Ref, useRef, useState } from 'react';
+
+import { cn } from '../cn';
+import { IconButton } from '../icon-button';
+import { Calendar, Input, Popover, PopoverContent, PopoverTrigger } from '../ui';
+import { dateOfDay, dayOfDate } from './date-adapter';
+import { checkDayRange, clampDay, parseDayOrUndefined } from './days';
+
+/**
+ * The props of `DateField`.
+ *
+ * @example
+ * const props: DateFieldProps = {
+ *   text,
+ *   onTextChange: setText,
+ *   onCommit: go,
+ *   onCancel: reset,
+ *   min: Temporal.PlainDate.from('2020-01-01'),
+ *   max: Temporal.PlainDate.from('2024-12-31'),
+ *   onPick: (day) => { setText(day.toString()); },
+ *   title: 'Go to a date',
+ * };
+ */
+export interface DateFieldProps {
+  /** The input's `id`, such as for a `<label>`'s `htmlFor`. */
+  readonly id?: string;
+  /** The field's place in the page's layout, such as a margin. */
+  readonly className?: string;
+  /** The field's text: a day as `YYYY-MM-DD`, or what is being typed. */
+  readonly text: string;
+  /** Called with the text as it is typed. */
+  readonly onTextChange: (text: string) => void;
+  /** Called on Enter, or when the field loses the focus: the text typed applies. */
+  readonly onCommit: () => void;
+  /** Called on Esc: the text typed is dropped, and the field loses the focus without `onCommit`. */
+  readonly onCancel: () => void;
+  /** The first day that the calendar offers. */
+  readonly min: Temporal.PlainDate;
+  /** The last day that the calendar offers, `min` or later. */
+  readonly max: Temporal.PlainDate;
+  /** Called with a day picked in the calendar, within `min` and `max`. */
+  readonly onPick: (day: Temporal.PlainDate) => void;
+  /** What the field is for, shown as the input's tooltip. */
+  readonly title: string;
+  /** A ref to the input, such as to focus it from a key. */
+  readonly inputRef?: Ref<HTMLInputElement>;
+}
+
+// A date as wide as any in the field's font: "0" is as wide as the widest digit.
+const DATE_SIZER = '0000-00-00';
+// The empty field's hint, which may be wider than a date.
+const PLACEHOLDER = 'YYYY-MM-DD';
+// The length of a day typed as YYYY-MM-DD.
+const DAY_TEXT_LENGTH = 10;
+
+/**
+ * A day typed as `YYYY-MM-DD`, with a button beside it that opens a calendar on
+ * the field's day, or on `max` while the field holds no day, with its months
+ * and years in dropdowns, the days before `min` and after `max` disabled. The
+ * field keeps no text of its own: the page holds it, as `text`, and decides
+ * what a commit or a cancel does with it.
+ *
+ * @param props The field's props.
+ * @returns The field.
+ * @throws {Error} When `min` or `max` is not a `Temporal.PlainDate`, or `max`
+ * is before `min`.
+ *
+ * @example
+ * <DateField
+ *   text={text}
+ *   onTextChange={setText}
+ *   onCommit={() => { go(parseDayOrUndefined(text)); }}
+ *   onCancel={() => { setText(day.toString()); }}
+ *   min={first}
+ *   max={last}
+ *   onPick={(picked) => { setText(picked.toString()); go(picked); }}
+ *   title='Go to a date'
+ * />
+ */
+export function DateField({
+  id,
+  className,
+  text,
+  onTextChange,
+  onCommit,
+  onCancel,
+  min,
+  max,
+  onPick,
+  title,
+  inputRef,
+}: DateFieldProps): ReactNode {
+  checkDayRange(min, max);
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLSpanElement>(null);
+  // Esc drops the text and takes the focus away, and the blur that follows is
+  // no commit.
+  const cancelling = useRef(false);
+
+  const typed = parseDayOrUndefined(text.trim());
+  const selected = typed === undefined ? undefined : dateOfDay(clampDay(typed, min, max));
+  const minDate = dateOfDay(min);
+  const maxDate = dateOfDay(max);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <span ref={anchor} className={cn('inline-flex items-center gap-1', className)}>
+        {/* The field is as wide as a date or its placeholder, the wider, in its
+        font with its padding and border: the hidden sizers hold both in one
+        cell and give the box its width, which the input fills. */}
+        <span className='relative inline-grid'>
+          {[DATE_SIZER, PLACEHOLDER].map((sizer) => (
+            <span
+              key={sizer}
+              aria-hidden
+              className='invisible col-start-1 row-start-1 h-7 border border-transparent px-2 text-sm whitespace-pre tabular-nums md:text-xs/relaxed'
+            >
+              {sizer}
+            </span>
+          ))}
+          <Input
+            id={id}
+            ref={inputRef}
+            className='absolute inset-0 text-center tabular-nums'
+            value={text}
+            placeholder={PLACEHOLDER}
+            maxLength={DAY_TEXT_LENGTH}
+            autoComplete='off'
+            title={title}
+            onChange={(event) => {
+              onTextChange(event.target.value);
+            }}
+            onBlur={() => {
+              if (cancelling.current) {
+                cancelling.current = false;
+                return;
+              }
+              onCommit();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.currentTarget.blur();
+              } else if (event.key === 'Escape') {
+                cancelling.current = true;
+                onCancel();
+                event.currentTarget.blur();
+              }
+            }}
+          />
+        </span>
+        <PopoverTrigger
+          render={<IconButton title='Pick a day in the calendar' icon={<CalendarDays />} />}
+        />
+      </span>
+      <PopoverContent anchor={anchor} align='start' className='w-auto p-0'>
+        <Calendar
+          mode='single'
+          required
+          captionLayout='dropdown'
+          selected={selected}
+          defaultMonth={selected ?? maxDate}
+          startMonth={minDate}
+          endMonth={maxDate}
+          disabled={[{ before: minDate }, { after: maxDate }]}
+          onSelect={(date) => {
+            setOpen(false);
+            onPick(clampDay(dayOfDate(date), min, max));
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
