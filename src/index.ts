@@ -67,6 +67,7 @@ export {
   PopoverTrigger,
   Separator,
   Skeleton,
+  Spinner,
   Table,
   TableBody,
   TableCaption,

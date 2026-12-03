@@ -61,6 +61,7 @@ export {
 } from './popover';
 export { Separator } from './separator';
 export { Skeleton } from './skeleton';
+export { Spinner } from './spinner';
 export {
   Table,
   TableBody,

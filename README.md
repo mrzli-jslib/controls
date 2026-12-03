@@ -466,6 +466,18 @@ its size and shape.
 <Skeleton className='h-4 w-40' />
 ```
 
+### `Spinner`
+
+Lucide's spinning circle, 16 px, with the role `status` and the name
+`Loading`, which `aria-label` replaces.
+
+```tsx
+<Button disabled>
+  <Spinner data-icon='inline-start' />
+  Saving
+</Button>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

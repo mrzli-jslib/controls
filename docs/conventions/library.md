@@ -88,6 +88,8 @@ These controls differ from shadcn's in these ways:
   `badgeVariants` for the classes, as the button's are. Its
   `data-slot` and `data-variant` are set through `useRender`'s `state`, which
   Base UI documents as becoming `data-*` attributes.
+- `Spinner` is Lucide's `LoaderCircle`, the icon that shadcn's registry names
+  `Loader2Icon` in its icon placeholder.
 
 ## The command
 
