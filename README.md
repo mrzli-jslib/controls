@@ -457,6 +457,15 @@ the list's. Its types are `BadgeProps`, `BadgeVariant` and
 <Badge render={<a href='/changes' />}>What is new</Badge>
 ```
 
+### `Skeleton`
+
+A pulsing muted box that stands in for content that is loading. Its classes give
+its size and shape.
+
+```tsx
+<Skeleton className='h-4 w-40' />
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

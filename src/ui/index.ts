@@ -60,6 +60,7 @@ export {
   PopoverTrigger,
 } from './popover';
 export { Separator } from './separator';
+export { Skeleton } from './skeleton';
 export {
   Table,
   TableBody,
