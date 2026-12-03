@@ -362,14 +362,15 @@ decides which items match the typed text, and `autoHighlight` highlights the
 first that does. `disabled` disables the whole field, with its buttons.
 
 `ComboboxInput` is the field, with a button at its end that opens the popup
-unless `showTrigger` is `false`, and one that clears the value with
-`showClear`. Its `className` styles the field's box, such as its width, and
-its other props go to the input. `ComboboxContent` is the popup, below the
-field and as wide as it. It holds `ComboboxEmpty`, which shows while no item matches, and
-`ComboboxList`, which renders the items that match through its child, a
-function of an item or of a group. A group is a `ComboboxGroup` with the
-group's items, a `ComboboxGroupLabel` and a `ComboboxCollection` that renders
-them. A `ComboboxItem` shows a check mark while it is picked.
+unless `showTrigger` is `false`, and, with `showClear`, Base UI's button that
+clears the value, there while Base UI shows it. Its `className` styles the
+field's box, such as its width, and its other props go to the input.
+`ComboboxContent` is the popup, below the field and as wide as it. It holds
+`ComboboxEmpty`, which shows while no item matches, and `ComboboxList`, which
+renders the items that match through its child, a function of an item or of a
+group. A group is a `ComboboxGroup` with the group's items, a
+`ComboboxGroupLabel` and a `ComboboxCollection` that renders them. A
+`ComboboxItem` shows a check mark while it is picked.
 
 `ComboboxTrigger` and `ComboboxValue` make a button that shows the picked item
 and opens a popup that holds the field. `ComboboxChips`, `ComboboxChip` and

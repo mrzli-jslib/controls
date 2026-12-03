@@ -133,7 +133,10 @@ export interface ComboboxInputProps extends Omit<
   readonly className?: string;
   /** Whether a button at the field's end opens and closes the popup, `true` when left out. */
   readonly showTrigger?: boolean;
-  /** Whether a button at the field's end clears the picked value, `false` when left out. */
+  /**
+   * Whether Base UI's button that clears the picked value is at the field's
+   * end, while Base UI shows it, `false` when left out.
+   */
   readonly showClear?: boolean;
   /** More content of the field's box, after the input and its buttons. */
   readonly children?: ReactNode;

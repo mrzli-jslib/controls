@@ -119,9 +119,10 @@ no behavior of its own. The parts differ from shadcn's in these ways:
   `Clear selection`. A chip's remove button has the name of the chip's
   `removeLabel`, such as `Remove AAPL` as Base UI's examples name it, and
   `Remove` when it is left out.
-- Each button at the end of `ComboboxInput` shows by its own prop,
-  `showTrigger` or `showClear`. shadcn's hides the trigger while the clear
-  button is in the page, which depends on when Base UI shows the clear
+- Each button at the end of `ComboboxInput` is there by its own prop,
+  `showTrigger` or `showClear`. The clear button is Base UI's, which leaves
+  the page while Base UI doesn't show it. shadcn's hides the trigger while the
+  clear button is in the page, which depends on when Base UI shows the clear
   button, and Base UI's docs don't say.
 - `ComboboxInput` and `ComboboxChipsInput` take no `disabled`. The
   `Combobox`'s `disabled`, which Base UI documents for the whole combobox,
