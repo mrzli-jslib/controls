@@ -5,6 +5,7 @@ export { Heading } from './heading';
 export { IconButton } from './icon-button';
 export { ICON_BUTTON_SIZES } from './icon-button-sizes';
 export {
+  AspectRatio,
   BADGE_VARIANTS,
   Badge,
   badgeVariants,
@@ -89,6 +90,7 @@ export type { HeadingProps } from './heading';
 export type { IconButtonProps } from './icon-button';
 export type { IconButtonSize } from './icon-button-sizes';
 export type {
+  AspectRatioProps,
   BadgeProps,
   BadgeVariant,
   BadgeVariantsOptions,

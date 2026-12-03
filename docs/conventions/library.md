@@ -90,6 +90,9 @@ These controls differ from shadcn's in these ways:
   Base UI documents as becoming `data-*` attributes.
 - `Spinner` is Lucide's `LoaderCircle`, the icon that shadcn's registry names
   `Loader2Icon` in its icon placeholder.
+- `AspectRatio` throws for a `ratio` that is not a positive, finite number, and
+  keeps a caller's `style` beside the ratio's variable, which shadcn's
+  replaces.
 
 ## The command
 

@@ -1,3 +1,4 @@
+export { AspectRatio } from './aspect-ratio';
 export { Badge } from './badge';
 export { BADGE_VARIANTS, badgeVariants } from './badge-variants';
 export { Button } from './button';
@@ -74,6 +75,7 @@ export {
 } from './table';
 export { Textarea } from './textarea';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
+export type { AspectRatioProps } from './aspect-ratio';
 export type { BadgeProps } from './badge';
 export type { BadgeVariant, BadgeVariantsOptions } from './badge-variants';
 export type { ButtonProps } from './button';

@@ -478,6 +478,18 @@ Lucide's spinning circle, 16 px, with the role `status` and the name
 </Button>
 ```
 
+### `AspectRatio`
+
+A positioned box that keeps the ratio of its width to its height, `ratio`, so
+that a child can fill it with `absolute inset-0`. It throws for a `ratio` that
+is not a positive, finite number. Its props are `AspectRatioProps`.
+
+```tsx
+<AspectRatio ratio={16 / 9} className='w-64'>
+  <img src={cover} alt='' className='absolute inset-0 size-full object-cover' />
+</AspectRatio>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
