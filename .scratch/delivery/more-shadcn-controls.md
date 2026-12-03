@@ -20,8 +20,9 @@ that turns out to need another package, or that has no component in the
 Base UI variant, is left out and reported.
 
 Branch: each batch works in its own worktree of `controls`, from the tip of
-the branch `more-controls`, which collects the reviewed batches; merging
-`more-controls` into `master` waits for the owner's word.
+the branch `more-controls`, which collects the reviewed batches. Merging
+(owner, 2026-12-03): each batch goes into `master` and is pushed as soon as
+it is finalized (reviewed, fixed, `verify` passing), without asking again.
 
 Review: a fresh agent on Opus reviews each batch; blocking and major
 findings are fixed on Opus before the batch joins `more-controls`.
