@@ -108,7 +108,7 @@ export function ComboboxTrigger({
   );
 }
 
-// A button that clears the combobox's value, shown while it has one.
+// Base UI's button that clears the combobox's value.
 function ComboboxClear(): ReactNode {
   return (
     <ComboboxPrimitive.Clear
@@ -135,15 +135,9 @@ export interface ComboboxInputProps extends Omit<
 > {
   /** The classes of the field's box, such as a width. */
   readonly className?: string;
-  /**
-   * Whether a button at the field's end opens and closes the popup, `true`
-   * when left out. It hides while the clear button shows.
-   */
+  /** Whether a button at the field's end opens and closes the popup, `true` when left out. */
   readonly showTrigger?: boolean;
-  /**
-   * Whether a button at the field's end clears the picked value while there
-   * is one, `false` when left out.
-   */
+  /** Whether a button at the field's end clears the picked value, `false` when left out. */
   readonly showClear?: boolean;
   /** More content of the field's box, after the input and its buttons. */
   readonly children?: ReactNode;
@@ -193,20 +187,13 @@ export function ComboboxInput({
         data-align='inline-end'
         className="order-last flex h-auto cursor-text items-center justify-center gap-1 py-2 pr-2 text-xs/relaxed font-medium text-muted-foreground select-none has-[>button]:mr-[-0.275rem] [&>svg:not([class*='size-'])]:size-3.5"
       >
-        {/* The trigger hides while the clear button is in the page. Base UI's
-        docs say that the clear button leaves the page while it is not
-        visible, but not that it is visible exactly while a value is picked,
-        which a test checks. */}
         {showTrigger && (
           <Button
             variant='ghost'
             render={<ComboboxTrigger />}
             data-slot='input-group-button'
             aria-label='Open popup'
-            className={cn(
-              FIELD_BUTTON_CLASSES,
-              'group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent',
-            )}
+            className={cn(FIELD_BUTTON_CLASSES, 'data-pressed:bg-transparent')}
           />
         )}
         {showClear && <ComboboxClear />}

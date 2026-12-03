@@ -217,9 +217,7 @@ describe('combobox', () => {
       it('disables its input and buttons', async () => {
         const screen = await render(<Tickers defaultValue='MSFT' showClear disabled />);
         await expect.element(screen.getByPlaceholder('Symbol')).toBeDisabled();
-        await expect
-          .element(screen.getByRole('button', { name: 'Open popup', includeHidden: true }))
-          .toBeDisabled();
+        await expect.element(screen.getByRole('button', { name: 'Open popup' })).toBeDisabled();
         await expect
           .element(screen.getByRole('button', { name: 'Clear selection' }))
           .toBeDisabled();
@@ -331,22 +329,23 @@ describe('combobox', () => {
         .not.toBeInTheDocument();
     });
 
-    it('has a button that clears the value in place of the trigger, with showClear', async () => {
+    it('has a button that clears the value with showClear, beside the trigger', async () => {
       const onValueChange = vi.fn<(value: string | null) => void>();
       const screen = await render(
         <Tickers defaultValue='MSFT' showClear onValueChange={onValueChange} />,
       );
-      // A role query skips a hidden element unless asked not to.
-      const trigger = screen.getByRole('button', { name: 'Open popup', includeHidden: true });
-      await expect.element(trigger).not.toBeVisible();
+      await expect.element(screen.getByRole('button', { name: 'Open popup' })).toBeVisible();
       await screen.getByRole('button', { name: 'Clear selection' }).click();
       expect(onValueChange.mock.lastCall?.[0]).toBeNull();
       expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('');
-      // Without a value, the clear button leaves and the trigger is back.
+    });
+
+    it('has no button that clears the value without showClear', async () => {
+      const screen = await render(<Tickers defaultValue='MSFT' />);
+      await expect.element(screen.getByRole('button', { name: 'Open popup' })).toBeVisible();
       await expect
         .element(screen.getByRole('button', { name: 'Clear selection' }))
         .not.toBeInTheDocument();
-      await expect.element(trigger).toBeVisible();
     });
 
     it('passes its ref to the input', async () => {
