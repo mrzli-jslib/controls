@@ -109,6 +109,8 @@ Tailwind's `disabled:` variant does not match them, and they use
 
 - `Checkbox` dims and shows the not-allowed cursor while disabled through
   `data-disabled:` classes beside shadcn's `disabled:` ones.
+- `Switch` has a track and a thumb whose corners follow the theme's radius,
+  where shadcn's are `rounded-full`, and its sizes as the list `SWITCH_SIZES`.
 
 ## The command
 

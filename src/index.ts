@@ -82,6 +82,8 @@ export {
   Separator,
   Skeleton,
   Spinner,
+  Switch,
+  SWITCH_SIZES,
   Table,
   TableBody,
   TableCaption,
@@ -127,6 +129,8 @@ export type {
   NativeSelectProps,
   NativeSelectSize,
   PopoverContentProps,
+  SwitchProps,
+  SwitchSize,
   TableProps,
   TooltipContentProps,
 } from './ui';

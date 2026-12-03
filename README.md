@@ -528,6 +528,19 @@ type is `AlertVariant`.
 </Alert>
 ```
 
+### Switch: `Switch`, `SWITCH_SIZES`
+
+Base UI's switch, named by a `<label>` around it. Its `size` is one of
+`SWITCH_SIZES` (`'default'` and `'sm'`). Its props are `SwitchProps`, and its
+size's type is `SwitchSize`.
+
+```tsx
+<label className='flex items-center gap-1.5'>
+  <Switch checked={live} onCheckedChange={setLive} />
+  Live prices
+</label>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
