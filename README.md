@@ -699,6 +699,29 @@ their own.
 </Collapsible>
 ```
 
+### Accordion: `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent`
+
+Base UI's accordion: a column of items in a box with a border, each a trigger
+that shows and hides its content, with a chevron that points down while the
+content is hidden. One item is open at a time, unless `multiple` is `true`.
+Its `value`, `defaultValue` and `onValueChange` hold the list of the open
+items' `value`s, and `Accordion` is generic in their type. The content grows
+to its height as it opens, and its `className` styles the box inside it that
+holds the content.
+
+```tsx
+<Accordion defaultValue={['fees']}>
+  <AccordionItem value='fees'>
+    <AccordionTrigger>What are the fees?</AccordionTrigger>
+    <AccordionContent>None for a limit order.</AccordionContent>
+  </AccordionItem>
+  <AccordionItem value='hours'>
+    <AccordionTrigger>When does it trade?</AccordionTrigger>
+    <AccordionContent>From 9:30 to 16:00.</AccordionContent>
+  </AccordionItem>
+</Accordion>
+```
+
 ### Card: `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `CARD_SIZES`
 
 A box for related content, on the theme's card color with a thin ring. `size`

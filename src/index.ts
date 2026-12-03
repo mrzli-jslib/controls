@@ -5,6 +5,10 @@ export { Heading } from './heading';
 export { IconButton } from './icon-button';
 export { ICON_BUTTON_SIZES } from './icon-button-sizes';
 export {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   ALERT_DIALOG_SIZES,
   ALERT_VARIANTS,
   Alert,

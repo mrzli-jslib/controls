@@ -313,6 +313,20 @@ These controls differ from shadcn's in these ways:
 - `Collapsible` and its parts are shadcn's, which add no classes of their own,
   so they take Base UI's props as they are, without `StyledProps`: their
   `className` may also be a function of the part's state.
+- `Accordion` is generic in the items' values, as Base UI's is. Its box and
+  the line between its items have the theme's border color. A trigger has a
+  gap of 8 px beside its text, where shadcn's is 24 px, and the button's focus
+  ring, which shadcn's lacks, drawn inside its border, since the accordion's
+  box clips what stands outside it. It dims through `data-disabled:`, where
+  shadcn's matches `aria-disabled`, and swaps its chevrons through
+  `data-panel-open`, where shadcn's matches `aria-expanded`, the attributes
+  that Base UI documents. The content has a padding of 8 px below it and
+  between its paragraphs, where shadcn's is 16 px. It opens and closes by
+  animating its height to and from `--accordion-panel-height`, as Base UI
+  documents, where shadcn's uses `tw-animate-css`'s accordion animations,
+  which read the height from other libraries' variables, and puts Base UI's
+  height classes on the box inside the panel, which lacks the data attributes
+  that they match.
 
 ## The command
 
