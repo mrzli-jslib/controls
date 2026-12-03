@@ -683,6 +683,22 @@ is not a positive, finite number. Its props are `AspectRatioProps`.
 </AspectRatio>
 ```
 
+### Collapsible: `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`
+
+Base UI's collapsible: content that its trigger shows and hides. It is open
+while `open` says so, or, without `open`, from a click on the trigger until
+the next. `CollapsibleContent` leaves the page while it is hidden, unless it
+has `keepMounted`, or `hiddenUntilFound`, with which the browser's search in
+the page finds it and opens it. Like shadcn's, its parts add no classes of
+their own.
+
+```tsx
+<Collapsible>
+  <CollapsibleTrigger render={<Button variant='ghost' />}>Details</CollapsibleTrigger>
+  <CollapsibleContent>Bought at 182.40 on 2024-02-14.</CollapsibleContent>
+</Collapsible>
+```
+
 ### Card: `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `CARD_SIZES`
 
 A box for related content, on the theme's card color with a thin ring. `size`

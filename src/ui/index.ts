@@ -43,6 +43,7 @@ export {
 } from './card';
 export { CARD_SIZES } from './card-sizes';
 export { Checkbox } from './checkbox';
+export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
 export {
   Combobox,
   ComboboxChip,

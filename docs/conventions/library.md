@@ -310,6 +310,9 @@ These controls differ from shadcn's in these ways:
   `cn-font-heading`.
 - `HoverCardContent` has a padding of 8 px, as the popover's, where shadcn's
   is 10 px.
+- `Collapsible` and its parts are shadcn's, which add no classes of their own,
+  so they take Base UI's props as they are, without `StyledProps`: their
+  `className` may also be a function of the part's state.
 
 ## The command
 
