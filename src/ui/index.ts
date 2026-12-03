@@ -90,6 +90,8 @@ export {
   TableRow,
 } from './table';
 export { Textarea } from './textarea';
+export { Toggle } from './toggle';
+export { TOGGLE_SIZES, TOGGLE_VARIANTS, toggleVariants } from './toggle-variants';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 export type { AlertProps } from './alert';
 export type { AlertVariant } from './alert-variants';
@@ -111,4 +113,6 @@ export type { SliderProps } from './slider';
 export type { SwitchProps } from './switch';
 export type { SwitchSize } from './switch-sizes';
 export type { TableProps } from './table';
+export type { ToggleProps } from './toggle';
+export type { ToggleSize, ToggleVariant, ToggleVariantsOptions } from './toggle-variants';
 export type { TooltipContentProps } from './tooltip';

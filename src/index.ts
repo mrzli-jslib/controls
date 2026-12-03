@@ -96,6 +96,10 @@ export {
   TableHeader,
   TableRow,
   Textarea,
+  Toggle,
+  TOGGLE_SIZES,
+  TOGGLE_VARIANTS,
+  toggleVariants,
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -136,6 +140,10 @@ export type {
   SwitchProps,
   SwitchSize,
   TableProps,
+  ToggleProps,
+  ToggleSize,
+  ToggleVariant,
+  ToggleVariantsOptions,
   TooltipContentProps,
 } from './ui';
 export type { VirtualListProps } from './virtual-list';

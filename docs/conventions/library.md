@@ -132,6 +132,12 @@ Tailwind's `disabled:` variant does not match them, and they use
   no `disabled:` classes, which a `<div>` never matches.
 - `Switch` has a track and a thumb whose corners follow the theme's radius,
   where shadcn's are `rounded-full`, and its sizes as the list `SWITCH_SIZES`.
+- `Toggle` has its looks and sizes as the lists `TOGGLE_VARIANTS` and
+  `TOGGLE_SIZES`, with `toggleVariants` for the classes, as the button's are,
+  and shows a pressed toggle through Base UI's documented `data-pressed`
+  attribute, where shadcn's classes have `aria-pressed:` and Radix's
+  `data-[state=on]`. Its small size's corner follows the theme's radius, and
+  its focus and invalid rings are the button's.
 
 ## The command
 

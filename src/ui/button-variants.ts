@@ -2,6 +2,7 @@ import { formatValue } from '@mrzli-jslib/inspect';
 import { cva } from 'class-variance-authority';
 
 import { cn } from '../cn';
+import { isOneOf } from './is-one-of';
 
 // Adapted from shadcn's button (base-mira), fetched 2026-12-03: its looks and
 // sizes, as lists, and a pressed toggle (aria-pressed) in the outline and ghost
@@ -137,8 +138,4 @@ export function buttonVariants(options: ButtonVariantsOptions = {}): string {
     );
   }
   return cn(variantsOf({ variant, size }), className);
-}
-
-function isOneOf(value: string, values: readonly string[]): boolean {
-  return values.includes(value);
 }

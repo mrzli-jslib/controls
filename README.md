@@ -579,6 +579,22 @@ size's type is `SwitchSize`.
 </label>
 ```
 
+### Toggle: `Toggle`, `toggleVariants`, `TOGGLE_VARIANTS`, `TOGGLE_SIZES`
+
+Base UI's toggle, a button that is pressed or not. Its look, `variant`, is one of
+`TOGGLE_VARIANTS` (`'default'` and `'outline'`), and its `size` one of
+`TOGGLE_SIZES` (`'sm'`, `'default'` and `'lg'`). It throws for another look or
+size. `toggleVariants` gives their classes, for an element that should look
+like a toggle. Its props are `ToggleProps`, and the types of its look, its size and the
+options of `toggleVariants` are `ToggleVariant`, `ToggleSize` and
+`ToggleVariantsOptions`.
+
+```tsx
+<Toggle aria-label='Bold' pressed={bold} onPressedChange={setBold}>
+  <Bold />
+</Toggle>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
