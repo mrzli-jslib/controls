@@ -70,7 +70,7 @@ export const Basic: Story = {
 };
 
 // A picked framework, with a button that clears it beside the trigger. When it
-// opens, it shows every framework until the user types.
+// opens, it shows every framework while the typed text is still the picked one.
 export const WithClear: Story = {
   render: () => (
     <div className='m-4'>

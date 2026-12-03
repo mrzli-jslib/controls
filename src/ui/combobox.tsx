@@ -264,8 +264,9 @@ export interface ComboboxContentProps
  * `ComboboxInput`, and aligned with its start unless `side` and `align` say
  * otherwise, 6 px away, as wide as the field, unless a class makes it wider.
  * It stands against the element given as `anchor` instead, such as the box of
- * `ComboboxChips`, and against the `ComboboxTrigger` when the field is in the
- * popup. It holds the combobox's `ComboboxList` and `ComboboxEmpty`.
+ * `ComboboxChips`, or against the `ComboboxTrigger` when the field is in the
+ * popup, and is then as wide as that. It holds the combobox's `ComboboxList`
+ * and `ComboboxEmpty`.
  *
  * @param props The popup's props.
  * @returns The popup, in a portal.

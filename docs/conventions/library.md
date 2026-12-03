@@ -115,12 +115,13 @@ shadcn's combobox is built on Base UI's combobox, and so is the library's
 `Combobox`, which passes the props of Base UI's root on, and gives it a
 `filter` when the caller gives none: the `contains` of Base UI's
 `Combobox.useFilter()` with the picked value, which Base UI documents as
-keeping every item visible while the typed text still matches the picked
-item. So the popup shows every item when it opens on a picked item, until the
-user types, as Base UI's own filtering does without saying so in its docs.
-For a combobox that keeps its value itself, `Combobox` notes the value from
-`onValueChange`, unless the caller cancels the change, since the filter needs
-it.
+keeping every item visible while the typed text still matches the picked item.
+So the popup shows every item while the typed text is still the picked item's
+label, such as when it opens on a picked item. Base UI's own filtering also
+does so when the popup opens, without saying so in its docs, but not once the
+user has typed. For a combobox that keeps its value itself, `Combobox` notes
+the value from `onValueChange`, unless the caller cancels the change, since
+the filter needs it.
 
 The parts differ from shadcn's in these ways:
 
@@ -150,9 +151,9 @@ The parts differ from shadcn's in these ways:
   `ComboboxInput` hands it through a context of `Combobox`, as the `anchor`
   that Base UI documents for its positioner, where shadcn's caller passes an
   anchor only for chips. So callers pass none for a field, and nothing rests on
-  which element Base UI picks by default, which its docs give as the trigger.
-  A field in the popup hands none, so that the popup stands against the
-  trigger. The popup is as wide as its anchor, where shadcn's is 28 px wider
+  Base UI picking the input group, which its docs don't describe. A field in
+  the popup hands none, so that the popup stands against the trigger, the
+  default that Base UI documents. The popup is as wide as its anchor, where shadcn's is 28 px wider
   than its anchor, which in shadcn's is the input alone, since shadcn's box is
   not Base UI's input group.
 - A highlighted item has the theme's accent colors, as shadcn's has, so the
