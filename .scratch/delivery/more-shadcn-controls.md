@@ -32,13 +32,21 @@ Separator, label, kbd, badge, skeleton, spinner, aspect ratio, card, alert.
 
 Model: Sonnet (small display controls); review on Opus.
 
-Status: in progress. Times: started 2026-12-03 21:45.
+Status: on `more-controls` (`f73adbb` to `9ceefd8`, one commit per
+control). Times: started 21:45; implementer 13.1 min; Opus fix round for
+three major findings and the commit split 7.7 min; collected 22:05, 20 min
+in all. Measurements: Sonnet, no restarts; first `verify` failed on a test
+of its own and a lint error; Opus review: 0 blocking, 3 major (a label that
+didn't dim next to a Base UI checkbox; a look-only prop checked; the
+README's theme list), 4 minor, 5 nits; the fix's review found a disabled
+`Checkbox` that doesn't dim, fixed in item 2.
 
 ## 2. Simple inputs
 
 Switch, radio group, slider, toggle, toggle group, progress.
 
-Model: Sonnet; review on Opus. Depends on item 1. Status: agreed.
+Model: Sonnet; review on Opus. Depends on item 1. Status: in progress
+(started 22:05); also fixes the disabled `Checkbox`.
 
 ## 3. Form layout
 
