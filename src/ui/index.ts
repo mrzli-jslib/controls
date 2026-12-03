@@ -152,6 +152,17 @@ export {
 } from './progress';
 export { RadioGroup, RadioGroupItem } from './radio-group';
 export { Separator } from './separator';
+export {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from './sheet';
+export { SHEET_SIDES } from './sheet-sides';
 export { Skeleton } from './skeleton';
 export { Slider } from './slider';
 export { Spinner } from './spinner';
@@ -203,6 +214,8 @@ export type { ItemMediaVariant, ItemSize, ItemVariant } from './item-variants';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
 export type { PopoverContentProps } from './popover';
+export type { SheetContentProps } from './sheet';
+export type { SheetSide } from './sheet-sides';
 export type { SliderProps } from './slider';
 export type { SwitchProps } from './switch';
 export type { SwitchSize } from './switch-sizes';

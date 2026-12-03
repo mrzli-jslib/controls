@@ -154,8 +154,8 @@ Radix uses `asChild`.
 
 Every component that renders an element takes a `className`, whose classes win
 over its own of the same kind. The roots `AlertDialog`, `Combobox`, `Dialog`,
-`Popover`, `Tooltip` and `TooltipProvider` render none, and neither do
-`ComboboxValue`, `ComboboxCollection` and `CommandCollection`.
+`Popover`, `Sheet`, `Tooltip` and `TooltipProvider` render none, and neither
+do `ComboboxValue`, `ComboboxCollection` and `CommandCollection`.
 
 ### `cn`
 
@@ -343,6 +343,33 @@ so its caller keeps the dialog's `open` and closes it there. Its types are
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>
+```
+
+### Sheet: `Sheet`, `SheetTrigger`, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetFooter`, `SheetClose`, `SHEET_SIDES`
+
+Base UI's dialog shown as a panel at a side of the page, for content that adds
+to the page, such as settings. `SheetContent` stands at the side that its
+`side` says, one of `SHEET_SIDES` (`'right'` when left out), over a backdrop,
+with a close button unless `showCloseButton` is `false`. At the left or the
+right it is as tall as the page and three quarters as wide, at most 384 px on
+a screen at least 640 px wide; at the top or the bottom it is as wide as the
+page. `SheetFooter` stands at its end. Its types are `SheetContentProps` and
+`SheetSide`.
+
+```tsx
+<Sheet>
+  <SheetTrigger render={<Button variant='outline' />}>Settings</SheetTrigger>
+  <SheetContent side='left'>
+    <SheetHeader>
+      <SheetTitle>Settings</SheetTitle>
+      <SheetDescription>They apply to every list.</SheetDescription>
+    </SheetHeader>
+    <SheetFooter>
+      <Button onClick={save}>Save</Button>
+      <SheetClose render={<Button variant='outline' />}>Cancel</SheetClose>
+    </SheetFooter>
+  </SheetContent>
+</Sheet>
 ```
 
 ### Popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`

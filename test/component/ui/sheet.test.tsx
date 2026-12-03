@@ -1,0 +1,249 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { page, userEvent } from 'vitest/browser';
+
+import { Button } from '../../../src/ui/button';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '../../../src/ui/sheet';
+import type { SheetSide } from '../../../src/ui/sheet-sides';
+import { themeColor } from '../theme-color';
+
+// Vitest's browser page is 414 px wide, narrower than Tailwind's sm
+// breakpoint, 640 px. A test of a wider screen widens it, and this puts it
+// back.
+afterEach(async () => {
+  await page.viewport(414, 896);
+});
+
+interface SettingsSheetProps {
+  readonly showCloseButton?: boolean;
+}
+
+function SettingsSheet({ showCloseButton }: SettingsSheetProps) {
+  return (
+    <Sheet>
+      <SheetTrigger render={<Button variant='outline' />}>Settings</SheetTrigger>
+      <SheetContent showCloseButton={showCloseButton}>
+        <SheetHeader>
+          <SheetTitle>Settings</SheetTitle>
+          <SheetDescription>They apply to every list.</SheetDescription>
+        </SheetHeader>
+        <SheetFooter>
+          <SheetClose render={<Button variant='outline' />}>Done</SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+// An open sheet at a side of the page.
+function OpenSheet({
+  side,
+  className,
+}: {
+  readonly side?: SheetSide;
+  readonly className?: string;
+}) {
+  return (
+    <Sheet open>
+      <SheetContent side={side} className={className} data-testid='content'>
+        <SheetHeader data-testid='header'>
+          <SheetTitle>Settings</SheetTitle>
+        </SheetHeader>
+        <SheetFooter data-testid='footer'>
+          <Button>Save</Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+// Where an open sheet stands once it has slid in.
+async function settledRect(element: Element, edge: 'left' | 'top', at: number): Promise<DOMRect> {
+  await expect.poll(() => element.getBoundingClientRect()[edge]).toBe(at);
+  return element.getBoundingClientRect();
+}
+
+describe('sheet', () => {
+  describe('Sheet()', () => {
+    it('opens from its trigger, named and described by its title and description', async () => {
+      const screen = await render(<SettingsSheet />);
+      await screen.getByRole('button', { name: 'Settings' }).click();
+      const sheet = screen.getByRole('dialog', { name: 'Settings' });
+      await expect.element(sheet).toBeVisible();
+      await expect.element(sheet).toHaveAccessibleDescription('They apply to every list.');
+    });
+
+    it('opens and closes as open says', async () => {
+      const screen = await render(<OpenSheet />);
+      await expect.element(screen.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+      await screen.rerender(
+        <Sheet open={false}>
+          <SheetContent>
+            <SheetTitle>Settings</SheetTitle>
+          </SheetContent>
+        </Sheet>,
+      );
+      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('SheetTrigger()', () => {
+    it('says that it opens a dialog', async () => {
+      const screen = await render(<SettingsSheet />);
+      await expect
+        .element(screen.getByRole('button', { name: 'Settings' }))
+        .toHaveAttribute('aria-haspopup', 'dialog');
+    });
+  });
+
+  describe('SheetClose()', () => {
+    it('closes the sheet', async () => {
+      const screen = await render(<SettingsSheet />);
+      await screen.getByRole('button', { name: 'Settings' }).click();
+      await screen.getByRole('button', { name: 'Done' }).click();
+      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('SheetContent()', () => {
+    it('stands at the right, as tall as the page and three quarters as wide, with the side left out', async () => {
+      const screen = await render(<OpenSheet />);
+      const content = screen.getByTestId('content').element();
+      expect(content.dataset['side']).toBe('right');
+      const rect = await settledRect(content, 'left', window.innerWidth * 0.25);
+      expect(rect.right).toBe(window.innerWidth);
+      expect(rect.top).toBe(0);
+      expect(rect.height).toBe(window.innerHeight);
+    });
+
+    it('stands at the left, as tall as the page and three quarters as wide', async () => {
+      const screen = await render(<OpenSheet side='left' />);
+      const rect = await settledRect(screen.getByTestId('content').element(), 'left', 0);
+      expect(rect.width).toBe(window.innerWidth * 0.75);
+      expect(rect.height).toBe(window.innerHeight);
+    });
+
+    it('stands at the top, as wide as the page and as tall as its content', async () => {
+      const screen = await render(<OpenSheet side='top' />);
+      const content = screen.getByTestId('content').element();
+      const rect = await settledRect(content, 'top', 0);
+      expect(rect.width).toBe(window.innerWidth);
+      expect(rect.height).toBeLessThan(window.innerHeight / 2);
+    });
+
+    it('stands at the bottom, as wide as the page and as tall as its content', async () => {
+      const screen = await render(<OpenSheet side='bottom' />);
+      const content = screen.getByTestId('content').element();
+      await expect.poll(() => content.getBoundingClientRect().bottom).toBe(window.innerHeight);
+      const rect = content.getBoundingClientRect();
+      expect(rect.left).toBe(0);
+      expect(rect.width).toBe(window.innerWidth);
+      expect(rect.height).toBeLessThan(window.innerHeight / 2);
+    });
+
+    it('is at most 384 px wide at the right on a screen at least 640 px wide', async () => {
+      await page.viewport(800, 600);
+      const screen = await render(<OpenSheet />);
+      const rect = await settledRect(screen.getByTestId('content').element(), 'left', 800 - 384);
+      expect(rect.width).toBe(384);
+    });
+
+    it('takes a width of its caller over the one of its side', async () => {
+      const screen = await render(<OpenSheet side='left' className='w-64' />);
+      const rect = await settledRect(screen.getByTestId('content').element(), 'left', 0);
+      expect(rect.width).toBe(256);
+    });
+
+    it('has a border in the theme color on the side toward the page', async () => {
+      const screen = await render(<OpenSheet side='left' />);
+      const style = getComputedStyle(screen.getByTestId('content').element());
+      expect(style.borderRightWidth).toBe('1px');
+      expect(style.borderRightColor).toBe(themeColor('--border'));
+      expect(style.borderLeftWidth).toBe('0px');
+    });
+
+    it('has a close button in its corner, which closes it', async () => {
+      const screen = await render(<SettingsSheet />);
+      await screen.getByRole('button', { name: 'Settings' }).click();
+      await screen.getByRole('button', { name: 'Close', exact: true }).click();
+      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('has no close button with showCloseButton false', async () => {
+      const screen = await render(<SettingsSheet showCloseButton={false} />);
+      await screen.getByRole('button', { name: 'Settings' }).click();
+      await expect.element(screen.getByRole('dialog')).toBeVisible();
+      await expect
+        .element(screen.getByRole('button', { name: 'Close', exact: true }))
+        .not.toBeInTheDocument();
+    });
+
+    it('closes on Esc', async () => {
+      const screen = await render(<SettingsSheet />);
+      await screen.getByRole('button', { name: 'Settings' }).click();
+      await expect.element(screen.getByRole('dialog')).toBeVisible();
+      await userEvent.keyboard('{Escape}');
+      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('puts a backdrop over the page', async () => {
+      await render(<OpenSheet />);
+      const backdrop = document.querySelector('[data-slot="sheet-overlay"]');
+      if (backdrop === null) {
+        throw new Error('no backdrop');
+      }
+      const rect = backdrop.getBoundingClientRect();
+      expect(getComputedStyle(backdrop).position).toBe('fixed');
+      expect(rect.width).toBe(window.innerWidth);
+      expect(rect.height).toBe(window.innerHeight);
+    });
+  });
+
+  describe('SheetHeader()', () => {
+    it('has a padding of 12 px', async () => {
+      const screen = await render(<OpenSheet />);
+      expect(getComputedStyle(screen.getByTestId('header').element()).padding).toBe('12px');
+    });
+  });
+
+  describe('SheetFooter()', () => {
+    it('stands at the end of the sheet', async () => {
+      const screen = await render(<OpenSheet side='left' />);
+      const content = await settledRect(screen.getByTestId('content').element(), 'left', 0);
+      const footer = screen.getByTestId('footer').element().getBoundingClientRect();
+      expect(footer.bottom).toBe(content.bottom);
+    });
+  });
+
+  describe('SheetTitle()', () => {
+    it('names the sheet', async () => {
+      const screen = await render(<OpenSheet />);
+      await expect.element(screen.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+    });
+  });
+
+  describe('SheetDescription()', () => {
+    it('describes the sheet', async () => {
+      const screen = await render(
+        <Sheet open>
+          <SheetContent>
+            <SheetTitle>Settings</SheetTitle>
+            <SheetDescription>For every list.</SheetDescription>
+          </SheetContent>
+        </Sheet>,
+      );
+      await expect
+        .element(screen.getByRole('dialog'))
+        .toHaveAccessibleDescription('For every list.');
+    });
+  });
+});

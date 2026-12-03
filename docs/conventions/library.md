@@ -287,6 +287,15 @@ These controls differ from shadcn's in these ways:
   `AlertDialogCancel` gives a caller's `className` to its `Button`, where
   shadcn's gives it to Base UI's close, whose classes Base UI's docs don't
   say how it merges with those of the element in its `render` prop.
+- `Sheet`'s sides are the list `SHEET_SIDES`. Its content takes its place,
+  size, border and slide classes from its `side` prop, so that a caller's
+  width or height wins, where shadcn's classes match `data-side`, which wins
+  over a caller's class. Its border has the theme's color. Its header and
+  footer have a padding of 12 px, where shadcn's is 24 px, the header's gap is
+  4 px, where shadcn's is 6 px, and its close button stands 6 px from the
+  corner, as the dialog's, where shadcn's stands 16 px from it. Its title
+  takes no `cn-font-heading`. Its portal and backdrop are inside
+  `SheetContent` and not exported, as shadcn's are not.
 
 ## The command
 
