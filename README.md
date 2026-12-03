@@ -736,6 +736,31 @@ of items with an `ItemSeparator` between them. Its types are `ItemProps`,
 </Item>
 ```
 
+### Empty: `Empty`, `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, `EmptyContent`, `EMPTY_MEDIA_VARIANTS`
+
+The state of a part of the page that has nothing to show yet, such as an
+empty list: a centered column with a header, which holds a media, a title and
+a description, and the actions under it. Its border is dashed in the theme's
+border color, and shows once a `border` class gives it a width. An
+`EmptyMedia` is plain or an icon in a muted square, one of
+`EMPTY_MEDIA_VARIANTS`. Its types are `EmptyMediaProps` and
+`EmptyMediaVariant`.
+
+```tsx
+<Empty className='border'>
+  <EmptyHeader>
+    <EmptyMedia variant='icon'>
+      <Inbox />
+    </EmptyMedia>
+    <EmptyTitle>No messages</EmptyTitle>
+    <EmptyDescription>New messages show up here.</EmptyDescription>
+  </EmptyHeader>
+  <EmptyContent>
+    <Button size='sm'>Refresh</Button>
+  </EmptyContent>
+</Empty>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

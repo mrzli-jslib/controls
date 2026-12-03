@@ -62,6 +62,15 @@ export {
   DialogTrigger,
 } from './dialog';
 export {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from './empty';
+export { EMPTY_MEDIA_VARIANTS } from './empty-media-variants';
+export {
   Field,
   FieldContent,
   FieldDescription,
@@ -154,6 +163,8 @@ export type { CardSize } from './card-sizes';
 export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type { DialogContentProps, DialogFooterProps } from './dialog';
+export type { EmptyMediaProps } from './empty';
+export type { EmptyMediaVariant } from './empty-media-variants';
 export type { FieldErrorItem, FieldErrorProps, FieldLegendProps, FieldProps } from './field';
 export type { FieldLegendVariant, FieldOrientation } from './field-variants';
 export type { InputGroupAddonProps, InputGroupButtonProps, InputGroupProps } from './input-group';

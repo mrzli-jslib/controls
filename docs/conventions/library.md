@@ -228,6 +228,12 @@ These controls differ from shadcn's in these ways:
   classes and a caller's with `cn`, where shadcn's passes the caller's to its
   variants function. Its `ItemSeparator` is built on the library's
   `Separator`.
+- `Empty` has the theme's border color with its dashed style, so that a
+  `border` class gives it a visible border. Its padding and its gap are 12 px,
+  as a dialog's, where shadcn's are 24 px and 16 px. `EmptyTitle` takes no
+  `cn-font-heading`, the shadcn CLI's style hook. `EmptyDescription` renders
+  the `<p>` that its types say, where shadcn's renders a `<div>`. The looks of
+  `EmptyMedia` are the list `EMPTY_MEDIA_VARIANTS`.
 
 ## The command
 
