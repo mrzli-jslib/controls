@@ -248,7 +248,11 @@ describe('combobox', () => {
       }
     });
 
-    describe('when it opens on a picked item', () => {
+    // Base UI's own filtering also shows every item when the popup opens on a
+    // picked item, though its docs don't say so. So each test also deletes the
+    // last letter and types it back, after which only the filter that Base UI
+    // documents, which the combobox gives it, shows every item again.
+    describe('while the typed text is the picked item', () => {
       // The names of the options shown, in their order.
       function optionNames(): readonly string[] {
         return [...document.querySelectorAll('[role="option"]')].map(
@@ -256,16 +260,30 @@ describe('combobox', () => {
         );
       }
 
-      it('shows every item until the user types', async () => {
+      it('shows every item, for its defaultValue', async () => {
         const screen = await render(<Tickers defaultValue='MSFT' />);
-        const input = screen.getByPlaceholder('Symbol');
-        await input.click();
+        await screen.getByPlaceholder('Symbol').click();
         await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
         await userEvent.keyboard('{Backspace}');
         await expect.poll(() => optionNames()).toStrictEqual(['MSFT']);
+        await userEvent.keyboard('T');
+        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
       });
 
-      it('shows every item for a value that the caller keeps', async () => {
+      it('shows every item, for a value picked in it', async () => {
+        const screen = await render(<Tickers />);
+        await userEvent.fill(screen.getByPlaceholder('Symbol'), 'nv');
+        await screen.getByRole('option', { name: 'NVDA' }).click();
+        await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+        await screen.getByPlaceholder('Symbol').click();
+        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await userEvent.keyboard('{Backspace}');
+        await expect.poll(() => optionNames()).toStrictEqual(['NVDA']);
+        await userEvent.keyboard('A');
+        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+      });
+
+      it('shows every item, for a value that the caller keeps', async () => {
         function Kept() {
           const [value, setValue] = useState<string | null>('AMZN');
           return (
@@ -286,18 +304,9 @@ describe('combobox', () => {
         const screen = await render(<Kept />);
         await screen.getByPlaceholder('Symbol').click();
         await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
-        await screen.getByRole('option', { name: 'NVDA' }).click();
-        await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
-        await screen.getByPlaceholder('Symbol').click();
-        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
-      });
-
-      it('shows every item for a value it keeps itself, after a pick', async () => {
-        const screen = await render(<Tickers />);
-        await userEvent.fill(screen.getByPlaceholder('Symbol'), 'nv');
-        await screen.getByRole('option', { name: 'NVDA' }).click();
-        await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
-        await screen.getByPlaceholder('Symbol').click();
+        await userEvent.keyboard('{Backspace}');
+        await expect.poll(() => optionNames()).toStrictEqual(['AMZN']);
+        await userEvent.keyboard('N');
         await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
       });
     });
