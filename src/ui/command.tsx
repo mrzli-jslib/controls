@@ -55,10 +55,11 @@ type CommandOwnProp =
   | 'itemToStringValue'
   | 'locale';
 
-// The props of Base UI's autocomplete root that the command leaves out,
-// because they shape only the autocomplete's own filtering, which the command
-// replaces, and Base UI's docs don't say that they apply to filtered items
-// given from outside.
+// The props of Base UI's autocomplete root that the command leaves out: those
+// that Base UI's docs describe only for the autocomplete's own filtering,
+// which the command replaces, and that its own matching doesn't use. Base
+// UI's docs don't say that `limit` applies to filtered items given from
+// outside.
 type CommandDroppedProp = 'limit';
 
 // The props that a flat and a grouped command share, for items of type TItem.
@@ -86,7 +87,8 @@ interface CommandBaseProps<TItem> extends Omit<
   readonly itemToStringValue?: (item: TItem) => string;
   /**
    * The locale in which an item's text is compared with the typed text when
-   * `filter` is left out, the user's own when left out.
+   * `filter` is left out. When `locale` is left out, it is the user's runtime
+   * locale.
    */
   readonly locale?: Intl.LocalesArgument;
   /** The classes of the command's box. */
