@@ -296,6 +296,18 @@ These controls differ from shadcn's in these ways:
   corner, as the dialog's, where shadcn's stands 16 px from it. Its title
   takes no `cn-font-heading`. Its portal and backdrop are inside
   `SheetContent` and not exported, as shadcn's are not.
+- `Drawer` keeps shadcn's classes, which rest on the CSS variables and data
+  attributes that Base UI documents for its drawer, as Base UI's own examples
+  use them, such as `--drawer-swipe-progress` on the popup for a stack of
+  drawers. Its size goes through CSS variables, so a caller's width, height or
+  max-height class replaces it. Its header and footer have a padding of 12 px,
+  where shadcn's is 16 px, and its swipe handle has corners that follow the
+  theme's radius, where shadcn's is `rounded-full`. Its header centers its
+  text in a drawer at the bottom or the top through the drawer's context, so
+  that a caller's alignment wins, where shadcn's class matches the popup's
+  `data-swipe-axis`, which wins over a caller's class and over shadcn's own
+  `md:text-left`, which the library leaves out. Its title takes no
+  `cn-font-heading`.
 
 ## The command
 

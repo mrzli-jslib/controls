@@ -86,6 +86,19 @@ export {
   DialogTrigger,
 } from './dialog';
 export {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerOverlay,
+  DrawerPortal,
+  DrawerSwipeHandle,
+  DrawerTitle,
+  DrawerTrigger,
+} from './drawer';
+export {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -202,6 +215,7 @@ export type { CardSize } from './card-sizes';
 export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type { DialogContentProps, DialogFooterProps } from './dialog';
+export type { DrawerProps } from './drawer';
 export type { EmptyMediaProps } from './empty';
 export type { EmptyMediaVariant } from './empty-media-variants';
 export type { FieldErrorItem, FieldErrorProps, FieldLegendProps, FieldProps } from './field';

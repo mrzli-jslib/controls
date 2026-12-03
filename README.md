@@ -154,8 +154,8 @@ Radix uses `asChild`.
 
 Every component that renders an element takes a `className`, whose classes win
 over its own of the same kind. The roots `AlertDialog`, `Combobox`, `Dialog`,
-`Popover`, `Sheet`, `Tooltip` and `TooltipProvider` render none, and neither
-do `ComboboxValue`, `ComboboxCollection` and `CommandCollection`.
+`Drawer`, `Popover`, `Sheet`, `Tooltip` and `TooltipProvider` render none, and
+neither do `ComboboxValue`, `ComboboxCollection` and `CommandCollection`.
 
 ### `cn`
 
@@ -370,6 +370,35 @@ page. `SheetFooter` stands at its end. Its types are `SheetContentProps` and
     </SheetFooter>
   </SheetContent>
 </Sheet>
+```
+
+### Drawer: `Drawer`, `DrawerTrigger`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`, `DrawerDescription`, `DrawerFooter`, `DrawerClose`, `DrawerSwipeHandle`, `DrawerPortal`, `DrawerOverlay`
+
+Base UI's drawer: a panel that slides in from an edge of the page, which a
+swipe toward that edge closes. It stands at the bottom unless its
+`swipeDirection` names another edge: `'up'` for the top, `'left'` or
+`'right'`. A drawer at the bottom stops at the heights of its `snapPoints`
+when it has them. `Drawer` takes Base UI's root props and `showSwipeHandle`,
+which adds a `DrawerSwipeHandle` at the edge that a swipe pulls (its props are
+`DrawerProps`). `DrawerContent` is the panel, over a backdrop while the drawer
+is modal, as it is unless `modal` is `false`, and throws outside a `Drawer`. A
+drawer opened from another stacks in front of it. `DrawerPortal` and
+`DrawerOverlay` are the portal and the backdrop that `DrawerContent` brings.
+
+```tsx
+<Drawer showSwipeHandle>
+  <DrawerTrigger render={<Button variant='outline' />}>Filters</DrawerTrigger>
+  <DrawerContent>
+    <DrawerHeader>
+      <DrawerTitle>Filters</DrawerTitle>
+      <DrawerDescription>Shown in the list.</DrawerDescription>
+    </DrawerHeader>
+    <DrawerFooter>
+      <Button onClick={apply}>Apply</Button>
+      <DrawerClose render={<Button variant='outline' />}>Cancel</DrawerClose>
+    </DrawerFooter>
+  </DrawerContent>
+</Drawer>
 ```
 
 ### Popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`
