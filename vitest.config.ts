@@ -54,7 +54,7 @@ export default defineConfig({
           name: 'unit',
           // Tests are in test/. Vitest follows symbolic links, so a scan from
           // the library's folder would also find, through .links/mrzli-jslib,
-          // the tests of every library in the owner folder.
+          // the tests of the libraries that it depends on.
           dir: 'test/unit',
           environment: 'node',
           typecheck: {
