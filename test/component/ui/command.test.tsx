@@ -35,7 +35,7 @@ function Symbols({ onSelect }: SymbolsProps) {
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading='Pages'>
-          <CommandItem value='Settings' disabled>
+          <CommandItem value='Settings' disabled onSelect={onSelect}>
             Settings
             <CommandShortcut>⌘S</CommandShortcut>
           </CommandItem>
@@ -46,12 +46,35 @@ function Symbols({ onSelect }: SymbolsProps) {
 }
 
 describe('command', () => {
-  describe('Command() and CommandInput()', () => {
-    it('filters its items by the text typed', async () => {
+  describe('Command()', () => {
+    it('shows its items, the first one selected', async () => {
+      const screen = await render(<Symbols />);
+      await expect.element(screen.getByRole('listbox')).toBeVisible();
+      await expect
+        .element(screen.getByRole('option', { name: 'AAPL' }))
+        .toHaveAttribute('aria-selected', 'true');
+    });
+  });
+
+  describe('CommandInput()', () => {
+    it('filters the items by the text typed', async () => {
       const screen = await render(<Symbols />);
       await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
       await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
       await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+    });
+
+    it('shows a focus ring around its field while it has the focus', async () => {
+      const screen = await render(<Symbols />);
+      const group = screen.getByPlaceholder('Symbol').element().parentElement;
+      if (group === null) {
+        throw new Error('no box around the field');
+      }
+      const before = getComputedStyle(group).boxShadow;
+      // A text field matches :focus-visible also when a click focuses it.
+      await screen.getByPlaceholder('Symbol').click();
+      await expect.element(screen.getByPlaceholder('Symbol')).toHaveFocus();
+      await expect.poll(() => getComputedStyle(group).boxShadow).not.toBe(before);
     });
   });
 
@@ -92,10 +115,12 @@ describe('command', () => {
     });
 
     it('is not chosen while disabled', async () => {
-      const screen = await render(<Symbols />);
-      await expect
-        .element(screen.getByRole('option', { name: /Settings/ }))
-        .toHaveAttribute('aria-disabled', 'true');
+      const onSelect = vi.fn<(value: string) => void>();
+      const screen = await render(<Symbols onSelect={onSelect} />);
+      const disabled = screen.getByRole('option', { name: /Settings/ });
+      await expect.element(disabled).toHaveAttribute('aria-disabled', 'true');
+      await disabled.click({ force: true });
+      expect(onSelect).not.toHaveBeenCalled();
     });
   });
 

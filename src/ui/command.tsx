@@ -7,10 +7,12 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 
 // Adapted from shadcn's command (base-mira), fetched 2026-12-03, with the look
 // of shadcn's input group (base-mira, fetched the same day) around its input,
-// its magnifier only drawn: compact, with less padding, the list's scroll bar
-// shown, and the states of cmdk's items matched by their values,
-// data-selected="true" and data-disabled="true", since cmdk also writes
-// "false". The corners follow the theme's radius.
+// its magnifier only drawn, and its focus ring shown while the input has the
+// focus, which shadcn's selector for the group's own input misses: compact,
+// with less padding, the list's scroll bar shown, the dialog's hidden title and
+// description inside its popup, and the states of cmdk's items matched by
+// their values, data-selected="true" and data-disabled="true", since cmdk also
+// writes "false". The corners follow the theme's radius.
 
 /**
  * A searchable list, cmdk's: typing in its `CommandInput` filters the
@@ -96,14 +98,14 @@ export function CommandDialog({
 }: CommandDialogProps): ReactNode {
   return (
     <Dialog {...props}>
-      <DialogHeader className='sr-only'>
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
       <DialogContent
         className={cn('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', className)}
         showCloseButton={showCloseButton}
       >
+        <DialogHeader className='sr-only'>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
         {children}
       </DialogContent>
     </Dialog>
@@ -129,7 +131,7 @@ export function CommandInput({
     <div data-slot='command-input-wrapper' className='p-1 pb-0'>
       <div
         data-slot='input-group'
-        className='group/input-group relative flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none dark:bg-input/30'
+        className='group/input-group relative flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none has-[[data-slot=command-input]:focus-visible]:border-ring has-[[data-slot=command-input]:focus-visible]:ring-2 has-[[data-slot=command-input]:focus-visible]:ring-ring/30 has-[[data-slot=command-input][aria-invalid=true]]:border-destructive has-[[data-slot=command-input][aria-invalid=true]]:ring-2 has-[[data-slot=command-input][aria-invalid=true]]:ring-destructive/20 dark:bg-input/30 dark:has-[[data-slot=command-input][aria-invalid=true]]:ring-destructive/40'
       >
         <CommandPrimitive.Input
           data-slot='command-input'
