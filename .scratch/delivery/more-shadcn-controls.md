@@ -70,8 +70,13 @@ Model: Sonnet; review on Opus. Depends on item 2. Status: in progress
 Alert dialog, sheet, drawer, hover card, collapsible, accordion, toast
 (shadcn's Base UI toast, not Sonner).
 
+Also (owner, 2026-12-03): fix the existing stories whose `play` leaves a
+state their name doesn't say, as the `react` type's testing conventions now
+require (such as the switch's `Off`, which clicks it on, and the date
+field's `Default`, which picks a date), each file its own commit.
+
 Model: Opus (overlays whose behavior must rest on Base UI's documented
-API); review on Opus. Depends on item 3. Status: agreed.
+API); review on Opus. Depends on items 3 and 10. Status: agreed.
 
 ## 5. Menus
 
@@ -113,3 +118,32 @@ exactly, as the library's dependencies are; none may bring in Radix or
 
 Model: Opus (several outside packages, each to fit the library's rules);
 review on Opus. Depends on item 8. Status: agreed.
+
+## 10. Storybook groups
+
+Decision (owner, 2026-12-03, CN12): the stories are grouped in Storybook's
+sidebar by what a control is for, not by where it came from (today "UI"
+for shadcn's and "Controls" for the library's own). The groups, at the top
+level:
+
+- Actions: button, icon button, button group, toggle, toggle group.
+- Inputs: input, textarea, native select, select, checkbox, radio group,
+  switch, slider, combobox, date field, calendar, input group, input OTP.
+- Forms: label, field, form.
+- Overlays: dialog, alert dialog, sheet, drawer, popover, hover card,
+  tooltip.
+- Menus and navigation: command, dropdown menu, context menu, menubar,
+  navigation menu, tabs, breadcrumb, pagination, sidebar.
+- Data display: table, virtual list, card, item, badge, avatar, kbd,
+  heading, empty, chart, carousel.
+- Feedback: alert, progress, skeleton, spinner, toast, Sonner.
+- Layout: separator, aspect ratio, scroll area, fading scroll, resizable,
+  collapsible, accordion.
+- Chat: the chat pieces.
+
+Each story file's `title` puts it in its group, such as `Inputs/Switch`.
+`library.md` records the groups, so later batches use them; the source
+folders follow the same groups later (backlog item 2).
+
+Model: Sonnet (a rename across the story files, decided); review on Opus.
+Depends on item 3. Status: agreed.
