@@ -4,6 +4,20 @@ Rules for this library only. They add to `docs/conventions/shared/` and to the
 conventions of the library's type, when it has them, and override them where
 they say so.
 
+## What the library builds on
+
+- Base UI, `@base-ui/react`, for the headless parts.
+- shadcn's components, in their Base UI variant, for the basic controls.
+- Lucide, `lucide-react`, for the library's own icons. An app chooses its own.
+
+The library doesn't use Radix (`radix-ui` or `@radix-ui/*`), directly or
+through a dependency that brings it in, such as `cmdk`. shadcn's components in
+their Radix form are built on it, so the library uses none of them. When
+shadcn's Base UI variant of a component still depends on such a package, the
+library builds the component on Base UI instead, as `Command` is built on Base
+UI's autocomplete. `bun pm ls --all` lists no `radix-ui` or `@radix-ui/`
+package.
+
 ## Layout
 
 - `src/ui/` holds the controls adapted from shadcn, one file per shadcn
