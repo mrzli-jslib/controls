@@ -75,6 +75,7 @@ export {
 export { RadioGroup, RadioGroupItem } from './radio-group';
 export { Separator } from './separator';
 export { Skeleton } from './skeleton';
+export { Slider } from './slider';
 export { Spinner } from './spinner';
 export { Switch } from './switch';
 export { SWITCH_SIZES } from './switch-sizes';
@@ -106,6 +107,7 @@ export type { DialogContentProps, DialogFooterProps } from './dialog';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
 export type { PopoverContentProps } from './popover';
+export type { SliderProps } from './slider';
 export type { SwitchProps } from './switch';
 export type { SwitchSize } from './switch-sizes';
 export type { TableProps } from './table';

@@ -1,0 +1,171 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { userEvent } from 'vitest/browser';
+
+import { Slider } from '../../../src/ui/slider';
+
+describe('slider', () => {
+  describe('Slider()', () => {
+    describe('valid', () => {
+      it('has a thumb for a number, named by getThumbAriaLabel', async () => {
+        const screen = await render(
+          <Slider defaultValue={30} getThumbAriaLabel={() => 'Volume'} className='w-48' />,
+        );
+        const thumb = screen.getByRole('slider', { name: 'Volume' });
+        await expect.element(thumb).toHaveProperty('value', '30');
+        expect(screen.getByRole('slider').elements()).toHaveLength(1);
+      });
+
+      it('has a thumb for each number of a range', async () => {
+        const names = ['From', 'To'];
+        const screen = await render(
+          <Slider
+            defaultValue={[20, 60]}
+            getThumbAriaLabel={(index) => names[index] ?? ''}
+            className='w-48'
+          />,
+        );
+        await expect
+          .element(screen.getByRole('slider', { name: 'From' }))
+          .toHaveProperty('value', '20');
+        await expect
+          .element(screen.getByRole('slider', { name: 'To' }))
+          .toHaveProperty('value', '60');
+      });
+
+      it('has one thumb when it has neither a value nor a default value', async () => {
+        const screen = await render(<Slider className='w-48' />);
+        expect(screen.getByRole('slider').elements()).toHaveLength(1);
+      });
+
+      it('follows the number of values of a controlled range', async () => {
+        const screen = await render(<Slider value={[10, 20, 30]} className='w-48' />);
+        expect(screen.getByRole('slider').elements()).toHaveLength(3);
+      });
+
+      it('moves with the arrow keys, and tells the new value', async () => {
+        const onValueChange = vi.fn<(value: number, details: unknown) => void>();
+        const screen = await render(
+          <Slider
+            defaultValue={30}
+            onValueChange={onValueChange}
+            getThumbAriaLabel={() => 'Volume'}
+            className='w-48'
+          />,
+        );
+        screen.getByRole('slider', { name: 'Volume' }).element().focus();
+        await userEvent.keyboard('{ArrowRight}');
+        expect(onValueChange).toHaveBeenCalledWith(31, expect.anything());
+        await expect
+          .element(screen.getByRole('slider', { name: 'Volume' }))
+          .toHaveProperty('value', '31');
+      });
+
+      it('dims while disabled', async () => {
+        const screen = await render(
+          <Slider defaultValue={30} disabled className='w-48' data-testid='slider' />,
+        );
+        const control = screen.getByTestId('slider').element().querySelector('[data-disabled]');
+        expect(control).not.toBeNull();
+        const dimmed = [...screen.getByTestId('slider').element().querySelectorAll('*')].some(
+          (element) => getComputedStyle(element).opacity === '0.5',
+        );
+        expect(dimmed).toBe(true);
+      });
+
+      it('is as wide as its parent when horizontal', async () => {
+        const screen = await render(
+          <div className='flex w-52'>
+            <Slider defaultValue={30} data-testid='slider' />
+          </div>,
+        );
+        const slider = screen.getByTestId('slider').element().getBoundingClientRect();
+        expect(slider.width).toBe(208);
+      });
+
+      it('is as tall as its parent when vertical', async () => {
+        const screen = await render(
+          <div className='h-52'>
+            <Slider defaultValue={30} orientation='vertical' data-testid='slider' />
+          </div>,
+        );
+        const slider = screen.getByTestId('slider').element().getBoundingClientRect();
+        expect(slider.height).toBe(208);
+      });
+
+      it('takes a width or a height of className over its own', async () => {
+        const screen = await render(
+          <>
+            <Slider defaultValue={30} className='w-20' data-testid='horizontal' />
+            <Slider
+              defaultValue={30}
+              orientation='vertical'
+              className='h-52'
+              data-testid='vertical'
+            />
+          </>,
+        );
+        const horizontal = screen.getByTestId('horizontal').element().getBoundingClientRect();
+        const vertical = screen.getByTestId('vertical').element().getBoundingClientRect();
+        expect(horizontal.width).toBe(80);
+        expect(vertical.height).toBe(208);
+      });
+
+      it('is at least 160 px tall when vertical, also with a smaller height', async () => {
+        const screen = await render(
+          <>
+            <Slider
+              defaultValue={30}
+              orientation='vertical'
+              className='h-20'
+              data-testid='slider'
+            />
+            <div data-testid='below'>Below</div>
+          </>,
+        );
+        const slider = screen.getByTestId('slider').element().getBoundingClientRect();
+        const below = screen.getByTestId('below').element().getBoundingClientRect();
+        expect(slider.height).toBe(160);
+        expect(below.top).toBe(slider.bottom);
+      });
+    });
+
+    describe('throws', () => {
+      interface InvalidExample {
+        readonly description: string;
+        readonly props: { readonly value?: unknown; readonly defaultValue?: unknown };
+        readonly message: string;
+      }
+      const INVALID_EXAMPLES: readonly InvalidExample[] = [
+        {
+          description: 'a value that is a string',
+          props: { value: '3' },
+          message: `'value' must be a finite number or a non-empty array of finite numbers, got "3"`,
+        },
+        {
+          description: 'a default value that is NaN',
+          props: { defaultValue: Number.NaN },
+          message: `'defaultValue' must be a finite number or a non-empty array of finite numbers, got NaN`,
+        },
+        {
+          description: 'an empty array',
+          props: { value: [] },
+          message: `'value' must be a finite number or a non-empty array of finite numbers, got []`,
+        },
+        {
+          description: 'an array with a value that is not a number',
+          props: { defaultValue: [1, 'a'] },
+          message: `'defaultValue' must be a finite number or a non-empty array of finite numbers, got [1,"a"]`,
+        },
+      ];
+      for (const { description, props, message } of INVALID_EXAMPLES) {
+        it(description, async () => {
+          const call = async () => {
+            await render(<Slider {...(props as object)} />);
+          };
+          await expect(call()).rejects.toThrow(new Error(message));
+        });
+      }
+    });
+  });
+});

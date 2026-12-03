@@ -1,0 +1,46 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn } from 'storybook/test';
+
+import { Slider } from '../../src';
+
+const meta: Meta<typeof Slider<number>> = {
+  title: 'Basics/Slider',
+  component: Slider,
+  args: { defaultValue: 30, onValueChange: fn(), getThumbAriaLabel: () => 'Volume' },
+  render: (args) => <Slider {...args} className='w-48' />,
+};
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Single: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    const thumb = canvas.getByRole('slider', { name: 'Volume' });
+    thumb.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(thumb).toHaveValue('31');
+    await expect(args.onValueChange).toHaveBeenCalled();
+  },
+};
+
+export const Disabled: Story = { args: { disabled: true } };
+
+export const Vertical: Story = {
+  args: { orientation: 'vertical' },
+  render: (args) => <Slider {...args} className='h-40' />,
+};
+
+export const Range: Story = {
+  render: () => (
+    <Slider
+      defaultValue={[20, 60]}
+      className='w-48'
+      getThumbAriaLabel={(index) => (index === 0 ? 'From' : 'To')}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('slider', { name: 'From' })).toHaveValue('20');
+    await expect(canvas.getByRole('slider', { name: 'To' })).toHaveValue('60');
+  },
+};

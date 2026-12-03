@@ -115,6 +115,21 @@ Tailwind's `disabled:` variant does not match them, and they use
   (2 px, where shadcn's invalid ring is 3 px), and dim through
   `data-disabled:` where shadcn has `disabled:`. The group's gap is 8 px, where
   shadcn's is 12 px.
+- `Slider` is generic in its value's type, a number or an array of numbers, as
+  Base UI's is, and matches its orientation with Base UI's documented
+  `data-orientation` attribute, where shadcn's classes use `data-horizontal`
+  and `data-vertical`. Its root takes `w-full` or `h-full` by its
+  `orientation` prop, so that a width or height in `className` wins over it,
+  where shadcn's root has `data-horizontal:w-full` and `data-vertical:h-full`,
+  which win over `className`. A vertical root also has the control's
+  `min-h-40`, so that its box holds the control when `className` gives a
+  smaller height. It has one thumb for a number and one for each number of an
+  array, and one when it has neither a value nor a default value, where
+  shadcn's has two thumbs for a number and none given. It throws for a
+  `value` or `defaultValue` that gives no thumb count. Its `getThumbAriaLabel`
+  is Base UI's thumb's `getAriaLabel`, given for each thumb. It dims through
+  its control, which Base UI marks with `data-disabled`, and its thumbs have
+  no `disabled:` classes, which a `<div>` never matches.
 - `Switch` has a track and a thumb whose corners follow the theme's radius,
   where shadcn's are `rounded-full`, and its sizes as the list `SWITCH_SIZES`.
 
