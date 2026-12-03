@@ -26,9 +26,9 @@ export default defineConfig({
     // For the browser projects. This list replaces Vite's defaults, so it
     // repeats them.
     conditions: [sourceCondition, ...defaultClientConditions],
-    // A linked react library has its own react and react-dom in its folder.
-    // They resolve from this library's folder instead, because two copies of
-    // React break hooks.
+    // A linked react library has its own react and react-dom in its folder,
+    // and Vite would resolve its imports of them there. Two copies of React
+    // break hooks, so they resolve from this library's folder.
     dedupe: ['react', 'react-dom'],
   },
   ssr: {
