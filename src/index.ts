@@ -49,6 +49,8 @@ export {
   DialogTitle,
   DialogTrigger,
   Input,
+  Kbd,
+  KbdGroup,
   Label,
   NATIVE_SELECT_SIZES,
   NativeSelect,

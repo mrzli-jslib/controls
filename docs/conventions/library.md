@@ -81,6 +81,8 @@ These controls differ from shadcn's in these ways:
   `data-disabled`, such as a `Checkbox`, whose element is a `<span>`, through
   `peer-data-disabled:` classes beside shadcn's `peer-disabled:` ones, which
   match only an element that can be `:disabled`, such as an `<input>`.
+- `KbdGroup` takes the props of the `<kbd>` it renders, where shadcn's types
+  say `<div>`.
 
 ## The command
 

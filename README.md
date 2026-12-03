@@ -431,6 +431,18 @@ has, is disabled.
 <Input id='symbol' />
 ```
 
+### Kbd: `Kbd`, `KbdGroup`
+
+A key of the keyboard as a small muted box, and a row of keys that make a
+shortcut. Inside a `TooltipContent` a `Kbd` takes the tooltip's colors.
+
+```tsx
+<KbdGroup>
+  <Kbd>Ctrl</Kbd>
+  <Kbd>K</Kbd>
+</KbdGroup>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
