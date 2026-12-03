@@ -182,6 +182,23 @@ These controls differ from shadcn's in these ways:
   small button's follow the theme's radius, where shadcn's are
   `calc(var(--radius-sm)-2px)`. `InputGroupButton` has no `type` of its own:
   Base UI's button is a plain button unless its `type` says so.
+- `Field` has shadcn's `role='group'`, with a comment that turns off Oxlint's
+  rule that prefers a tag to that role, as the input group's box has it. The
+  gaps between fields are smaller than shadcn's: 12 px in a `FieldSet` and a
+  `FieldGroup`, and 8 px for a checkbox or radio group, where shadcn's are
+  16 px and 12 px. Its orientations and the looks of a `FieldLegend` are the
+  lists `FIELD_ORIENTATIONS` and `FIELD_LEGEND_VARIANTS`. A `FieldLabel` that wraps a
+  field has the theme's border color. A `FieldDescription` balances its text in
+  a horizontal field through the field's own `data-orientation`, where shadcn's
+  class uses its `data-horizontal` variant, which matches a descendant. A
+  `FieldLegend` takes its size class from its `variant` prop, so that a
+  caller's size wins. A `FieldError` throws for
+  `errors` that are not an array of objects and `undefined`s with a string
+  `message`, shows a message once however many errors have it, and shows
+  nothing for errors that have none, where shadcn's shows a list for several
+  errors even when only one has a message. A `FieldSeparator` is built on the
+  library's `Separator`. `form` has no component in shadcn's Base UI variant,
+  so the library has none.
 
 ## The command
 

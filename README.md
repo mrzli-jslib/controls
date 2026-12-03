@@ -663,6 +663,32 @@ props are `ToggleGroupProps`, and its items' `ToggleGroupItemProps`.
 </ToggleGroup>
 ```
 
+### Field: `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldContent`, `FieldTitle`, `FieldGroup`, `FieldSet`, `FieldLegend`, `FieldSeparator`, `FIELD_ORIENTATIONS`, `FIELD_LEGEND_VARIANTS`
+
+The layout of a form field: a control with its label, help text and error. A
+`Field` is a group that an `aria-label` names, and lays out its parts as its
+`orientation` says, one of
+`FIELD_ORIENTATIONS` (`'vertical'`, `'horizontal'`, and `'responsive'`, a row
+once its `FieldGroup` is wide enough). A `FieldGroup` is a column of fields, a
+`FieldSet` a `<fieldset>` named by its `FieldLegend`, whose look is one of
+`FIELD_LEGEND_VARIANTS`. A `FieldError` shows its children, or the messages of
+its `errors`, such as a form library's, and nothing when it has neither. A
+field with `data-invalid='true'` shows its text in the destructive color, and
+one with `data-disabled='true'` dims its label. Its types are `FieldProps`,
+`FieldLegendProps`, `FieldErrorProps`, `FieldErrorItem`, `FieldOrientation` and
+`FieldLegendVariant`.
+
+```tsx
+<FieldGroup className='w-64'>
+  <Field>
+    <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
+    <Input id='symbol' />
+    <FieldDescription>The ticker, such as AAPL.</FieldDescription>
+    <FieldError errors={errors} />
+  </Field>
+</FieldGroup>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

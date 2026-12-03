@@ -59,6 +59,19 @@ export {
   DialogTitle,
   DialogTrigger,
 } from './dialog';
+export {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+  FieldTitle,
+} from './field';
+export { FIELD_LEGEND_VARIANTS, FIELD_ORIENTATIONS } from './field-variants';
 export { Input } from './input';
 export {
   InputGroup,
@@ -124,6 +137,8 @@ export type { CardSize } from './card-sizes';
 export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type { DialogContentProps, DialogFooterProps } from './dialog';
+export type { FieldErrorItem, FieldErrorProps, FieldLegendProps, FieldProps } from './field';
+export type { FieldLegendVariant, FieldOrientation } from './field-variants';
 export type { InputGroupAddonProps, InputGroupButtonProps, InputGroupProps } from './input-group';
 export type { InputGroupAlign } from './input-group-addon-aligns';
 export type { InputGroupButtonSize } from './input-group-button-sizes';
