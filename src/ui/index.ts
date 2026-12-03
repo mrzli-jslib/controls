@@ -55,6 +55,7 @@ export {
   PopoverTitle,
   PopoverTrigger,
 } from './popover';
+export { Separator } from './separator';
 export {
   Table,
   TableBody,

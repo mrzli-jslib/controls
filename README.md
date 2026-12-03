@@ -407,6 +407,19 @@ export function FrameworkPicker() {
 }
 ```
 
+### `Separator`
+
+Base UI's separator, a line 1 px thick in the border color: horizontal and as
+wide as its box, or, with `orientation='vertical'`, as tall as its row.
+
+```tsx
+<div className='flex h-4 items-center gap-2'>
+  Chart
+  <Separator orientation='vertical' />
+  Table
+</div>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

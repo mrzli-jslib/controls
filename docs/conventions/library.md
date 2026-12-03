@@ -70,6 +70,14 @@ These add to `docs/conventions/react/shadcn.md`.
   component of its own at the module's level, never one defined during a
   render, which would mount it again on every render.
 
+## The display controls
+
+These controls differ from shadcn's in these ways:
+
+- `Separator` matches its orientation with Base UI's documented
+  `data-orientation` attribute, where shadcn's classes use `data-horizontal`
+  and `data-vertical`.
+
 ## The command
 
 shadcn's command is built on cmdk. The library's `Command` is built on Base
