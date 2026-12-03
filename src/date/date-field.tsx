@@ -35,7 +35,7 @@ export interface DateFieldProps {
   readonly onTextChange: (text: string) => void;
   /** Called on Enter, or when the field loses the focus: the text typed applies. */
   readonly onCommit: () => void;
-  /** Called on Esc: the text typed is dropped, and the field loses the focus without `onCommit`. */
+  /** Called on Esc while the calendar is closed: the text typed is dropped, and the field loses the focus without `onCommit`. */
   readonly onCancel: () => void;
   /** The first day that the calendar offers. */
   readonly min: Temporal.PlainDate;
@@ -61,7 +61,10 @@ const DAY_TEXT_LENGTH = 10;
  * the field's day, or on `max` while the field holds no day, with its months
  * and years in dropdowns, the days before `min` and after `max` disabled. The
  * field keeps no text of its own: the page holds it, as `text`, and decides
- * what a commit or a cancel does with it.
+ * what a commit or a cancel does with it. Esc closes the calendar when it is
+ * open, and cancels otherwise. It reaches an enclosing popup, such as a
+ * dialog, only when it has nothing to undo: the calendar is closed and the
+ * text is the one the field had when it got the focus.
  *
  * @param props The field's props.
  * @returns The field.
@@ -102,6 +105,9 @@ export function DateField({
   // Esc drops the text and takes the focus away, and the blur that follows is
   // no commit.
   const cancelling = useRef(false);
+  // The text when the input got the focus. While the text differs from it, an
+  // Esc has typing to drop.
+  const textAtFocus = useRef(text);
 
   const typed = parseDayOrUndefined(text.trim());
   const selected = typed === undefined ? undefined : dateOfDay(clampDay(typed, min, max));
@@ -136,6 +142,9 @@ export function DateField({
             onChange={(event) => {
               onTextChange(event.target.value);
             }}
+            onFocus={() => {
+              textAtFocus.current = text;
+            }}
             onBlur={() => {
               if (cancelling.current) {
                 cancelling.current = false;
@@ -146,11 +155,30 @@ export function DateField({
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.currentTarget.blur();
-              } else if (event.key === 'Escape') {
-                cancelling.current = true;
-                onCancel();
-                event.currentTarget.blur();
+                return;
               }
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // An Esc that undoes something in the field stops at the input,
+              // so that an enclosing popup, such as a dialog, doesn't close on
+              // it too. Base UI's popups stop the propagation of an Esc for the
+              // same reason, as its docs say ("Customization", "Allowing
+              // propagation of the DOM event"), and React's `stopPropagation`
+              // stops the DOM event too. An Esc with nothing to undo
+              // propagates, and the popup closes.
+              if (open) {
+                // The calendar closes first, and the field keeps the focus.
+                event.stopPropagation();
+                setOpen(false);
+                return;
+              }
+              if (text !== textAtFocus.current) {
+                event.stopPropagation();
+              }
+              cancelling.current = true;
+              onCancel();
+              event.currentTarget.blur();
             }}
           />
         </span>

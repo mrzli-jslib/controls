@@ -817,6 +817,14 @@ calendar of the days from `min` to `max`. The page keeps its text and decides
 what Enter or leaving the field (`onCommit`) and Esc (`onCancel`) do with it;
 a day picked in the calendar comes as `onPick`. It throws when `text` is not a
 string or `max` is before `min`. Its props are `DateFieldProps`.
+
+Esc closes the field's calendar when it is open. Otherwise it calls `onCancel`
+and leaves the field. The field has typed text to drop while its text differs
+from the text it had when it got the focus. An Esc that closes the calendar or
+drops typed text doesn't reach an enclosing dialog, or another Base UI popup,
+so the dialog stays open. The next Esc, with nothing left to undo, closes the
+dialog. The app needs nothing around the field for this.
+
 `parseDayOrUndefined` reads a day typed as `YYYY-MM-DD`, and gives `undefined`
 for any other text or a day that does not exist. `clampDay` brings a day within
 a range of days.

@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 
 import { DateField } from '../../../src/date/date-field';
+import { Dialog, DialogContent, DialogTitle } from '../../../src/ui/dialog';
 
 interface Events {
   readonly committed: string[];
@@ -39,6 +40,31 @@ function Harness({ start, events }: HarnessProps): ReactNode {
       }}
       title='Go to a date'
     />
+  );
+}
+
+interface DialogHarnessProps extends HarnessProps {
+  // The dialog's changes of its open state, as `onOpenChange` gives them.
+  readonly openChanges: boolean[];
+}
+
+// The field in an open dialog. The dialog's changes are recorded, since a
+// closing dialog stays in the page while its animation runs.
+function DialogHarness({ start, events, openChanges }: DialogHarnessProps): ReactNode {
+  const [open, setOpen] = useState(true);
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        openChanges.push(next);
+        setOpen(next);
+      }}
+    >
+      <DialogContent>
+        <DialogTitle>Settings</DialogTitle>
+        <Harness start={start} events={events} />
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -124,6 +150,85 @@ describe('date-field', () => {
       const screen = await render(<Harness start='2016-01-01' events={events} />);
       await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
       await expect.element(screen.getByRole('grid', { name: /May 2017/ })).toBeVisible();
+    });
+
+    it('keeps an enclosing dialog open on an Esc that drops a typed date', async () => {
+      const events = noEvents();
+      const openChanges: boolean[] = [];
+      const screen = await render(
+        <DialogHarness start='2017-06-09' events={events} openChanges={openChanges} />,
+      );
+      const input = screen.getByTitle('Go to a date');
+      await userEvent.fill(input, '2017-0');
+      await userEvent.keyboard('{Escape}');
+      expect(events.cancelled).toEqual(['2017-0']);
+      expect(openChanges).toEqual([]);
+      await expect.element(input).toHaveValue('2017-06-09');
+      await expect.element(screen.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+      // Nothing is left to drop, so the next Esc is the dialog's.
+      await userEvent.keyboard('{Escape}');
+      expect(openChanges).toEqual([false]);
+      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+      expect(events.committed).toEqual([]);
+    });
+
+    it('lets an Esc with nothing typed close an enclosing dialog', async () => {
+      const events = noEvents();
+      const openChanges: boolean[] = [];
+      const screen = await render(
+        <DialogHarness start='2017-06-09' events={events} openChanges={openChanges} />,
+      );
+      await screen.getByTitle('Go to a date').click();
+      await userEvent.keyboard('{Escape}');
+      expect(openChanges).toEqual([false]);
+      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+      expect(events.cancelled).toEqual(['2017-06-09']);
+      expect(events.committed).toEqual([]);
+    });
+
+    it('lets an Esc close an enclosing dialog when the text typed is the text it had', async () => {
+      const openChanges: boolean[] = [];
+      const screen = await render(
+        <DialogHarness start='2017-06-09' events={noEvents()} openChanges={openChanges} />,
+      );
+      await userEvent.fill(screen.getByTitle('Go to a date'), '2017-06-09');
+      await userEvent.keyboard('{Escape}');
+      expect(openChanges).toEqual([false]);
+    });
+
+    it('closes its calendar on an Esc, and keeps an enclosing dialog open', async () => {
+      const events = noEvents();
+      const openChanges: boolean[] = [];
+      const screen = await render(
+        <DialogHarness start='2017-06-09' events={events} openChanges={openChanges} />,
+      );
+      await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
+      await expect.element(screen.getByRole('grid', { name: /June 2017/ })).toBeVisible();
+      await userEvent.keyboard('{Escape}');
+      expect(openChanges).toEqual([]);
+      await expect.element(screen.getByRole('grid')).not.toBeInTheDocument();
+      await expect.element(screen.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+      expect(events.cancelled).toEqual([]);
+    });
+
+    it('closes its calendar first on an Esc in its input', async () => {
+      const events = noEvents();
+      const openChanges: boolean[] = [];
+      const screen = await render(
+        <DialogHarness start='2017-06-09' events={events} openChanges={openChanges} />,
+      );
+      await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
+      await expect.element(screen.getByRole('grid', { name: /June 2017/ })).toBeVisible();
+      // A page may focus the input while the calendar is open, such as through `inputRef`.
+      const input = screen.getByTitle('Go to a date');
+      input.element().focus();
+      const committed = [...events.committed];
+      await userEvent.keyboard('{Escape}');
+      expect(openChanges).toEqual([]);
+      await expect.element(screen.getByRole('grid')).not.toBeInTheDocument();
+      await expect.element(input).toHaveFocus();
+      expect(events.cancelled).toEqual([]);
+      expect(events.committed).toEqual(committed);
     });
 
     it('shows its placeholder while empty', async () => {
