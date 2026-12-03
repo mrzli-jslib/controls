@@ -266,13 +266,22 @@ A searchable list of commands, Base UI's autocomplete shown in place.
 `Command` takes the items as data, in `items`: a flat list, or groups that
 each hold their items in `items`. What is typed in `CommandInput` filters
 them, and `CommandList` renders those that match through its child, a
-function of an item or of a group. A `CommandGroup` takes its group's items
-and renders them through a `CommandCollection`, under its
-`CommandGroupLabel`. `CommandEmpty` shows while no item matches.
+function of an item or of a group. A group shows only while some of its items
+match, and with only those, so a line drawn before each group but the first,
+by the index that the list's child gets, stays between the groups shown. A
+`CommandGroup` takes its group's items and renders them through a
+`CommandCollection`, under its `CommandGroupLabel`. `CommandEmpty` shows while
+no item matches.
 
-An item matches by its text: the item itself when it is a string, its `label`
-when it is a `{ value, label }` object, or what `itemToStringValue` makes of
-it. The first item that matches is highlighted, and the arrow keys move the
+An item matches when its text contains the typed text, without the spaces at
+its ends, as the `contains` of Base UI's `Autocomplete.useFilter()` compares
+them in `locale`, unless `filter` decides otherwise. Its text is the item
+itself when it is a string, its `label` when it is a `{ value, label }`
+object, or what `itemToStringValue` makes of it. The command keeps the typed
+text, from `defaultValue`, unless `value` and `onValueChange` keep it outside.
+It throws when `items` is not an array, or when an item is neither a string
+nor an object with a string `label` and `itemToStringValue` is left out. The
+first item that matches is highlighted, and the arrow keys move the
 highlight. A click on a `CommandItem`, or Enter while it is highlighted, runs
 its `onClick`, and the typed text stays as it is. `CommandItem` shows a check
 mark while `data-checked` is `true`. `CommandDialog` puts a command in a

@@ -1,16 +1,20 @@
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Check, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '../cn';
+import { commandItemText, filterCommandItems } from './command-filter';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog';
 import type { StyledProps } from './styled-props';
 
 // Adapted from shadcn's command (base-mira), fetched 2026-12-03, and built on
 // Base UI's autocomplete in its inline mode in place of cmdk: the items come
-// as data, through `items`, and the list renders them, a group's label and its
-// items are parts of their own, as Base UI has them, and the states of the
-// items are Base UI's data-highlighted and data-disabled. Its input has the
+// as data, through `items`, the command finds those that match the typed text
+// and gives them to the autocomplete as its filtered items, which the list
+// renders, a group's label and its items are parts of their own, as Base UI
+// has them, and the states of the items are Base UI's data-highlighted and
+// data-disabled. Its input has the
 // look of shadcn's input group (base-mira, fetched the same day), its
 // magnifier only drawn, and its focus ring shown while the input has the
 // focus, which shadcn's selector for the group's own input misses. Compact,
@@ -18,9 +22,10 @@ import type { StyledProps } from './styled-props';
 // title and description inside its popup. The corners follow the theme's
 // radius.
 
-// The props of Base UI's autocomplete root that the command sets, which make
-// it a list shown in place, always open, with its first item highlighted, and
-// the highlight kept while the pointer is outside the list.
+// The props of Base UI's autocomplete root that the command sets: those that
+// make it a list shown in place, always open, with its first item highlighted,
+// and the highlight kept while the pointer is outside the list, and the
+// filtered items, which the command finds itself.
 type CommandFixedProp =
   | 'inline'
   | 'open'
@@ -32,34 +37,60 @@ type CommandFixedProp =
   | 'openOnInputClick'
   | 'mode'
   | 'autoHighlight'
-  | 'keepHighlight';
+  | 'keepHighlight'
+  | 'filteredItems';
+
+// The props of Base UI's autocomplete root that the command takes in a form of
+// its own, because it finds the items that match itself.
+type CommandOwnProp = 'items' | 'value' | 'defaultValue' | 'filter' | 'itemToStringValue';
+
+// The props that a flat and a grouped command share, for items of type TItem.
+interface CommandBaseProps<TItem> extends Omit<
+  Autocomplete.Root.Props<TItem>,
+  CommandFixedProp | CommandOwnProp
+> {
+  /** The typed text, for a command whose caller keeps it, with `onValueChange`. */
+  readonly value?: string;
+  /** The typed text at first, for a command that keeps it, `''` when left out. */
+  readonly defaultValue?: string;
+  /**
+   * Whether an item matches the typed text, which has no spaces at its ends,
+   * given the function that makes the item's text. When left out, an item
+   * matches when its text contains the typed text, as the `contains` of Base
+   * UI's `Autocomplete.useFilter()` decides, in `locale`.
+   */
+  readonly filter?: (item: TItem, query: string, itemToString: (item: TItem) => string) => boolean;
+  /**
+   * The text of an item, which the typed text is matched against. When left
+   * out, it is the item itself when the item is a string, or its `label` when
+   * it is an object with a string `label`, such as `{ value, label }`.
+   */
+  readonly itemToStringValue?: (item: TItem) => string;
+  /** The classes of the command's box. */
+  readonly className?: string;
+}
 
 /**
- * The props of a `Command` whose items are a flat list: those of Base UI's
- * autocomplete root, such as `filter`, `itemToStringValue`, `value` and
- * `onValueChange`, except those that make it a command, the items, and the
- * classes of its box.
+ * The props of a `Command` whose items are a flat list: its items, the typed
+ * text and how items match it, the classes of its box, and the other props of
+ * Base UI's autocomplete root, such as `onValueChange` and `locale`, except
+ * those that make it a command.
  *
  * @template TItem The type of an item.
  *
  * @example
  * const props: CommandProps<string> = { items: ['AAPL', 'MSFT'] };
  */
-export interface CommandProps<TItem> extends Omit<
-  Autocomplete.Root.Props<TItem>,
-  CommandFixedProp | 'items'
-> {
-  /** The items, which the `CommandList` renders and the `CommandInput` filters. */
+export interface CommandProps<TItem> extends CommandBaseProps<TItem> {
+  /** The items, which the `CommandList` renders while they match the typed text. */
   readonly items: readonly TItem[];
-  /** The classes of the command's box. */
-  readonly className?: string;
 }
 
 /**
- * The props of a `Command` whose items are in groups: those of Base UI's
- * autocomplete root, such as `filter`, `itemToStringValue`, `value` and
- * `onValueChange`, except those that make it a command, the groups, and the
- * classes of its box.
+ * The props of a `Command` whose items are in groups: its groups, the typed
+ * text and how items match it, the classes of its box, and the other props of
+ * Base UI's autocomplete root, such as `onValueChange` and `locale`, except
+ * those that make it a command.
  *
  * @template TGroup The type of a group, which holds its items in `items`.
  *
@@ -70,23 +101,29 @@ export interface CommandProps<TItem> extends Omit<
  */
 export interface CommandGroupedProps<
   TGroup extends { readonly items: readonly unknown[] },
-> extends Omit<Autocomplete.Root.Props<TGroup['items'][number]>, CommandFixedProp | 'items'> {
-  /** The groups, each with its items, which the `CommandList` renders and the `CommandInput` filters. */
+> extends CommandBaseProps<TGroup['items'][number]> {
+  /**
+   * The groups, each with its items in `items`, which the `CommandList`
+   * renders while some of their items match the typed text, each with only
+   * those.
+   */
   readonly items: readonly TGroup[];
-  /** The classes of the command's box. */
-  readonly className?: string;
 }
 
 /**
- * A searchable list of commands, Base UI's autocomplete shown in place: what
- * is typed in its `CommandInput` filters the `items`, which its `CommandList`
- * renders, the first item that matches is highlighted, and the arrow keys
- * move the highlight. A click on an item, or Enter while it is highlighted,
- * runs its `onClick`, and leaves the typed text as it is.
+ * A searchable list of commands, Base UI's autocomplete shown in place: its
+ * `CommandList` renders the groups that hold items that match what is typed
+ * in its `CommandInput`, each with only those items. The first item that
+ * matches is highlighted, and the arrow keys move the highlight. A click on an
+ * item, or Enter while it is highlighted, runs its `onClick`, and leaves the
+ * typed text as it is.
  *
  * @template TGroup The type of a group, which holds its items in `items`.
  * @param props The command's props, with the groups in `items`.
  * @returns The command.
+ * @throws {Error} When `items` is not an array, or an item is neither a
+ * string nor an object with a string `label` while `itemToStringValue` is left
+ * out.
  *
  * @example
  * <Command items={groups} className='w-48 border border-border'>
@@ -113,15 +150,18 @@ export function Command<TGroup extends { readonly items: readonly unknown[] }>(
 ): ReactNode;
 
 /**
- * A searchable list of commands, Base UI's autocomplete shown in place: what
- * is typed in its `CommandInput` filters the `items`, which its `CommandList`
- * renders, the first item that matches is highlighted, and the arrow keys
- * move the highlight. A click on an item, or Enter while it is highlighted,
- * runs its `onClick`, and leaves the typed text as it is.
+ * A searchable list of commands, Base UI's autocomplete shown in place: its
+ * `CommandList` renders the items that match what is typed in its
+ * `CommandInput`. The first item that matches is highlighted, and the arrow
+ * keys move the highlight. A click on an item, or Enter while it is
+ * highlighted, runs its `onClick`, and leaves the typed text as it is.
  *
  * @template TItem The type of an item.
  * @param props The command's props, with the items in `items`.
  * @returns The command.
+ * @throws {Error} When `items` is not an array, or an item is neither a
+ * string nor an object with a string `label` while `itemToStringValue` is left
+ * out.
  *
  * @example
  * <Command items={symbols} className='w-48 border border-border'>
@@ -138,29 +178,57 @@ export function Command<TGroup extends { readonly items: readonly unknown[] }>(
  */
 export function Command<TItem>(props: CommandProps<TItem>): ReactNode;
 
-export function Command<TItem>({
-  className,
+export function Command({
+  items,
+  value,
+  defaultValue = '',
   onValueChange,
+  filter,
+  itemToStringValue,
+  locale,
+  className,
   children,
   ...props
-}: CommandProps<TItem>): ReactNode {
+}: CommandProps<unknown>): ReactNode {
+  const [ownValue, setOwnValue] = useState(defaultValue);
+  const query = value ?? ownValue;
+  const { contains } = Autocomplete.useFilter({ locale });
+  // The command finds the items that match itself, through the filter that
+  // Base UI documents for that, so that the groups shown, and the lines
+  // between them, follow a list it knows.
+  const filteredItems = useMemo(() => {
+    const textOf = itemToStringValue ?? commandItemText;
+    return filterCommandItems(items, query, (item, trimmedQuery) => {
+      if (filter === undefined) {
+        return contains(textOf(item), trimmedQuery);
+      }
+      return filter(item, trimmedQuery, textOf);
+    });
+  }, [items, query, filter, itemToStringValue, contains]);
   return (
     <Autocomplete.Root
       {...props}
+      items={items}
+      filteredItems={filteredItems}
+      value={query}
+      itemToStringValue={itemToStringValue}
+      locale={locale}
       inline
       open
       autoHighlight='always'
       keepHighlight
-      onValueChange={(value, eventDetails) => {
+      onValueChange={(next, eventDetails) => {
         // A pick runs its item and leaves the typed text as it is. Base UI's
         // autocomplete may write a picked item into its input, and its docs
-        // don't say whether it does in its inline mode, so the command
-        // cancels that change, as Base UI documents for its change events.
+        // don't say whether it does in its inline mode, so the command keeps
+        // its text and cancels that change, as Base UI documents for its
+        // change events.
         if (eventDetails.reason === 'item-press') {
           eventDetails.cancel();
           return;
         }
-        onValueChange?.(value, eventDetails);
+        setOwnValue(next);
+        onValueChange?.(next, eventDetails);
       }}
     >
       <div

@@ -70,14 +70,24 @@ menus, and its parts follow Base UI's API rather than cmdk's:
   group is a `CommandGroup` with the group's `items`, a `CommandGroupLabel`
   where cmdk has a `heading`, and a `CommandCollection` that renders the
   group's items. `CommandEmpty` stands beside `CommandList`, not in it.
+- `Command` finds the items that match itself, in `src/ui/command-filter.ts`,
+  with its `filter` or the `contains` of Base UI's `Autocomplete.useFilter()`,
+  and gives the list to the autocomplete as its `filteredItems`, which Base
+  UI documents for filtering outside it. A group shows only while some of its
+  items match, and with only those. So the groups shown, and the lines that a
+  caller draws between them by their index, follow a list that the library
+  makes, rather than how Base UI filters groups, which its docs don't say.
+  Its `filter` takes no `null`, and its `value` and `defaultValue` are
+  strings.
 - A `CommandItem` runs its `onClick`, on a click or on Enter while it is
   highlighted, where cmdk's item has `onSelect`. The highlighted item has
   `data-highlighted`, and the input points to it with
   `aria-activedescendant`, where cmdk writes `data-selected` and
   `aria-selected`.
-- A pick leaves the typed text as it is. `Command` cancels the autocomplete's
-  change of its value whose reason is `'item-press'`, because Base UI's docs
-  don't say whether its inline mode writes a picked item into the input.
+- A pick leaves the typed text as it is. `Command` keeps the typed text, and
+  cancels the autocomplete's change of its value whose reason is
+  `'item-press'`, because Base UI's docs don't say whether its inline mode
+  writes a picked item into the input.
 - `CommandEmpty` stays in the page, empty while items match, as Base UI asks
   so that assistive technology reads out its text when it shows, so it has no
   padding while it is empty.

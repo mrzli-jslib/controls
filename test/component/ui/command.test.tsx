@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 
-import type { CommandGroupedProps } from '../../../src/ui/command';
+import type { CommandGroupedProps, CommandProps } from '../../../src/ui/command';
 import {
   Command,
   CommandCollection,
@@ -90,6 +90,26 @@ function Symbols({ onRun, onValueChange }: SymbolsProps) {
   );
 }
 
+const TICKERS = ['AAPL', 'AMZN', 'MSFT', 'NVDA'] as const;
+
+type TickersProps = Pick<CommandProps<string>, 'items' | 'value' | 'defaultValue' | 'filter'>;
+
+// A flat command of tickers, with the props that decide which match.
+function Tickers(props: TickersProps) {
+  return (
+    <Command {...props}>
+      <CommandInput placeholder='Symbol' />
+      <CommandList>
+        {(ticker: string) => (
+          <CommandItem key={ticker} value={ticker}>
+            {ticker}
+          </CommandItem>
+        )}
+      </CommandList>
+    </Command>
+  );
+}
+
 const PAGES = ['Settings', 'Watch list'] as const;
 
 interface PaletteProps {
@@ -163,6 +183,61 @@ describe('command', () => {
       expect(onRun).toHaveBeenCalledTimes(2);
       expect(inputValue(input.element())).toBe('a');
       expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it('shows the items that match the text of its value', async () => {
+      const screen = await render(<Tickers items={TICKERS} value='ms' />);
+      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('ms');
+      await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+    });
+
+    it('starts with the text of its defaultValue', async () => {
+      const screen = await render(<Tickers items={TICKERS} defaultValue='nv' />);
+      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('nv');
+      await expect.element(screen.getByRole('option', { name: 'NVDA' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+    });
+
+    it('matches items with its filter alone', async () => {
+      const screen = await render(
+        <Tickers
+          items={TICKERS}
+          filter={(ticker, query) =>
+            ticker.startsWith(query.toUpperCase()) || (ticker === 'MSFT' && query === 'windows')
+          }
+        />,
+      );
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'a');
+      await expect.element(screen.getByRole('option', { name: 'AMZN' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'NVDA' })).not.toBeInTheDocument();
+      // An item whose text doesn't hold the typed text shows when the filter
+      // says so.
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'windows');
+      await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
+    });
+
+    it('matches a { value, label } item by its label', async () => {
+      const screen = await render(
+        <Command
+          items={[
+            { value: 'aapl', label: 'Apple' },
+            { value: 'msft', label: 'Microsoft' },
+          ]}
+        >
+          <CommandInput placeholder='Symbol' />
+          <CommandList>
+            {(item: { readonly value: string; readonly label: string }) => (
+              <CommandItem key={item.value} value={item}>
+                {item.label}
+              </CommandItem>
+            )}
+          </CommandList>
+        </Command>,
+      );
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'soft');
+      await expect.element(screen.getByRole('option', { name: 'Microsoft' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
     });
   });
 
@@ -270,6 +345,14 @@ describe('command', () => {
         .element(stocks.getByRole('option', { name: /Settings/ }))
         .not.toBeInTheDocument();
     });
+
+    it('shows only while some of its items match, with its label', async () => {
+      const screen = await render(<Symbols />);
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'set');
+      await expect.element(screen.getByRole('group', { name: 'Pages' })).toBeVisible();
+      await expect.element(screen.getByRole('group', { name: 'Stocks' })).not.toBeInTheDocument();
+      await expect.element(screen.getByText('Stocks')).not.toBeInTheDocument();
+    });
   });
 
   describe('CommandGroupLabel()', () => {
@@ -300,6 +383,13 @@ describe('command', () => {
       }
       expect(separator.getBoundingClientRect().height).toBe(1);
       expect(getComputedStyle(separator).backgroundColor).not.toBe(TRANSPARENT);
+    });
+
+    it('is not drawn before the first group shown', async () => {
+      const screen = await render(<Symbols />);
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'set');
+      await expect.element(screen.getByRole('group', { name: 'Pages' })).toBeVisible();
+      expect(screen.container.querySelector('[data-slot="command-separator"]')).toBeNull();
     });
   });
 
