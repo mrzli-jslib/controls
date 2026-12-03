@@ -74,9 +74,9 @@ These add to `docs/conventions/react/shadcn.md`.
 
 These controls differ from shadcn's in these ways:
 
-- `Separator` matches its orientation with Base UI's documented
-  `data-orientation` attribute, where shadcn's classes use `data-horizontal`
-  and `data-vertical`.
+- `Separator` takes its size classes from its `orientation` prop, so that a
+  width or height in `className` wins over them, where shadcn's classes match
+  `data-horizontal` and `data-vertical`, which win over `className`.
 - `Label` dims next to a disabled control that Base UI marks with
   `data-disabled`, such as a `Checkbox`, whose element is a `<span>`, through
   `peer-data-disabled:` classes beside shadcn's `peer-disabled:` ones, which

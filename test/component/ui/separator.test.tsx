@@ -31,6 +31,23 @@ describe('separator', () => {
       expect(box.height).toBe(40);
     });
 
+    it('takes the width or the height of a caller over its own', async () => {
+      const screen = await render(
+        <div className='flex h-10 flex-col'>
+          <Separator data-testid='horizontal' className='h-0.5 w-12' />
+          <div className='flex h-10'>
+            <Separator orientation='vertical' data-testid='vertical' className='h-6 w-0.5' />
+          </div>
+        </div>,
+      );
+      const horizontal = screen.getByTestId('horizontal').element().getBoundingClientRect();
+      expect(horizontal.width).toBe(48);
+      expect(horizontal.height).toBe(2);
+      const vertical = screen.getByTestId('vertical').element().getBoundingClientRect();
+      expect(vertical.width).toBe(2);
+      expect(vertical.height).toBe(24);
+    });
+
     it('has the role separator', async () => {
       const screen = await render(<Separator />);
       await expect.element(screen.getByRole('separator')).toBeInTheDocument();
