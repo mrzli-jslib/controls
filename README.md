@@ -595,6 +595,28 @@ options of `toggleVariants` are `ToggleVariant`, `ToggleSize` and
 </Toggle>
 ```
 
+### Toggle group: `ToggleGroup`, `ToggleGroupItem`
+
+Base UI's toggle group, whose items the arrow keys move between: one is pressed
+at a time, or any number with `multiple`, and the value is the array of the
+`value`s of the pressed items. Its `variant` and `size` apply to every item,
+over the item's own, which an item has when the group gives none. Its
+`spacing` is the space between the items in units of 4 px, and `0` joins them
+into one bar. It throws for a `spacing` that is not a non-negative, finite
+number, and its items for a look or size that is not one of the lists. Its
+props are `ToggleGroupProps`, and its items' `ToggleGroupItemProps`.
+
+```tsx
+<ToggleGroup aria-label='Text style' multiple variant='outline' spacing={0}>
+  <ToggleGroupItem value='bold' aria-label='Bold'>
+    <Bold />
+  </ToggleGroupItem>
+  <ToggleGroupItem value='italic' aria-label='Italic'>
+    <Italic />
+  </ToggleGroupItem>
+</ToggleGroup>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

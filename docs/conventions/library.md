@@ -138,6 +138,14 @@ Tailwind's `disabled:` variant does not match them, and they use
   attribute, where shadcn's classes have `aria-pressed:` and Radix's
   `data-[state=on]`. Its small size's corner follows the theme's radius, and
   its focus and invalid rings are the button's.
+- `ToggleGroup` and `ToggleGroupItem` are generic in the values' type, as Base
+  UI's are. The group passes its `orientation` on to Base UI's group, which
+  shadcn's does not, so that a vertical group is vertical for the arrow keys
+  too, and its classes match it with Base UI's `data-orientation` attribute,
+  where shadcn's use `data-horizontal` and `data-vertical`. Its `spacing` is
+  checked. An item takes the group's look and size, or its own where the group
+  gives none, as shadcn's does, and outside a group its own, which shadcn's
+  ignores there, since the default of its group's context gives `'default'`.
 
 ## The command
 
