@@ -44,7 +44,18 @@
     "verify": "bun run typecheck && bun run check && bun run test && bun run test:component && bun run test:stories && bun run build",
     "prepare": "playwright install chromium && bun run build"
   },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@mrzli-jslib/inspect": "link:.links/mrzli-jslib/inspect",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "cmdk": "1.1.1",
+    "lucide-react": "1.84.0",
+    "react-day-picker": "10.0.2",
+    "tailwind-merge": "3.7.1"
+  },
   "devDependencies": {
+    "@js-temporal/polyfill": "0.5.1",
     "@storybook/addon-docs": "10.6.9",
     "@storybook/addon-themes": "10.6.9",
     "@storybook/addon-vitest": "10.6.9",
@@ -70,6 +81,7 @@
     "vitest-browser-react": "2.3.0"
   },
   "peerDependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }
