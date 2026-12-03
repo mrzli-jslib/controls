@@ -49,7 +49,9 @@ function Typing(args: DateFieldProps) {
   );
 }
 
-export const Default: Story = {
+export const Default: Story = {};
+
+export const PicksADayInTheCalendar: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Pick a day in the calendar' }));
     await userEvent.click(await screen.findByRole('button', { name: /February 20th, 2024/ }));
