@@ -1,6 +1,6 @@
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { Check, ChevronDown, X } from 'lucide-react';
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
 
 import { cn } from '../cn';
 import { Button } from './button';
@@ -18,18 +18,16 @@ import type { StyledProps } from './styled-props';
 // shadcn's useComboboxAnchor is left out: a chips field's anchor is a ref from
 // useRef.
 
-// The box of a combobox's field, which its popup stands against, and how a
-// field sets it. A field in the popup sets none, so that the popup stands
-// against the trigger.
-interface FieldAnchor {
-  readonly element: HTMLElement | undefined;
-  readonly setElement: ((element: HTMLElement | undefined) => void) | undefined;
-}
+// Sets the box of a combobox's field, which its popup stands against.
+type SetFieldBox = (element: HTMLElement | undefined) => void;
 
-// The anchor where no field sets one: outside a Combobox, and in its popup.
-const NO_FIELD_ANCHOR: FieldAnchor = { element: undefined, setElement: undefined };
+// How a field sets its box: Combobox's setter, or none outside a Combobox and
+// in its popup, so that a field in the popup leaves the popup against the
+// trigger.
+const SetFieldBoxContext = createContext<SetFieldBox | undefined>(undefined);
 
-const FieldAnchorContext = createContext<FieldAnchor>(NO_FIELD_ANCHOR);
+// The box of a combobox's field, which ComboboxContent stands against.
+const FieldBoxContext = createContext<HTMLElement | undefined>(undefined);
 
 /**
  * A combobox, Base UI's: a field whose typed text filters a popup list of
@@ -91,22 +89,23 @@ export function Combobox<TValue, TMultiple extends boolean | undefined = false, 
   // Base UI's positioner as its anchor, as Base UI documents, so that the
   // popup stands against the whole field.
   const [fieldBox, setFieldBox] = useState<HTMLElement | undefined>(undefined);
-  const fieldAnchor = useMemo(() => ({ element: fieldBox, setElement: setFieldBox }), [fieldBox]);
   return (
-    <FieldAnchorContext value={fieldAnchor}>
-      <ComboboxPrimitive.Root
-        {...props}
-        filter={filter === undefined ? contains : filter}
-        onValueChange={(next, eventDetails) => {
-          onValueChange?.(next, eventDetails);
-          // A change that the caller cancels leaves the value as it is, as Base
-          // UI documents for its change events.
-          if (!eventDetails.isCanceled) {
-            setOwnValue(next);
-          }
-        }}
-      />
-    </FieldAnchorContext>
+    <SetFieldBoxContext value={setFieldBox}>
+      <FieldBoxContext value={fieldBox}>
+        <ComboboxPrimitive.Root
+          {...props}
+          filter={filter === undefined ? contains : filter}
+          onValueChange={(next, eventDetails) => {
+            onValueChange?.(next, eventDetails);
+            // A change that the caller cancels leaves the value as it is, as Base
+            // UI documents for its change events.
+            if (!eventDetails.isCanceled) {
+              setOwnValue(next);
+            }
+          }}
+        />
+      </FieldBoxContext>
+    </SetFieldBoxContext>
   );
 }
 
@@ -216,16 +215,16 @@ export function ComboboxInput({
   showClear = false,
   ...props
 }: ComboboxInputProps): ReactNode {
-  const { setElement } = useContext(FieldAnchorContext);
-  const anchorRef = useCallback(
+  const setFieldBox = useContext(SetFieldBoxContext);
+  const fieldBoxRef = useCallback(
     (element: HTMLDivElement | null) => {
-      setElement?.(element ?? undefined);
+      setFieldBox?.(element ?? undefined);
     },
-    [setElement],
+    [setFieldBox],
   );
   return (
     <ComboboxPrimitive.InputGroup
-      ref={anchorRef}
+      ref={fieldBoxRef}
       render={<InputGroup className={cn('w-auto', className)} />}
     >
       <ComboboxPrimitive.Input render={<InputGroupInput />} {...props} />
@@ -292,7 +291,7 @@ export function ComboboxContent({
   anchor,
   ...props
 }: ComboboxContentProps): ReactNode {
-  const field = useContext(FieldAnchorContext);
+  const fieldBox = useContext(FieldBoxContext);
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
@@ -300,10 +299,10 @@ export function ComboboxContent({
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
-        anchor={anchor ?? field.element}
+        anchor={anchor ?? fieldBox}
         className='isolate z-50'
       >
-        <FieldAnchorContext value={NO_FIELD_ANCHOR}>
+        <SetFieldBoxContext value={undefined}>
           <ComboboxPrimitive.Popup
             data-slot='combobox-content'
             className={cn(
@@ -312,7 +311,7 @@ export function ComboboxContent({
             )}
             {...props}
           />
-        </FieldAnchorContext>
+        </SetFieldBoxContext>
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>
   );
