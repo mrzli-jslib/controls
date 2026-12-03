@@ -84,7 +84,8 @@ require (such as the switch's `Off`, which clicks it on, and the date
 field's `Default`, which picks a date), each file its own commit.
 
 Model: Opus (overlays whose behavior must rest on Base UI's documented
-API); review on Opus. Depends on items 3 and 10. Status: agreed.
+API); review on Opus. Depends on items 3 and 10. Status: in progress
+(started 00:20).
 
 ## 5. Menus
 
@@ -180,7 +181,15 @@ listening on the document in the bubble phase, which Base UI doesn't
 document).
 
 Model: Opus (behavior that must rest on documented Base UI API); review on
-Opus. Depends on item 10. Status: in progress.
+Opus. Depends on item 10. Status: in `master` (`fd12207` to `3bc719d`): the
+input's `onKeyDown` stops the Escape's propagation when it undoes something,
+as Base UI's Customization handbook says its own popups do so parent popups
+stay open. Without a value prop, "something to undo" means text that differs
+from the text the field had when it got the focus; whether to add a value
+prop for an exact rule is open for the owner. Times: started 23:58;
+implementer 20.9 min with its own review; merged 00:19. Measurements: Opus,
+no restarts; first `verify` failed on two flaky tests elsewhere; its Opus
+review: 0 blocking, 1 major (the open question), 3 minor, 2 nits.
 
 ## 12. How a linking app gets one copy of React's types
 
@@ -196,4 +205,4 @@ replaces those it extends. `.meta`'s `docs/libraries.md` gets the same
 paragraph (`.meta`'s queue `library-requests.md`, item 3).
 
 Model: Haiku (a decided README paragraph); review on Opus. Depends on item
-11 (both change the README). Status: agreed.
+11 (both change the README). Status: in progress (started 00:20).
