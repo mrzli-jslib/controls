@@ -126,7 +126,7 @@ The parts differ from shadcn's in these ways:
   and `Button`, where shadcn's are its registry's. Those buttons have names for
   assistive technology, as Base UI's examples give them: `Open popup` and
   `Clear selection`. A chip's remove button has the name of the chip's
-  `removeLabel`, such as `Remove AAPL` as Base UI's examples name it, and
+  `removeLabel`, such as `Remove Astro` as Base UI's examples name it, and
   `Remove` when it is left out.
 - Each button at the end of `ComboboxInput` is there by its own prop,
   `showTrigger` or `showClear`. The clear button is Base UI's, which leaves

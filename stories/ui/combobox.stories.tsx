@@ -31,96 +31,124 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const TICKERS = ['AAPL', 'AMZN', 'GOOG', 'META', 'MSFT', 'NVDA', 'SPY', 'TSLA'] as const;
+const FRAMEWORKS = ['Next.js', 'SvelteKit', 'Nuxt.js', 'Remix', 'Astro'] as const;
 
-function TickerList() {
+function FrameworkList() {
   return (
     <ComboboxList>
-      {(ticker: string) => (
-        <ComboboxItem key={ticker} value={ticker}>
-          {ticker}
+      {(framework: string) => (
+        <ComboboxItem key={framework} value={framework}>
+          {framework}
         </ComboboxItem>
       )}
     </ComboboxList>
   );
 }
 
-// A field that offers the tickers: typing filters them, a click or Enter on
+// A field that offers the frameworks: typing filters them, a click or Enter on
 // the highlighted one picks it, and the button at its end opens the list.
 export const Basic: Story = {
   render: () => (
     <div className='m-4'>
-      <Combobox items={TICKERS}>
-        <ComboboxInput placeholder='Symbol' className='w-48' />
+      <Combobox items={FRAMEWORKS}>
+        <ComboboxInput placeholder='Pick a framework' className='w-48' />
         <ComboboxContent>
-          <ComboboxEmpty>No such stock</ComboboxEmpty>
-          <TickerList />
+          <ComboboxEmpty>No framework found.</ComboboxEmpty>
+          <FrameworkList />
         </ComboboxContent>
       </Combobox>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByPlaceholderText('Symbol'), 'ms');
-    await expect(await screen.findByRole('option', { name: 'MSFT' })).toBeVisible();
-    await expect(screen.queryByRole('option', { name: 'AAPL' })).toBeNull();
+    await userEvent.type(canvas.getByPlaceholderText('Pick a framework'), 'nu');
+    const match = await screen.findByRole('option', { name: 'Nuxt.js' });
+    await waitFor(async () => {
+      await expect(match).toBeVisible();
+    });
+    await expect(screen.queryByRole('option', { name: 'Remix' })).toBeNull();
   },
 };
 
-// A picked ticker, with a button that clears it in place of the trigger.
+// A picked framework, with a button that clears it beside the trigger. When it
+// opens, it shows every framework until the user types.
 export const WithClear: Story = {
   render: () => (
     <div className='m-4'>
-      <Combobox items={TICKERS} defaultValue='NVDA'>
-        <ComboboxInput placeholder='Symbol' showClear className='w-48' />
+      <Combobox items={FRAMEWORKS} defaultValue='Astro'>
+        <ComboboxInput placeholder='Pick a framework' showClear className='w-48' />
         <ComboboxContent>
-          <ComboboxEmpty>No such stock</ComboboxEmpty>
-          <TickerList />
+          <ComboboxEmpty>No framework found.</ComboboxEmpty>
+          <FrameworkList />
         </ComboboxContent>
       </Combobox>
     </div>
   ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByPlaceholderText('Pick a framework'));
+    const first = await screen.findByRole('option', { name: 'Next.js' });
+    // The popup fades in, so the item is visible once the animation has
+    // started to show it.
+    await waitFor(async () => {
+      await expect(first).toBeVisible();
+    });
+  },
 };
 
-// Open on typed text that matches no ticker.
+// Open on typed text that matches no framework.
 export const Empty: Story = {
   render: () => (
     <div className='m-4'>
-      <Combobox items={TICKERS} defaultOpen defaultInputValue='zzz'>
-        <ComboboxInput placeholder='Symbol' className='w-48' />
+      <Combobox items={FRAMEWORKS} defaultOpen defaultInputValue='Angular'>
+        <ComboboxInput placeholder='Pick a framework' className='w-48' />
         <ComboboxContent>
-          <ComboboxEmpty>No such stock</ComboboxEmpty>
-          <TickerList />
+          <ComboboxEmpty>No framework found.</ComboboxEmpty>
+          <FrameworkList />
         </ComboboxContent>
       </Combobox>
     </div>
   ),
 };
 
-interface Entry {
+// A picked framework in a field that ignores presses.
+export const Disabled: Story = {
+  render: () => (
+    <div className='m-4'>
+      <Combobox items={FRAMEWORKS} defaultValue='Remix' disabled>
+        <ComboboxInput placeholder='Pick a framework' showClear className='w-48' />
+        <ComboboxContent>
+          <FrameworkList />
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  ),
+};
+
+interface Produce {
   readonly value: string;
   readonly label: string;
   readonly disabled?: boolean;
 }
 
-interface EntryGroup {
+interface ProduceGroup {
   readonly label: string;
-  readonly items: readonly Entry[];
+  readonly items: readonly Produce[];
 }
 
-const GROUPS: readonly EntryGroup[] = [
+const PRODUCE: readonly ProduceGroup[] = [
   {
-    label: 'Stocks',
+    label: 'Fruits',
     items: [
-      { value: 'aapl', label: 'AAPL' },
-      { value: 'msft', label: 'MSFT' },
-      { value: 'nvda', label: 'NVDA' },
+      { value: 'apple', label: 'Apple' },
+      { value: 'banana', label: 'Banana' },
+      { value: 'orange', label: 'Orange' },
     ],
   },
   {
-    label: 'Funds',
+    label: 'Vegetables',
     items: [
-      { value: 'spy', label: 'SPY' },
-      { value: 'qqq', label: 'QQQ (disabled)', disabled: true },
+      { value: 'carrot', label: 'Carrot' },
+      { value: 'lettuce', label: 'Lettuce (disabled)', disabled: true },
+      { value: 'spinach', label: 'Spinach' },
     ],
   },
 ];
@@ -129,20 +157,20 @@ const GROUPS: readonly EntryGroup[] = [
 export const Groups: Story = {
   render: () => (
     <div className='m-4'>
-      <Combobox items={GROUPS} defaultValue={GROUPS[0]?.items[1]} defaultOpen>
-        <ComboboxInput placeholder='Symbol' className='w-48' />
+      <Combobox items={PRODUCE} defaultValue={PRODUCE[0]?.items[1]} defaultOpen>
+        <ComboboxInput placeholder='Pick produce' className='w-48' />
         <ComboboxContent>
-          <ComboboxEmpty>No such stock</ComboboxEmpty>
+          <ComboboxEmpty>No produce found.</ComboboxEmpty>
           <ComboboxList>
-            {(group: EntryGroup, index: number) => (
+            {(group: ProduceGroup, index: number) => (
               <Fragment key={group.label}>
                 {index > 0 && <ComboboxSeparator />}
                 <ComboboxGroup items={group.items}>
                   <ComboboxGroupLabel>{group.label}</ComboboxGroupLabel>
                   <ComboboxCollection>
-                    {(entry: Entry) => (
-                      <ComboboxItem key={entry.value} value={entry} disabled={entry.disabled}>
-                        {entry.label}
+                    {(item: Produce) => (
+                      <ComboboxItem key={item.value} value={item} disabled={item.disabled}>
+                        {item.label}
                       </ComboboxItem>
                     )}
                   </ComboboxCollection>
@@ -156,39 +184,47 @@ export const Groups: Story = {
   ),
 };
 
-// A button that shows the picked ticker and opens a popup with the field.
+const FRUITS = ['Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple'] as const;
+
+// A button that shows the picked fruit and opens a popup with the field.
 export const FieldInPopup: Story = {
   render: () => (
     <div className='m-4'>
-      <Combobox items={TICKERS}>
+      <Combobox items={FRUITS}>
         <ComboboxTrigger
-          aria-label='Stock'
-          render={<Button variant='outline' className='w-32 justify-between' />}
+          aria-label='Fruit'
+          render={<Button variant='outline' className='w-36 justify-between' />}
         >
-          <ComboboxValue placeholder='Pick a stock' />
+          <ComboboxValue placeholder='Pick a fruit' />
         </ComboboxTrigger>
         <ComboboxContent>
-          <ComboboxInput placeholder='Symbol' showTrigger={false} />
-          <ComboboxEmpty>No such stock</ComboboxEmpty>
-          <TickerList />
+          <ComboboxInput placeholder='Search fruits' showTrigger={false} />
+          <ComboboxEmpty>No fruit found.</ComboboxEmpty>
+          <ComboboxList>
+            {(fruit: string) => (
+              <ComboboxItem key={fruit} value={fruit}>
+                {fruit}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
         </ComboboxContent>
       </Combobox>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
-    const trigger = canvas.getByRole('combobox', { name: 'Stock' });
+    const trigger = canvas.getByRole('combobox', { name: 'Fruit' });
     await userEvent.click(trigger);
-    await userEvent.click(await screen.findByRole('option', { name: 'TSLA' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Grapes' }));
     await waitFor(async () => {
-      await expect(trigger).toHaveTextContent('TSLA');
+      await expect(trigger).toHaveTextContent('Grapes');
     });
   },
 };
 
-function WatchList() {
+function FrameworkChips() {
   const anchor = useRef<HTMLDivElement>(null);
   return (
-    <Combobox items={TICKERS} multiple defaultValue={['AAPL', 'MSFT']}>
+    <Combobox items={FRAMEWORKS} multiple defaultValue={['Next.js', 'Astro']}>
       <ComboboxChips ref={anchor} className='w-64'>
         <ComboboxValue>
           {(values: readonly string[]) => (
@@ -198,24 +234,24 @@ function WatchList() {
                   {value}
                 </ComboboxChip>
               ))}
-              <ComboboxChipsInput placeholder='Add a stock' />
+              <ComboboxChipsInput placeholder='Add a framework' />
             </>
           )}
         </ComboboxValue>
       </ComboboxChips>
       <ComboboxContent anchor={anchor}>
-        <ComboboxEmpty>No such stock</ComboboxEmpty>
-        <TickerList />
+        <ComboboxEmpty>No framework found.</ComboboxEmpty>
+        <FrameworkList />
       </ComboboxContent>
     </Combobox>
   );
 }
 
-// Several tickers picked, each a chip, with the popup below the whole box.
+// Several frameworks picked, each a chip, with the popup below the whole box.
 export const Multiple: Story = {
   render: () => (
     <div className='m-4'>
-      <WatchList />
+      <FrameworkChips />
     </div>
   ),
 };

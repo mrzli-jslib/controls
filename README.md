@@ -379,7 +379,7 @@ group. A group is a `ComboboxGroup` with the group's items, a
 and opens a popup that holds the field. `ComboboxChips`, `ComboboxChip` and
 `ComboboxChipsInput` are the field of a combobox with `multiple`, a chip for
 each picked item, whose remove button `removeLabel` names, such as
-`Remove AAPL`. A ref to the chips' box is `ComboboxContent`'s `anchor`.
+`Remove Astro`. A ref to the chips' box is `ComboboxContent`'s `anchor`.
 The props of the parts are `ComboboxInputProps`, `ComboboxContentProps` and
 `ComboboxChipProps`.
 

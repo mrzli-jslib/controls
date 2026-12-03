@@ -44,10 +44,10 @@ import type { StyledProps } from './styled-props';
  * @returns The combobox.
  *
  * @example
- * <Combobox items={symbols} value={symbol} onValueChange={setSymbol}>
- *   <ComboboxInput placeholder='Symbol' />
+ * <Combobox items={frameworks} value={framework} onValueChange={setFramework}>
+ *   <ComboboxInput placeholder='Pick a framework' />
  *   <ComboboxContent>
- *     <ComboboxEmpty>No such stock</ComboboxEmpty>
+ *     <ComboboxEmpty>No framework found.</ComboboxEmpty>
  *     <ComboboxList>
  *       {(item: string) => (
  *         <ComboboxItem key={item} value={item}>
@@ -100,7 +100,7 @@ export function Combobox<TValue, TMultiple extends boolean | undefined = false, 
  * @returns The value's text.
  *
  * @example
- * <ComboboxValue placeholder='No stock' />
+ * <ComboboxValue placeholder='No fruit' />
  */
 export function ComboboxValue(props: ComboboxPrimitive.Value.Props): ReactNode {
   return <ComboboxPrimitive.Value {...props} />;
@@ -116,7 +116,7 @@ export function ComboboxValue(props: ComboboxPrimitive.Value.Props): ReactNode {
  *
  * @example
  * <ComboboxTrigger render={<Button variant='outline' />}>
- *   <ComboboxValue placeholder='Pick a stock' />
+ *   <ComboboxValue placeholder='Pick a fruit' />
  * </ComboboxTrigger>
  */
 export function ComboboxTrigger({
@@ -155,7 +155,7 @@ function ComboboxClear(): ReactNode {
  * the field's box, and which buttons stand at its end.
  *
  * @example
- * const props: ComboboxInputProps = { placeholder: 'Symbol', showClear: true };
+ * const props: ComboboxInputProps = { placeholder: 'Pick a framework', showClear: true };
  */
 export interface ComboboxInputProps extends Omit<
   StyledProps<ComboboxPrimitive.Input.Props>,
@@ -187,7 +187,7 @@ export interface ComboboxInputProps extends Omit<
  * @returns The field.
  *
  * @example
- * <ComboboxInput placeholder='Symbol' showClear className='w-48' />
+ * <ComboboxInput placeholder='Pick a framework' showClear className='w-48' />
  */
 export function ComboboxInput({
   className,
@@ -242,7 +242,7 @@ export interface ComboboxContentProps
  *
  * @example
  * <ComboboxContent>
- *   <ComboboxEmpty>No such stock</ComboboxEmpty>
+ *   <ComboboxEmpty>No framework found.</ComboboxEmpty>
  *   <ComboboxList>
  *     {(item: string) => (
  *       <ComboboxItem key={item} value={item}>
@@ -328,7 +328,7 @@ export function ComboboxList({
  * @returns The item.
  *
  * @example
- * <ComboboxItem value={symbol}>{symbol}</ComboboxItem>
+ * <ComboboxItem value={fruit}>{fruit}</ComboboxItem>
  */
 export function ComboboxItem({
   className,
@@ -367,9 +367,9 @@ export function ComboboxItem({
  * <ComboboxGroup items={group.items}>
  *   <ComboboxGroupLabel>{group.label}</ComboboxGroupLabel>
  *   <ComboboxCollection>
- *     {(symbol: string) => (
- *       <ComboboxItem key={symbol} value={symbol}>
- *         {symbol}
+ *     {(fruit: string) => (
+ *       <ComboboxItem key={fruit} value={fruit}>
+ *         {fruit}
  *       </ComboboxItem>
  *     )}
  *   </ComboboxCollection>
@@ -392,7 +392,7 @@ export function ComboboxGroup({
  * @returns The label.
  *
  * @example
- * <ComboboxGroupLabel>Stocks</ComboboxGroupLabel>
+ * <ComboboxGroupLabel>Fruits</ComboboxGroupLabel>
  */
 export function ComboboxGroupLabel({
   className,
@@ -416,9 +416,9 @@ export function ComboboxGroupLabel({
  *
  * @example
  * <ComboboxCollection>
- *   {(symbol: string) => (
- *     <ComboboxItem key={symbol} value={symbol}>
- *       {symbol}
+ *   {(fruit: string) => (
+ *     <ComboboxItem key={fruit} value={fruit}>
+ *       {fruit}
  *     </ComboboxItem>
  *   )}
  * </ComboboxCollection>
@@ -436,7 +436,7 @@ export function ComboboxCollection(props: ComboboxPrimitive.Collection.Props): R
  * @returns The box of the text.
  *
  * @example
- * <ComboboxEmpty>No such stock</ComboboxEmpty>
+ * <ComboboxEmpty>No framework found.</ComboboxEmpty>
  */
 export function ComboboxEmpty({
   className,
@@ -495,7 +495,7 @@ export function ComboboxSeparator({
  *             {value}
  *           </ComboboxChip>
  *         ))}
- *         <ComboboxChipsInput placeholder='Add a stock' />
+ *         <ComboboxChipsInput placeholder='Add a framework' />
  *       </>
  *     )}
  *   </ComboboxValue>
@@ -522,14 +522,14 @@ export function ComboboxChips({
  * button that removes it, and that button's name.
  *
  * @example
- * const props: ComboboxChipProps = { removeLabel: 'Remove AAPL', children: 'AAPL' };
+ * const props: ComboboxChipProps = { removeLabel: 'Remove Astro', children: 'Astro' };
  */
 export interface ComboboxChipProps extends StyledProps<ComboboxPrimitive.Chip.Props> {
   /** Whether a button at the chip's end removes its value, `true` when left out. */
   readonly showRemove?: boolean;
   /**
    * The name of the button that removes the chip's value, for assistive
-   * technology, such as `'Remove AAPL'`, `'Remove'` when left out.
+   * technology, such as `'Remove Astro'`, `'Remove'` when left out.
    */
   readonly removeLabel?: string;
 }
@@ -543,7 +543,7 @@ export interface ComboboxChipProps extends StyledProps<ComboboxPrimitive.Chip.Pr
  * @returns The chip.
  *
  * @example
- * <ComboboxChip removeLabel='Remove AAPL'>AAPL</ComboboxChip>
+ * <ComboboxChip removeLabel='Remove Astro'>Astro</ComboboxChip>
  */
 export function ComboboxChip({
   className,
@@ -586,7 +586,7 @@ export function ComboboxChip({
  * @returns The input.
  *
  * @example
- * <ComboboxChipsInput placeholder='Add a stock' />
+ * <ComboboxChipsInput placeholder='Add a framework' />
  */
 export function ComboboxChipsInput({
   className,
