@@ -4,6 +4,16 @@ export { BADGE_VARIANTS, badgeVariants } from './badge-variants';
 export { Button } from './button';
 export { BUTTON_SIZES, BUTTON_VARIANTS, buttonVariants } from './button-variants';
 export { Calendar, CalendarDayButton } from './calendar';
+export {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from './card';
+export { CARD_SIZES } from './card-sizes';
 export { Checkbox } from './checkbox';
 export {
   Combobox,
@@ -81,6 +91,8 @@ export type { BadgeVariant, BadgeVariantsOptions } from './badge-variants';
 export type { ButtonProps } from './button';
 export type { ButtonSize, ButtonVariant, ButtonVariantsOptions } from './button-variants';
 export type { CalendarProps } from './calendar';
+export type { CardProps } from './card';
+export type { CardSize } from './card-sizes';
 export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type { DialogContentProps, DialogFooterProps } from './dialog';

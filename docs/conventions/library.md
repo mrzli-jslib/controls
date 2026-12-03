@@ -93,6 +93,10 @@ These controls differ from shadcn's in these ways:
 - `AspectRatio` throws for a `ratio` that is not a positive, finite number, and
   keeps a caller's `style` beside the ratio's variable, which shadcn's
   replaces.
+- `Card` takes no `cn-font-heading`, the shadcn CLI's style hook, on its
+  title. Its sizes are the list `CARD_SIZES`. It needs the theme's `--card` and
+  `--card-foreground`, which hold shadcn's neutral values, so the theme has
+  them with `bg-card` and `text-card-foreground`.
 
 ## The command
 

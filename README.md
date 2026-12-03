@@ -63,11 +63,11 @@ The theme holds the library's CSS variables, light in `:root` and dark in
 `.dark`:
 
 - the colors, shadcn's on its neutral base color: `--background`,
-  `--foreground`, `--popover`, `--popover-foreground`, `--primary`,
-  `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`,
-  `--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`,
-  `--border`, `--input` and `--ring`, which are also Tailwind colors of the
-  same names, such as `bg-muted`;
+  `--foreground`, `--card`, `--card-foreground`, `--popover`,
+  `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`,
+  `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`,
+  `--accent-foreground`, `--destructive`, `--border`, `--input` and `--ring`,
+  which are also Tailwind colors of the same names, such as `bg-muted`;
 - the corners' radius, `--radius`, which is `0rem`, so that every control is
   square. Tailwind's radii, from `rounded-xs` to `rounded-4xl`, are multiples
   of it, also in the app's own classes, so a radius such as shadcn's
@@ -488,6 +488,26 @@ is not a positive, finite number. Its props are `AspectRatioProps`.
 <AspectRatio ratio={16 / 9} className='w-64'>
   <img src={cover} alt='' className='absolute inset-0 size-full object-cover' />
 </AspectRatio>
+```
+
+### Card: `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `CARD_SIZES`
+
+A box for related content, on the theme's card color with a thin ring. `size`
+is one of `CARD_SIZES` (`'default'` and `'sm'`), which set its padding. Its
+props are `CardProps`, and its size's type is `CardSize`.
+
+```tsx
+<Card className='w-72'>
+  <CardHeader>
+    <CardTitle>Watchlist</CardTitle>
+    <CardDescription>The symbols you follow.</CardDescription>
+    <CardAction>
+      <Button size='xs'>Add</Button>
+    </CardAction>
+  </CardHeader>
+  <CardContent>AAPL, MSFT</CardContent>
+  <CardFooter>12 symbols</CardFooter>
+</Card>
 ```
 
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
