@@ -28,6 +28,11 @@ A `react` library has three kinds of checks, each a Vitest project in
   `stories/date-field.stories.tsx`. Storybook's Vitest add-on runs every
   story as a check: the story must render without an error, and its `play`
   function, when it has one, must pass.
+- Storybook also runs a story's `play` function when someone opens the
+  story, so the story then shows the state that `play` leaves. A story's
+  name stays true of what it shows after `play`: a story whose `play` clicks
+  a switch on is named for what `play` does, such as `TurnsOnWhenClicked`,
+  not for the state before it, such as `Off`.
 - A story file declares `meta` with an explicit type, as in
   `const meta: Meta<typeof DateField> = { component: DateField };`, not with
   `satisfies`, because `isolatedDeclarations` needs the type of what a file
