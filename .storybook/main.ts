@@ -16,6 +16,10 @@ const config: StorybookConfig = {
         // Linked @mrzli-jslib/* libraries are read from their source. The
         // list replaces Vite's defaults, so it repeats them.
         conditions: ['@mrzli-jslib/source', ...defaultClientConditions],
+        // A linked react library has its own react and react-dom in its
+        // folder. They resolve from this library's folder instead, because
+        // two copies of React break hooks.
+        dedupe: ['react', 'react-dom'],
       },
     }),
 };
