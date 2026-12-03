@@ -207,3 +207,22 @@ paragraph (`.meta`'s queue `library-requests.md`, item 3).
 Model: Haiku (a decided README paragraph); review on Opus. Depends on item
 11 (both change the README). Status: in `master` (`81b6486`). Times: started
 00:20; implementer and its review about 4 min.
+
+## 13. The date field takes its committed day
+
+Decision (owner, 2026-12-04, CN13a, from item 11's review): `DateField`
+takes the committed day as a required prop (such as `value:
+Temporal.PlainDate | undefined`), so "something to undo" on Escape is exact:
+the typed text differs from the committed day's text. Today, without it,
+the field compares with the text it had when it got the focus, which is
+wrong when a page keeps rejected text after a commit and the user leaves
+and comes back. A breaking change to an existing export, which the owner
+chose; trading-lab's calls pass the day they already have, through a
+handoff the main session writes when this is merged. Update the README,
+`library.md`, stories and tests; a browser test for the case above (a page
+keeps rejected text, the user leaves and comes back, Escape undoes the
+typing and the dialog stays open).
+
+Model: Opus (an interface change with behavior to keep exact); review on
+Opus. Depends on item 4 (its story fixes touch the date field's stories).
+Status: agreed.
