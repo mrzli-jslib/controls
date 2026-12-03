@@ -308,6 +308,15 @@ describe('combobox', () => {
         await expect.poll(() => optionNames()).toStrictEqual(['AMZN']);
         await userEvent.keyboard('N');
         await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        // The caller's next value counts, not only its first.
+        await screen.getByRole('option', { name: 'NVDA' }).click();
+        await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+        await screen.getByPlaceholder('Symbol').click();
+        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await userEvent.keyboard('{Backspace}');
+        await expect.poll(() => optionNames()).toStrictEqual(['NVDA']);
+        await userEvent.keyboard('A');
+        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
       });
     });
 
@@ -499,6 +508,36 @@ describe('combobox', () => {
       await expect.element(screen.getByRole('listbox')).toBeInTheDocument();
       const popup = slot('combobox-content');
       const box = trigger.element().getBoundingClientRect();
+      await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(box.bottom);
+      expect(popup.offsetWidth).toBe(box.width);
+    });
+
+    it('stands below the anchor it is given rather than the field', async () => {
+      function Anchored() {
+        const anchor = useRef<HTMLDivElement>(null);
+        return (
+          <Combobox items={TICKERS}>
+            <div className='flex flex-col gap-4'>
+              <ComboboxInput placeholder='Symbol' className='w-32' />
+              <div ref={anchor} data-testid='anchor' className='h-4 w-60' />
+            </div>
+            <ComboboxContent anchor={anchor}>
+              <ComboboxList>
+                {(ticker: string) => (
+                  <ComboboxItem key={ticker} value={ticker}>
+                    {ticker}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        );
+      }
+      const screen = await render(<Anchored />);
+      await screen.getByPlaceholder('Symbol').click();
+      await expect.element(screen.getByRole('listbox')).toBeInTheDocument();
+      const popup = slot('combobox-content');
+      const box = screen.getByTestId('anchor').element().getBoundingClientRect();
       await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(box.bottom);
       expect(popup.offsetWidth).toBe(box.width);
     });
