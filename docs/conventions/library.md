@@ -45,11 +45,13 @@ These add to `docs/conventions/react/shadcn.md`.
 
 ## Checking props
 
-This overrides the shared rule that an exported function checks each argument.
-A component checks the props that its own computation depends on, and throws
-with the shared rule's message, such as a list's `count` and `rowHeight` or a
-date field's `min` and `max`. It does not check props that only pick a look,
-nor children, callbacks or the attributes it passes on to Base UI or the DOM,
-which those check or show as they are. A function, such as `buttonVariants` or
+This overrides the shared rule that an exported function checks each argument,
+because a component passes most of its props on to Base UI, cmdk,
+react-day-picker or the DOM, which check them or show them as they are, and
+checking each again would repeat their work. A component checks the props that
+its own computation depends on, and throws with the shared rule's message, such
+as a list's `count`, `rowHeight` and `selected`, or a date field's `text`,
+`min` and `max`. It does not check props that only pick a look, nor children,
+callbacks or the props it passes on. A function, such as `buttonVariants` or
 `clampDay`, checks each argument as the shared rule says, and a component that
 passes a prop to it, as `Button` passes its look, throws as the function does.

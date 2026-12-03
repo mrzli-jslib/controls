@@ -31,6 +31,8 @@ export interface IconButtonProps extends Omit<ButtonProps, 'size' | 'title' | 'c
  *
  * @param props The button's props.
  * @returns The button.
+ * @throws {Error} When `variant` is not one of `BUTTON_VARIANTS`, or `size`
+ * not one of `BUTTON_SIZES`, as `Button` does.
  *
  * @example
  * <IconButton title='Delete the list' icon={<Trash2 />} danger onClick={remove} />

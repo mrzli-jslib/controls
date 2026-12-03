@@ -30,6 +30,8 @@ export interface ButtonProps extends StyledProps<ButtonPrimitive.Props> {
  *
  * @param props The button's props.
  * @returns The button.
+ * @throws {Error} When `variant` is not one of `BUTTON_VARIANTS`, or `size`
+ * not one of `BUTTON_SIZES`.
  *
  * @example
  * <Button variant='outline' onClick={save}>Save</Button>

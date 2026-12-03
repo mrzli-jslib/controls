@@ -9,8 +9,8 @@ import type { StyledProps } from './styled-props';
 // follow the theme's radius, rounded-xs in place of 4 px.
 
 /**
- * A checkbox, Base UI's: a button with the checkbox's role, which shows a check
- * mark while checked. It is named by a `<label>` around it, or by
+ * A checkbox, Base UI's: an element with the checkbox's role, which shows a
+ * check mark while checked. It is named by a `<label>` around it, or by
  * `aria-label`.
  *
  * @param props The checkbox's props: Base UI's checkbox root's, such as

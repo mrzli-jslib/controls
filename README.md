@@ -14,6 +14,33 @@ peer dependency (`react` and `react-dom`). The date field's days are
 `Temporal.PlainDate`s of `@js-temporal/polyfill`, which is a peer dependency
 too, so that the app and the library share one `Temporal`.
 
+An app that links the library, rather than installing it, gets the library's
+own copies of its peer dependencies, which the library's source finds in the
+library's folder: React then fails with more than one copy of React, and the
+date field rejects the app's days. A Vite app, and Vitest, use one copy of each
+with `resolve.dedupe`:
+
+```ts
+resolve: {
+  dedupe: ['react', 'react-dom', '@js-temporal/polyfill'],
+},
+```
+
+Base UI, on which the controls are built, asks the app for two styles: its
+root element in a stacking context of its own, so that popups stay above the
+page, and, for the backdrops on iOS 26 and later, a `body` positioned
+relatively:
+
+```css
+#root {
+  isolation: isolate;
+}
+
+body {
+  position: relative;
+}
+```
+
 Its components are styled with Tailwind classes, and it ships no compiled CSS:
 the app compiles the classes with its own Tailwind 4. The app's stylesheet
 imports Tailwind and the library's theme, and tells Tailwind where the
@@ -42,8 +69,8 @@ The theme holds the library's CSS variables, light in `:root` and dark in
   which are also Tailwind colors of the same names, such as `bg-muted`;
 - the corners' radius, `--radius`, which is `0rem`, so that every control is
   square. Tailwind's radii, from `rounded-xs` to `rounded-4xl`, are multiples
-  of it, so a radius such as shadcn's `0.625rem` rounds them all in
-  proportion.
+  of it, also in the app's own classes, so a radius such as shadcn's
+  `0.625rem` rounds them all in proportion.
 
 The app turns the dark theme on with the `dark` class on an element, such as
 `<html>`, and the theme makes Tailwind's `dark:` classes follow the same class.
@@ -92,8 +119,9 @@ Radix uses `asChild`.
 
 ## API
 
-Every component takes a `className`, whose classes win over its own of the
-same kind.
+Every component that renders an element takes a `className`, whose classes win
+over its own of the same kind. The roots `Dialog`, `Popover`, `Tooltip` and
+`TooltipProvider` render none.
 
 ### `cn`
 
@@ -124,7 +152,8 @@ throws for a look or size that is none of the lists'; its options are
 ### `Input` and `Textarea`
 
 A text field, Base UI's input, as tall as a button, and a field of several
-lines that grows with its text. Their widths are the caller's.
+lines that grows with its text. Both fill the width of their box unless a
+class gives another.
 
 ```tsx
 <Input value={name} onChange={(event) => { setName(event.target.value); }} />
@@ -287,8 +316,8 @@ day, for a calendar whose `components` give a day button of its own.
 `DateField` is a day typed as `YYYY-MM-DD`, with a button that opens a
 calendar of the days from `min` to `max`. The page keeps its text and decides
 what Enter or leaving the field (`onCommit`) and Esc (`onCancel`) do with it;
-a day picked in the calendar comes as `onPick`. It throws when `max` is before
-`min`. Its props are `DateFieldProps`. `parseDayOrUndefined` reads a day typed
+a day picked in the calendar comes as `onPick`. It throws when `text` is not a
+string or `max` is before `min`. Its props are `DateFieldProps`. `parseDayOrUndefined` reads a day typed
 as `YYYY-MM-DD`, and gives `undefined` for any other text or a day that does
 not exist. `clampDay` brings a day within a range of days.
 
@@ -358,9 +387,10 @@ out while more of the content is past them. Its props are `FadingScrollProps`.
 
 A list of rows that are all one height, which draws only those on screen and a
 few beyond them. The selected row has `data-state='selected'` and the muted
-background, and comes into view when it changes. `rowClassName` styles each
-row's box, such as its look while selected. It throws when `count` is not a
-non-negative integer, or `rowHeight` not a positive number. Its props are
+background, and comes into view when it or the rows change. `rowClassName`
+styles each row's box, such as its look while selected. It throws when `count`
+is not a non-negative integer, `rowHeight` not a positive finite number, or
+`selected` neither `undefined` nor a non-negative integer. Its props are
 `VirtualListProps`.
 
 ```tsx

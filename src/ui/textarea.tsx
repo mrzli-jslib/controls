@@ -7,8 +7,8 @@ import { cn } from '../cn';
 
 /**
  * A text field of several lines, in the look of an `Input`, its height growing
- * with its text from about three lines. Its width is the caller's, such as
- * `w-full`.
+ * with its text from about three lines. It fills the width of its box unless a
+ * class gives another, such as `w-96`.
  *
  * @param props The `<textarea>`'s props.
  * @returns The textarea.

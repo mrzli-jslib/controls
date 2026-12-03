@@ -8,8 +8,8 @@ import type { StyledProps } from './styled-props';
 // follow the theme's radius.
 
 /**
- * A text field, Base UI's input, as tall as a `Button`. Its width is the
- * caller's, such as `w-full` or a number's `w-16`.
+ * A text field, Base UI's input, as tall as a `Button`. It fills the width of
+ * its box unless a class gives another, such as a number's `w-16`.
  *
  * @param props The input's props: Base UI's, which are the `<input>`'s.
  * @returns The input.

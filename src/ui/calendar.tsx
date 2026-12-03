@@ -44,6 +44,7 @@ export type CalendarProps = ComponentProps<typeof DayPicker> & {
  *
  * @param props The calendar's props.
  * @returns The calendar.
+ * @throws {Error} When `buttonVariant` is not one of `BUTTON_VARIANTS`.
  *
  * @example
  * <Calendar mode='single' selected={day} onSelect={setDay} />
