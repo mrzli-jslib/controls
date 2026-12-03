@@ -78,7 +78,12 @@ menus, and its parts follow Base UI's API rather than cmdk's:
   caller draws between them by their index, follow a list that the library
   makes, rather than how Base UI filters groups, which its docs don't say.
   Its `filter` takes no `null`, and its `value` and `defaultValue` are
-  strings.
+  strings. It uses `locale` for its own matching and doesn't pass it on.
+- `Command` takes the props of Base UI's autocomplete root except those that
+  make it a command, which it sets, and `limit`, which it leaves out: `limit`
+  shapes only the autocomplete's own filtering, and Base UI's docs don't say
+  that it applies to filtered items given from outside. A prop like it, which
+  does nothing once the command gives its filtered items, is left out too.
 - A `CommandItem` runs its `onClick`, on a click or on Enter while it is
   highlighted, where cmdk's item has `onSelect`. The highlighted item has
   `data-highlighted`, and the input points to it with

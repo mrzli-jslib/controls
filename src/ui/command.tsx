@@ -47,12 +47,24 @@ type CommandFixedProp =
 
 // The props of Base UI's autocomplete root that the command takes in a form of
 // its own, because it finds the items that match itself.
-type CommandOwnProp = 'items' | 'value' | 'defaultValue' | 'filter' | 'itemToStringValue';
+type CommandOwnProp =
+  | 'items'
+  | 'value'
+  | 'defaultValue'
+  | 'filter'
+  | 'itemToStringValue'
+  | 'locale';
+
+// The props of Base UI's autocomplete root that the command leaves out,
+// because they shape only the autocomplete's own filtering, which the command
+// replaces, and Base UI's docs don't say that they apply to filtered items
+// given from outside.
+type CommandDroppedProp = 'limit';
 
 // The props that a flat and a grouped command share, for items of type TItem.
 interface CommandBaseProps<TItem> extends Omit<
   Autocomplete.Root.Props<TItem>,
-  CommandFixedProp | CommandOwnProp
+  CommandFixedProp | CommandOwnProp | CommandDroppedProp
 > {
   /** The typed text, for a command whose caller keeps it, with `onValueChange`. */
   readonly value?: string;
@@ -72,6 +84,11 @@ interface CommandBaseProps<TItem> extends Omit<
    * it is an object with a string `label`, such as `{ value, label }`.
    */
   readonly itemToStringValue?: (item: TItem) => string;
+  /**
+   * The locale in which an item's text is compared with the typed text when
+   * `filter` is left out, the user's own when left out.
+   */
+  readonly locale?: Intl.LocalesArgument;
   /** The classes of the command's box. */
   readonly className?: string;
 }
@@ -79,8 +96,8 @@ interface CommandBaseProps<TItem> extends Omit<
 /**
  * The props of a `Command` whose items are a flat list: its items, the typed
  * text and how items match it, the classes of its box, and the other props of
- * Base UI's autocomplete root, such as `onValueChange` and `locale`, except
- * those that make it a command.
+ * Base UI's autocomplete root, such as `onValueChange`, except those that make
+ * it a command and `limit`.
  *
  * @template TItem The type of an item.
  *
@@ -95,8 +112,8 @@ export interface CommandProps<TItem> extends CommandBaseProps<TItem> {
 /**
  * The props of a `Command` whose items are in groups: its groups, the typed
  * text and how items match it, the classes of its box, and the other props of
- * Base UI's autocomplete root, such as `onValueChange` and `locale`, except
- * those that make it a command.
+ * Base UI's autocomplete root, such as `onValueChange`, except those that make
+ * it a command and `limit`.
  *
  * @template TGroup The type of a group, which holds its items in `items`.
  *
@@ -229,7 +246,6 @@ export function Command({
       filteredItems={filteredItems}
       value={query}
       itemToStringValue={itemToStringValue}
-      locale={locale}
       inline
       open
       autoHighlight='always'
