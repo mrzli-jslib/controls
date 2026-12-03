@@ -318,6 +318,12 @@ describe('command', () => {
   });
 
   describe('CommandInput()', () => {
+    it('puts its input in the box of an input group', async () => {
+      const screen = await render(<Symbols />);
+      const box = screen.getByPlaceholder('Symbol').element().parentElement;
+      expect(box?.dataset.slot).toBe('input-group');
+    });
+
     it('filters the items by the text typed', async () => {
       const screen = await render(<Symbols />);
       await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
