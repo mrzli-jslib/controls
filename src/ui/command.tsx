@@ -50,7 +50,7 @@ export interface CommandProps<TItem> extends Omit<
   CommandFixedProp | 'items'
 > {
   /** The items, which the `CommandList` renders and the `CommandInput` filters. */
-  readonly items?: readonly TItem[] | undefined;
+  readonly items: readonly TItem[];
   /** The classes of the command's box. */
   readonly className?: string;
 }
