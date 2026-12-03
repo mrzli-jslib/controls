@@ -157,8 +157,23 @@ describe('dialog', () => {
     });
   });
 
-  describe('DialogPortal() and DialogOverlay()', () => {
-    it('put a backdrop over the page', async () => {
+  describe('DialogPortal()', () => {
+    it('moves its content to the end of the document', async () => {
+      const screen = await render(
+        <Dialog open>
+          <DialogPortal>
+            <DialogOverlay data-testid='backdrop' />
+          </DialogPortal>
+        </Dialog>,
+      );
+      const backdrop = screen.getByTestId('backdrop');
+      await expect.element(backdrop).toBeInTheDocument();
+      expect(screen.container.contains(backdrop.element())).toBe(false);
+    });
+  });
+
+  describe('DialogOverlay()', () => {
+    it('puts a backdrop over the page', async () => {
       const screen = await render(
         <Dialog open>
           <DialogPortal>

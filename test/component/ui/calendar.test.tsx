@@ -1,7 +1,9 @@
 import { type ReactElement, useState } from 'react';
 import type { DayButtonProps } from 'react-day-picker';
+import { de } from 'react-day-picker/locale';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
+import { userEvent } from 'vitest/browser';
 
 import { Calendar, CalendarDayButton } from '../../../src/ui/calendar';
 
@@ -81,11 +83,20 @@ describe('calendar', () => {
 
   describe('CalendarDayButton()', () => {
     it("labels its day in the calendar's locale", async () => {
+      const screen = await render(<Calendar mode='single' locale={de} defaultMonth={JUNE_2017} />);
+      await expect.element(screen.getByRole('grid', { name: 'Juni 2017' })).toBeVisible();
+      const label = new Date(2017, 5, 9).toLocaleDateString('de');
+      expect(label).not.toBe(new Date(2017, 5, 9).toLocaleDateString('en-US'));
+      expect(screen.container.querySelector(`[data-day="${label}"]`)).not.toBeNull();
+    });
+
+    it('takes the focus when the arrow keys move it to its day', async () => {
       const screen = await render(<Calendar mode='single' defaultMonth={JUNE_2017} />);
-      const button = screen.getByRole('button', { name: /June 9th, 2017/ });
-      await expect
-        .element(button)
-        .toHaveAttribute('data-day', new Date(2017, 5, 9).toLocaleDateString());
+      await screen.getByRole('button', { name: /June 9th, 2017/ }).click();
+      await userEvent.keyboard('{ArrowRight}');
+      await expect.element(screen.getByRole('button', { name: /June 10th, 2017/ })).toHaveFocus();
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.element(screen.getByRole('button', { name: /June 17th, 2017/ })).toHaveFocus();
     });
 
     it("is the base of a calendar's own day button", async () => {

@@ -90,8 +90,26 @@ describe('popover', () => {
     });
   });
 
-  describe('PopoverHeader(), PopoverTitle() and PopoverDescription()', () => {
-    it('name and describe the popover', async () => {
+  describe('PopoverHeader()', () => {
+    it('holds the title and the description', async () => {
+      const screen = await render(<Filters />);
+      await screen.getByRole('button', { name: 'Filters' }).click();
+      const title = screen.getByText('Filters', { exact: true }).last();
+      const header = title.element().parentElement;
+      expect(header?.contains(screen.getByText('Shown in the list.').element())).toBe(true);
+    });
+  });
+
+  describe('PopoverTitle()', () => {
+    it('names the popover', async () => {
+      const screen = await render(<Filters />);
+      await screen.getByRole('button', { name: 'Filters' }).click();
+      await expect.element(screen.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+    });
+  });
+
+  describe('PopoverDescription()', () => {
+    it('describes the popover', async () => {
       const screen = await render(<Filters />);
       await screen.getByRole('button', { name: 'Filters' }).click();
       const popup = screen.getByRole('dialog', { name: 'Filters' });

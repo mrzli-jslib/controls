@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { dateOfDay, dayOfDate } from '../../../src/date/date-adapter';
 
 describe('date-adapter', () => {
-  interface Example {
+  interface DayExample {
     readonly description: string;
     readonly input: string;
   }
-  const EXAMPLES: readonly Example[] = [
+  const DAY_EXAMPLES: readonly DayExample[] = [
     { description: 'a day', input: '2017-06-09' },
     { description: 'a leap day', input: '2024-02-29' },
     { description: 'the last day of a year', input: '1999-12-31' },
@@ -17,10 +17,11 @@ describe('date-adapter', () => {
   ];
 
   describe('dateOfDay()', () => {
-    for (const { description, input } of EXAMPLES) {
-      it(`gives ${description} at its local midnight`, () => {
+    for (const { description, input } of DAY_EXAMPLES) {
+      it(description, () => {
         const day = Temporal.PlainDate.from(input);
         const actual = dateOfDay(day);
+        // The day at its local midnight.
         expect([
           actual.getFullYear(),
           actual.getMonth() + 1,
@@ -35,17 +36,15 @@ describe('date-adapter', () => {
   });
 
   describe('dayOfDate()', () => {
-    for (const { description, input } of EXAMPLES) {
-      it(`gives back ${description} from its Date`, () => {
-        const day = Temporal.PlainDate.from(input);
-        const actual = dayOfDate(dateOfDay(day));
+    for (const { description, input } of DAY_EXAMPLES) {
+      it(description, () => {
+        const actual = dayOfDate(dateOfDay(Temporal.PlainDate.from(input)));
         expect(actual.toString()).toBe(input);
       });
     }
 
     it('gives the local day of a Date that is not at midnight', () => {
-      const date = new Date(2024, 1, 29, 23, 59);
-      const actual = dayOfDate(date);
+      const actual = dayOfDate(new Date(2024, 1, 29, 23, 59));
       expect(actual.toString()).toBe('2024-02-29');
     });
   });

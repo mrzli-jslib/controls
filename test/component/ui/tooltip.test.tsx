@@ -51,11 +51,21 @@ describe('tooltip', () => {
     });
   });
 
-  describe('TooltipProvider() and TooltipTrigger()', () => {
-    it('show the tooltip at once, with no delay by default', async () => {
+  describe('TooltipProvider()', () => {
+    it('shows the tooltips inside it at once, with no delay by default', async () => {
       const screen = await render(<Info />);
       await screen.getByRole('button', { name: 'Info' }).hover();
       await expect.element(screen.getByText('What the list shows'), { timeout: 200 }).toBeVisible();
+    });
+  });
+
+  describe('TooltipTrigger()', () => {
+    it('renders as the element its render prop gives', async () => {
+      const screen = await render(<Info />);
+      const trigger = screen.getByRole('button', { name: 'Info' });
+      await expect.element(trigger).toHaveProperty('tagName', 'BUTTON');
+      // The Button's height, which a plain trigger does not have.
+      await expect.element(trigger).toHaveStyle({ height: '28px' });
     });
   });
 });

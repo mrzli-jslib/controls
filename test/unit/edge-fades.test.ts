@@ -50,9 +50,14 @@ describe('edge-fades', () => {
       expect(actual).toBe(true);
     });
 
-    it('is false when an edge differs', () => {
-      expect(isSameFades({ top: true, bottom: false }, { top: false, bottom: false })).toBe(false);
-      expect(isSameFades({ top: true, bottom: false }, { top: true, bottom: true })).toBe(false);
+    it('is false when the top differs', () => {
+      const actual = isSameFades({ top: true, bottom: false }, { top: false, bottom: false });
+      expect(actual).toBe(false);
+    });
+
+    it('is false when the bottom differs', () => {
+      const actual = isSameFades({ top: true, bottom: false }, { top: true, bottom: true });
+      expect(actual).toBe(false);
     });
   });
 });

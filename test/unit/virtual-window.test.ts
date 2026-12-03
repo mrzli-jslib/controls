@@ -45,9 +45,14 @@ describe('virtual-window', () => {
   describe('scrollTopToReveal()', () => {
     const view = { scrollTop: 200, viewportHeight: 100, rowHeight: 20 };
 
-    it('is undefined for a row in view', () => {
-      expect(scrollTopToReveal({ ...view, index: 10 })).toBeUndefined();
-      expect(scrollTopToReveal({ ...view, index: 14 })).toBeUndefined();
+    it('is undefined for the first row in view', () => {
+      const actual = scrollTopToReveal({ ...view, index: 10 });
+      expect(actual).toBeUndefined();
+    });
+
+    it('is undefined for the last row in view', () => {
+      const actual = scrollTopToReveal({ ...view, index: 14 });
+      expect(actual).toBeUndefined();
     });
 
     it('puts a row above the view at its top', () => {
@@ -60,9 +65,14 @@ describe('virtual-window', () => {
       expect(actual).toBe(220);
     });
 
-    it('shows a row cut at an edge in full', () => {
-      expect(scrollTopToReveal({ ...view, scrollTop: 210, index: 10 })).toBe(200);
-      expect(scrollTopToReveal({ ...view, scrollTop: 210, index: 15 })).toBe(220);
+    it('shows a row cut at the top edge in full', () => {
+      const actual = scrollTopToReveal({ ...view, scrollTop: 210, index: 10 });
+      expect(actual).toBe(200);
+    });
+
+    it('shows a row cut at the bottom edge in full', () => {
+      const actual = scrollTopToReveal({ ...view, scrollTop: 210, index: 15 });
+      expect(actual).toBe(220);
     });
   });
 });

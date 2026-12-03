@@ -75,11 +75,31 @@ describe('table', () => {
     });
   });
 
-  describe('TableHeader(), TableBody() and TableFooter()', () => {
-    it('hold the rows of the head, the body and the foot', async () => {
+  describe('TableHeader()', () => {
+    it('holds the rows of the head, first in the table', async () => {
       const screen = await render(<Closes />);
-      const groups = screen.getByRole('rowgroup').elements();
-      expect(groups.map((group) => group.tagName)).toEqual(['THEAD', 'TBODY', 'TFOOT']);
+      const head = screen.getByRole('rowgroup').first().element();
+      expect(head.tagName).toBe('THEAD');
+      expect(head.textContent).toBe('SymbolClose');
+    });
+  });
+
+  describe('TableBody()', () => {
+    it('holds the rows of the body, with no line under the last', async () => {
+      const screen = await render(<Closes />);
+      const body = screen.getByRole('rowgroup').nth(1).element();
+      expect(body.tagName).toBe('TBODY');
+      const lastRow = screen.getByRole('row', { name: /MSFT/ }).element();
+      expect(getComputedStyle(lastRow).borderBottomWidth).toBe('0px');
+    });
+  });
+
+  describe('TableFooter()', () => {
+    it('holds the rows of the foot, on a muted background', async () => {
+      const screen = await render(<Closes />);
+      const foot = screen.getByRole('rowgroup').last().element();
+      expect(foot.tagName).toBe('TFOOT');
+      expect(getComputedStyle(foot).backgroundColor).not.toBe(TRANSPARENT);
     });
   });
 
@@ -102,15 +122,21 @@ describe('table', () => {
     });
   });
 
-  describe('TableHead() and TableCell()', () => {
-    it('are compact', async () => {
+  describe('TableHead()', () => {
+    it('is a compact heading cell', async () => {
       const screen = await render(<Closes />);
-      await expect
-        .element(screen.getByRole('cell', { name: 'Symbol' }))
-        .toHaveStyle({ height: '28px' });
-      await expect
-        .element(screen.getByRole('cell', { name: 'AAPL' }))
-        .toHaveStyle({ height: '28px' });
+      const head = screen.getByRole('cell', { name: 'Symbol' });
+      await expect.element(head).toHaveProperty('tagName', 'TH');
+      await expect.element(head).toHaveStyle({ height: '28px' });
+    });
+  });
+
+  describe('TableCell()', () => {
+    it('is a compact cell', async () => {
+      const screen = await render(<Closes />);
+      const cell = screen.getByRole('cell', { name: 'AAPL' });
+      await expect.element(cell).toHaveProperty('tagName', 'TD');
+      await expect.element(cell).toHaveStyle({ height: '28px' });
     });
   });
 
