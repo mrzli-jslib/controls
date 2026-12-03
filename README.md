@@ -2,6 +2,10 @@
 
 Generic React controls built on shadcn/ui and Base UI, styled with Tailwind.
 
+The controls are shadcn's basic components in the variant built on Base UI,
+adapted to a square, dense and compact look. Their icons are `lucide-react`'s.
+An app may use any icons of its own.
+
 ## Using it in an app
 
 The library is a set of React components for React 19, which it takes as a
@@ -62,11 +66,220 @@ colors on its page sets them, such as with `bg-background text-foreground` on
 
 ## Usage
 
-None yet.
+```tsx
+import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from '@mrzli-jslib/controls';
+
+export function DeleteButton({ onDelete }: { readonly onDelete: () => void }) {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant='destructive' />}>Delete</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Delete the list?</DialogTitle>
+        <Button variant='destructive' onClick={onDelete}>
+          Delete
+        </Button>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+A part of a control that opens something, such as `DialogTrigger` or
+`PopoverTrigger`, renders a button, and its `render` prop renders it as another
+element, such as a `Button` in a look of its own. That is Base UI's way, where
+Radix uses `asChild`.
 
 ## API
 
-None yet.
+Every component takes a `className`, whose classes win over its own of the
+same kind.
+
+### `cn`
+
+Joins class names, as clsx does, and drops each Tailwind class that a later one
+of the same kind overrides.
+
+```ts
+cn('px-2 text-sm', isWide && 'w-full', 'px-4'); // 'text-sm w-full px-4'
+```
+
+### Button: `Button`, `buttonVariants`, `BUTTON_VARIANTS`, `BUTTON_SIZES`
+
+`Button` is Base UI's button in a look, `variant`, one of `BUTTON_VARIANTS`
+(`'default'`, `'outline'`, `'secondary'`, `'ghost'`, `'destructive'` and
+`'link'`), and a size, `size`, one of `BUTTON_SIZES` (`'default'`, `'xs'`,
+`'sm'`, `'lg'`, and the squares `'icon'`, `'icon-xs'`, `'icon-sm'` and
+`'icon-lg'`). It is no submit button unless its `type` says so. Its types are
+`ButtonProps`, `ButtonVariant` and `ButtonSize`. `buttonVariants` gives the
+classes of a look and size, such as for a link that looks like a button, and
+throws for a look or size that is none of the lists'; its options are
+`ButtonVariantsOptions`.
+
+```tsx
+<Button variant='outline' size='sm' onClick={save}>Save</Button>
+<a href='/help' className={buttonVariants({ variant: 'link' })}>Help</a>
+```
+
+### `Input` and `Textarea`
+
+A text field, Base UI's input, as tall as a button, and a field of several
+lines that grows with its text. Their widths are the caller's.
+
+```tsx
+<Input value={name} onChange={(event) => { setName(event.target.value); }} />
+<Textarea defaultValue='Notes' className='w-96' />
+```
+
+### Native select: `NativeSelect`, `NativeSelectOption`, `NativeSelectOptGroup`, `NATIVE_SELECT_SIZES`
+
+The browser's `<select>` in the look of an input, its size one of
+`NATIVE_SELECT_SIZES` (`'default'` and `'sm'`, typed `NativeSelectSize`), with
+options that stay readable in the dark theme. Its props are
+`NativeSelectProps`.
+
+```tsx
+<NativeSelect
+  value={unit}
+  onChange={(event) => {
+    setUnit(event.target.value);
+  }}
+>
+  <NativeSelectOptGroup label='Calendar'>
+    <NativeSelectOption value='day'>Day</NativeSelectOption>
+    <NativeSelectOption value='week'>Week</NativeSelectOption>
+  </NativeSelectOptGroup>
+</NativeSelect>
+```
+
+### `Checkbox`
+
+Base UI's checkbox, named by a `<label>` around it.
+
+```tsx
+<label className='flex items-center gap-1.5'>
+  <Checkbox checked={shown} onCheckedChange={setShown} />
+  Show the grid
+</label>
+```
+
+### Dialog: `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`, `DialogPortal`, `DialogOverlay`
+
+Base UI's dialog. `DialogContent` is the box over a backdrop, in a portal, with
+a close button unless `showCloseButton` is `false` (its props are
+`DialogContentProps`). `DialogFooter` holds the buttons and adds a Close button
+with `showCloseButton` (`DialogFooterProps`). `DialogPortal` and
+`DialogOverlay` are the portal and the backdrop that `DialogContent` brings,
+for a dialog that builds its own box.
+
+```tsx
+<Dialog>
+  <DialogTrigger render={<Button variant='outline' />}>Rename</DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Rename the list</DialogTitle>
+      <DialogDescription>The name shows in the menu.</DialogDescription>
+    </DialogHeader>
+    <Input defaultValue='Watch list' />
+    <DialogFooter>
+      <DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
+      <Button onClick={save}>Save</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+### Popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`
+
+Base UI's popover. `PopoverContent` stands below its trigger, centered, unless
+`side` and `align` say otherwise, or by another element given as `anchor`, such
+as a field beside the trigger. Its props are `PopoverContentProps`.
+
+```tsx
+<Popover>
+  <PopoverTrigger render={<Button variant='outline' />}>Filters</PopoverTrigger>
+  <PopoverContent align='start'>
+    <PopoverHeader>
+      <PopoverTitle>Filters</PopoverTitle>
+      <PopoverDescription>Shown in the list.</PopoverDescription>
+    </PopoverHeader>
+  </PopoverContent>
+</Popover>
+```
+
+### Tooltip: `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`
+
+Base UI's tooltip, shown while the pointer rests on its trigger or the trigger
+has the focus. A page puts one `TooltipProvider` around its controls, whose
+`delay` is 0 when left out. `TooltipContent` stands above its trigger unless
+`side` says otherwise; its props are `TooltipContentProps`.
+
+```tsx
+<TooltipProvider>
+  <Tooltip>
+    <TooltipTrigger render={<Button variant='ghost' size='icon' />}>
+      <Info />
+    </TooltipTrigger>
+    <TooltipContent>What the list shows</TooltipContent>
+  </Tooltip>
+</TooltipProvider>
+```
+
+### Command: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandShortcut`, `CommandSeparator`, `CommandDialog`
+
+A searchable list, cmdk's: what is typed in `CommandInput` filters the items,
+and the arrow keys and Enter choose one. `CommandItem` shows a check mark while
+`data-checked` is `true`. `CommandDialog` puts a command in a dialog, such as a
+command palette; its props are `CommandDialogProps`.
+
+```tsx
+<Command className='w-48'>
+  <CommandInput placeholder='Symbol' />
+  <CommandList>
+    <CommandEmpty>No such symbol</CommandEmpty>
+    <CommandGroup heading='Stocks'>
+      <CommandItem onSelect={open}>AAPL</CommandItem>
+      <CommandItem onSelect={open}>
+        Settings
+        <CommandShortcut>⌘S</CommandShortcut>
+      </CommandItem>
+    </CommandGroup>
+    <CommandSeparator />
+  </CommandList>
+</Command>
+```
+
+### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
+
+A table of compact rows, in a box that scrolls it when it is wider. A row with
+`data-state='selected'` has the muted background. `containerClassName` styles
+the box, such as with a height, so that it also scrolls the rows and a head
+with `sticky top-0` stays on top. Its props are `TableProps`.
+
+```tsx
+<Table containerClassName='max-h-64'>
+  <TableHeader>
+    <TableRow>
+      <TableHead className='sticky top-0 bg-background'>Symbol</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow data-state='selected'>
+      <TableCell>AAPL</TableCell>
+    </TableRow>
+  </TableBody>
+  <TableCaption>The watch list.</TableCaption>
+</Table>
+```
+
+### Calendar: `Calendar`, `CalendarDayButton`
+
+react-day-picker's `DayPicker`, whose days are `Date`s at the local midnight,
+with its props (typed `CalendarProps`). `CalendarDayButton` is the button of a
+day, for a calendar whose `components` give a day button of its own.
+
+```tsx
+<Calendar mode='single' selected={day} onSelect={setDay} captionLayout='dropdown' />
+```
 
 ## License
 

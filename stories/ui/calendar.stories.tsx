@@ -1,0 +1,96 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { type ReactElement, useState } from 'react';
+import type { DateRange, DayButtonProps } from 'react-day-picker';
+import { expect } from 'storybook/test';
+
+import { Calendar, CalendarDayButton } from '../../src';
+
+const FEBRUARY_2024 = new Date(2024, 1, 1);
+
+// The calendar's props are a union, one member for each selection mode, which
+// Storybook's args cannot take, so the stories render it themselves.
+const meta: Meta = {
+  title: 'Basics/Calendar',
+  component: Calendar,
+};
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+function SinglePick() {
+  const [day, setDay] = useState<Date | undefined>(new Date(2024, 1, 14));
+  return <Calendar mode='single' defaultMonth={FEBRUARY_2024} selected={day} onSelect={setDay} />;
+}
+
+// A day picked stays selected.
+export const Single: Story = {
+  render: () => <SinglePick />,
+  play: async ({ canvas, userEvent }) => {
+    const day = canvas.getByRole('button', { name: /February 20th, 2024/ });
+    await userEvent.click(day);
+    await expect(day).toHaveAttribute('data-selected-single', 'true');
+  },
+};
+
+function RangePick() {
+  const [range, setRange] = useState<DateRange | undefined>({
+    from: new Date(2024, 1, 12),
+    to: new Date(2024, 1, 16),
+  });
+  return (
+    <Calendar mode='range' defaultMonth={FEBRUARY_2024} selected={range} onSelect={setRange} />
+  );
+}
+
+// A range of days, its ends filled and its middle muted.
+export const Range: Story = { render: () => <RangePick /> };
+
+// The months and years in dropdowns, between the first and last month.
+export const Dropdowns: Story = {
+  render: () => (
+    <Calendar
+      mode='single'
+      captionLayout='dropdown'
+      defaultMonth={FEBRUARY_2024}
+      startMonth={new Date(2023, 2, 1)}
+      endMonth={new Date(2024, 5, 1)}
+    />
+  ),
+};
+
+// Only the days between the first and the last are offered, the others disabled.
+export const DisabledDays: Story = {
+  render: () => (
+    <Calendar
+      mode='single'
+      defaultMonth={FEBRUARY_2024}
+      disabled={[{ before: new Date(2024, 1, 10) }, { after: new Date(2024, 1, 20) }]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: /February 9th, 2024/ })).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: /February 10th, 2024/ })).toBeEnabled();
+  },
+};
+
+export const WeekNumbers: Story = {
+  render: () => <Calendar mode='single' defaultMonth={FEBRUARY_2024} showWeekNumber />,
+};
+
+// A calendar's own day button needs a ReactElement, as react-day-picker's
+// components do.
+function BoldDayButton(props: DayButtonProps): ReactElement {
+  return <CalendarDayButton {...props} className='font-bold' />;
+}
+
+// A day button of its own, built on CalendarDayButton.
+export const OwnDayButton: Story = {
+  render: () => (
+    <Calendar
+      mode='single'
+      defaultMonth={FEBRUARY_2024}
+      components={{ DayButton: BoldDayButton }}
+    />
+  ),
+};

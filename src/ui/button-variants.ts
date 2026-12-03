@@ -1,0 +1,144 @@
+import { formatValue } from '@mrzli-jslib/inspect';
+import { cva } from 'class-variance-authority';
+
+import { cn } from '../cn';
+
+// Adapted from shadcn's button (base-mira), fetched 2026-12-03: its looks and
+// sizes, as lists, and a pressed toggle (aria-pressed) in the outline and ghost
+// looks, shown as an open one (aria-expanded) is. The corners follow the
+// theme's radius.
+
+/**
+ * The looks of a button: filled with the primary color (`'default'`), outlined,
+ * filled with the secondary color, plain until hovered (`'ghost'`), in the
+ * destructive color, or a link.
+ *
+ * @example
+ * BUTTON_VARIANTS.map((variant) => <Button key={variant} variant={variant}>{variant}</Button>);
+ */
+export const BUTTON_VARIANTS = [
+  'default',
+  'outline',
+  'secondary',
+  'ghost',
+  'destructive',
+  'link',
+] as const;
+
+/**
+ * A look of a button, one of `BUTTON_VARIANTS`.
+ *
+ * @example
+ * const variant: ButtonVariant = 'outline';
+ */
+export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
+
+/**
+ * The sizes of a button: from extra small to large for one with a label
+ * (`'xs'`, `'sm'`, `'default'`, `'lg'`), and the same as squares for one with
+ * only an icon (`'icon-xs'`, `'icon-sm'`, `'icon'`, `'icon-lg'`). A
+ * `'default'` button is as tall as an `Input`.
+ *
+ * @example
+ * BUTTON_SIZES.map((size) => <Button key={size} size={size}>{size}</Button>);
+ */
+export const BUTTON_SIZES = [
+  'default',
+  'xs',
+  'sm',
+  'lg',
+  'icon',
+  'icon-xs',
+  'icon-sm',
+  'icon-lg',
+] as const;
+
+/**
+ * A size of a button, one of `BUTTON_SIZES`.
+ *
+ * @example
+ * const size: ButtonSize = 'icon-sm';
+ */
+export type ButtonSize = (typeof BUTTON_SIZES)[number];
+
+/**
+ * What `buttonVariants` builds the classes from. Each is optional.
+ *
+ * @example
+ * const options: ButtonVariantsOptions = { variant: 'ghost', size: 'sm' };
+ */
+export interface ButtonVariantsOptions {
+  /** The look, `'default'` when left out. */
+  readonly variant?: ButtonVariant;
+  /** The size, `'default'` when left out. */
+  readonly size?: ButtonSize;
+  /** More classes, which win over the button's own of the same kind. */
+  readonly className?: string;
+}
+
+const variantsOf = cva(
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: 'bg-primary text-primary-foreground hover:bg-primary/80',
+        outline:
+          'border-border hover:bg-input/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground dark:bg-input/30',
+        secondary:
+          'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
+        ghost:
+          'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground dark:hover:bg-muted/50',
+        destructive:
+          'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
+        link: 'text-primary underline-offset-4 hover:underline',
+      } satisfies Record<ButtonVariant, string>,
+      size: {
+        default:
+          "h-7 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        xs: "h-5 gap-1 rounded-sm px-2 text-[0.625rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-2.5",
+        sm: "h-6 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        lg: "h-8 gap-1 px-2.5 text-xs/relaxed has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
+        icon: "size-7 [&_svg:not([class*='size-'])]:size-3.5",
+        'icon-xs': "size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5",
+        'icon-sm': "size-6 [&_svg:not([class*='size-'])]:size-3",
+        'icon-lg': "size-8 [&_svg:not([class*='size-'])]:size-4",
+      } satisfies Record<ButtonSize, string>,
+    },
+    defaultVariants: {
+      variant: 'default',
+      size: 'default',
+    },
+  },
+);
+
+/**
+ * The classes of a button's look and size, for an element that should look
+ * like a button without being a `Button`, such as a link or a calendar's day.
+ *
+ * @param options The look, the size and more classes, each optional.
+ * @returns The classes, the ones of `options.className` winning over the
+ * button's own of the same kind.
+ * @throws {Error} When `options.variant` is not one of `BUTTON_VARIANTS`, or
+ * `options.size` not one of `BUTTON_SIZES`.
+ *
+ * @example
+ * <a href='/help' className={buttonVariants({ variant: 'outline', size: 'sm' })}>Help</a>
+ */
+export function buttonVariants(options: ButtonVariantsOptions = {}): string {
+  const { variant, size, className } = options;
+  if (variant !== undefined && !isOneOf(variant, BUTTON_VARIANTS)) {
+    throw new Error(
+      `'options.variant' must be one of ${BUTTON_VARIANTS.join(', ')}, got ${formatValue(variant)}`,
+    );
+  }
+  if (size !== undefined && !isOneOf(size, BUTTON_SIZES)) {
+    throw new Error(
+      `'options.size' must be one of ${BUTTON_SIZES.join(', ')}, got ${formatValue(size)}`,
+    );
+  }
+  return cn(variantsOf({ variant, size }), className);
+}
+
+function isOneOf(value: string, values: readonly string[]): boolean {
+  return values.includes(value);
+}

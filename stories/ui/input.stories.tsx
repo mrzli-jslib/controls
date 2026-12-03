@@ -1,0 +1,54 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { fn } from 'storybook/test';
+
+import { Button, Input, NativeSelect, NativeSelectOption } from '../../src';
+
+const meta: Meta<typeof Input> = {
+  title: 'Basics/Input',
+  component: Input,
+  args: {
+    placeholder: "A new list's name",
+    autoComplete: 'off',
+    className: 'w-48',
+    onChange: fn(),
+  },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Empty: Story = {};
+
+export const Filled: Story = { args: { defaultValue: 'Breakouts' } };
+
+export const NumberField: Story = {
+  args: { type: 'number', min: 1, defaultValue: '5', className: 'w-14' },
+};
+
+export const Disabled: Story = { args: { disabled: true } };
+
+export const Invalid: Story = { args: { defaultValue: '2024-13-45', 'aria-invalid': true } };
+
+// In a toolbar: a field, a select and the buttons are as tall, so they line up.
+export const InAToolbar: Story = {
+  render: () => (
+    <div className='flex items-center gap-1'>
+      <Input aria-label='Symbol' className='w-[90px] uppercase' defaultValue='OMER' />
+      <Button variant='outline' size='icon' aria-label='The day before'>
+        <ChevronLeft />
+      </Button>
+      <Input aria-label='Days' type='number' className='w-14 pr-1' defaultValue='5' />
+      <Button variant='outline' size='icon' aria-label='The day after'>
+        <ChevronRight />
+      </Button>
+      <NativeSelect aria-label='Measure' defaultValue='adr'>
+        <NativeSelectOption value='price'>Price</NativeSelectOption>
+        <NativeSelectOption value='adr'>ADR %</NativeSelectOption>
+      </NativeSelect>
+      <Button variant='outline'>Add condition</Button>
+      <Button>New set</Button>
+    </div>
+  ),
+};
