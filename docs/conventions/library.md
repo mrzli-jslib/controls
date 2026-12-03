@@ -55,3 +55,11 @@ as a list's `count`, `rowHeight` and `selected`, or a date field's `text`,
 callbacks or the props it passes on. A function, such as `buttonVariants` or
 `clampDay`, checks each argument as the shared rule says, and a component that
 passes a prop to it, as `Button` passes its look, throws as the function does.
+
+## README examples
+
+This overrides the shared rule that the README has an example for each export,
+because many exports are parts that make sense only together, such as a
+dialog's trigger, content, title and footer. The README has one example for
+each control, which shows its parts together, and one for each export that
+stands alone, such as `cn` or `clampDay`.
