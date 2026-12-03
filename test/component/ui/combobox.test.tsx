@@ -1,0 +1,530 @@
+import { Fragment, useRef } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { userEvent } from 'vitest/browser';
+
+import { Button } from '../../../src/ui/button';
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxSeparator,
+  ComboboxTrigger,
+  ComboboxValue,
+} from '../../../src/ui/combobox';
+
+const TICKERS = ['AAPL', 'AMZN', 'MSFT', 'NVDA'] as const;
+
+// No background, as an item has while it is not highlighted.
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+interface TickersProps {
+  readonly defaultValue?: string;
+  readonly onValueChange?: (value: string | null) => void;
+  readonly showTrigger?: boolean;
+  readonly showClear?: boolean;
+  readonly disabled?: boolean;
+  readonly className?: string;
+}
+
+// A combobox of tickers with its field and its popup.
+function Tickers({
+  defaultValue,
+  onValueChange,
+  showTrigger,
+  showClear,
+  disabled,
+  className,
+}: TickersProps) {
+  return (
+    <Combobox items={TICKERS} defaultValue={defaultValue} onValueChange={onValueChange}>
+      <ComboboxInput
+        placeholder='Symbol'
+        showTrigger={showTrigger}
+        showClear={showClear}
+        disabled={disabled}
+        className={className}
+      />
+      <ComboboxContent>
+        <ComboboxEmpty>No such stock</ComboboxEmpty>
+        <ComboboxList>
+          {(ticker: string) => (
+            <ComboboxItem key={ticker} value={ticker}>
+              {ticker}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
+interface Entry {
+  readonly value: string;
+  readonly label: string;
+  readonly disabled?: boolean;
+}
+
+interface EntryGroup {
+  readonly label: string;
+  readonly items: readonly Entry[];
+}
+
+const GROUPS: readonly EntryGroup[] = [
+  {
+    label: 'Stocks',
+    items: [
+      { value: 'aapl', label: 'AAPL' },
+      { value: 'msft', label: 'MSFT' },
+    ],
+  },
+  {
+    label: 'Funds',
+    items: [
+      { value: 'spy', label: 'SPY' },
+      { value: 'qqq', label: 'QQQ', disabled: true },
+    ],
+  },
+];
+
+// A combobox of groups, with a line between them and a disabled item.
+function Groups() {
+  return (
+    <Combobox items={GROUPS}>
+      <ComboboxInput placeholder='Symbol' />
+      <ComboboxContent>
+        <ComboboxList>
+          {(group: EntryGroup, index: number) => (
+            <Fragment key={group.label}>
+              {index > 0 && <ComboboxSeparator />}
+              <ComboboxGroup items={group.items}>
+                <ComboboxGroupLabel>{group.label}</ComboboxGroupLabel>
+                <ComboboxCollection>
+                  {(entry: Entry) => (
+                    <ComboboxItem key={entry.value} value={entry} disabled={entry.disabled}>
+                      {entry.label}
+                    </ComboboxItem>
+                  )}
+                </ComboboxCollection>
+              </ComboboxGroup>
+            </Fragment>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
+interface WatchListProps {
+  readonly defaultValue: readonly string[];
+  readonly onValueChange?: (value: readonly string[]) => void;
+}
+
+// A combobox that picks several tickers, shown as chips.
+function WatchList({ defaultValue, onValueChange }: WatchListProps) {
+  const anchor = useRef<HTMLDivElement>(null);
+  return (
+    <Combobox
+      items={TICKERS}
+      multiple
+      defaultValue={[...defaultValue]}
+      onValueChange={(value) => {
+        onValueChange?.(value);
+      }}
+    >
+      <ComboboxChips ref={anchor} className='w-64'>
+        <ComboboxValue>
+          {(values: readonly string[]) => (
+            <>
+              {values.map((value) => (
+                <ComboboxChip key={value} showRemove={value !== 'MSFT'}>
+                  {value}
+                </ComboboxChip>
+              ))}
+              <ComboboxChipsInput placeholder='Add a stock' />
+            </>
+          )}
+        </ComboboxValue>
+      </ComboboxChips>
+      <ComboboxContent anchor={anchor}>
+        <ComboboxList>
+          {(ticker: string) => (
+            <ComboboxItem key={ticker} value={ticker}>
+              {ticker}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
+function inputValue(element: Element): string {
+  if (!(element instanceof HTMLInputElement)) {
+    throw new Error('not an input');
+  }
+  return element.value;
+}
+
+// The first element of a part, by its data-slot, also in the popup's portal,
+// which is outside the rendered container.
+function slot(name: string): HTMLElement {
+  const element = document.querySelector(`[data-slot="${name}"]`);
+  if (!(element instanceof HTMLElement)) {
+    throw new Error(`no ${name}`);
+  }
+  return element;
+}
+
+describe('combobox', () => {
+  describe('Combobox()', () => {
+    it('opens its popup of items when its field is clicked', async () => {
+      const screen = await render(<Tickers />);
+      await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+      await screen.getByPlaceholder('Symbol').click();
+      await expect.element(screen.getByRole('listbox')).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'NVDA' })).toBeVisible();
+    });
+
+    it('picks an item that is clicked, and shows it in its field', async () => {
+      const onValueChange = vi.fn<(value: string | null) => void>();
+      const screen = await render(<Tickers onValueChange={onValueChange} />);
+      await screen.getByPlaceholder('Symbol').click();
+      await screen.getByRole('option', { name: 'MSFT' }).click();
+      expect(onValueChange.mock.lastCall?.[0]).toBe('MSFT');
+      await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('MSFT');
+    });
+
+    it('starts with the item of its defaultValue', async () => {
+      const screen = await render(<Tickers defaultValue='NVDA' />);
+      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('NVDA');
+    });
+  });
+
+  describe('ComboboxValue()', () => {
+    it('shows the picked value, or its placeholder while none is', async () => {
+      const screen = await render(
+        <Combobox items={TICKERS}>
+          <ComboboxTrigger aria-label='Stock' render={<Button variant='outline' />}>
+            <ComboboxValue placeholder='No stock' />
+          </ComboboxTrigger>
+          <ComboboxContent>
+            <ComboboxInput placeholder='Symbol' showTrigger={false} />
+            <ComboboxList>
+              {(ticker: string) => (
+                <ComboboxItem key={ticker} value={ticker}>
+                  {ticker}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>,
+      );
+      const trigger = screen.getByRole('combobox', { name: 'Stock' });
+      await expect.element(trigger).toHaveTextContent('No stock');
+      await trigger.click();
+      await screen.getByRole('option', { name: 'NVDA' }).click();
+      await expect.element(trigger).toHaveTextContent('NVDA');
+    });
+  });
+
+  describe('ComboboxTrigger()', () => {
+    it('opens and closes the popup, with a chevron after its content', async () => {
+      const screen = await render(
+        <Combobox items={TICKERS}>
+          <ComboboxTrigger aria-label='Stocks' />
+          <ComboboxContent>
+            <ComboboxInput placeholder='Symbol' showTrigger={false} />
+            <ComboboxList>
+              {(ticker: string) => (
+                <ComboboxItem key={ticker} value={ticker}>
+                  {ticker}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>,
+      );
+      const trigger = screen.getByRole('combobox', { name: 'Stocks' });
+      expect(trigger.element().querySelector('svg')).not.toBeNull();
+      await trigger.click();
+      await expect.element(screen.getByRole('listbox')).toBeVisible();
+      await trigger.click();
+      await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('ComboboxInput()', () => {
+    it('filters the items by the typed text', async () => {
+      const screen = await render(<Tickers />);
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'a');
+      await expect.element(screen.getByRole('option', { name: 'AAPL' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'AMZN' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'MSFT' })).not.toBeInTheDocument();
+    });
+
+    it('has a button at its end that opens the popup', async () => {
+      const screen = await render(<Tickers />);
+      await screen.getByRole('button', { name: 'Open popup' }).click();
+      await expect.element(screen.getByRole('listbox')).toBeVisible();
+    });
+
+    it('has no button that opens the popup when showTrigger is false', async () => {
+      const screen = await render(<Tickers showTrigger={false} />);
+      await expect
+        .element(screen.getByRole('button', { name: 'Open popup' }))
+        .not.toBeInTheDocument();
+    });
+
+    it('has a button that clears the value in place of the trigger, with showClear', async () => {
+      const onValueChange = vi.fn<(value: string | null) => void>();
+      const screen = await render(
+        <Tickers defaultValue='MSFT' showClear onValueChange={onValueChange} />,
+      );
+      // A role query skips a hidden element unless asked not to.
+      const trigger = screen.getByRole('button', { name: 'Open popup', includeHidden: true });
+      await expect.element(trigger).not.toBeVisible();
+      await screen.getByRole('button', { name: 'Clear selection' }).click();
+      expect(onValueChange.mock.lastCall?.[0]).toBeNull();
+      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('');
+      // Without a value, the clear button leaves and the trigger is back.
+      await expect
+        .element(screen.getByRole('button', { name: 'Clear selection' }))
+        .not.toBeInTheDocument();
+      await expect.element(trigger).toBeVisible();
+    });
+
+    it('disables its input and buttons when disabled', async () => {
+      const screen = await render(<Tickers defaultValue='MSFT' showClear disabled />);
+      await expect.element(screen.getByPlaceholder('Symbol')).toBeDisabled();
+      await expect.element(screen.getByRole('button', { name: 'Clear selection' })).toBeDisabled();
+    });
+
+    it('passes its ref to the input', async () => {
+      function Focused() {
+        const ref = useRef<HTMLInputElement>(null);
+        return (
+          <Combobox items={TICKERS}>
+            <ComboboxInput ref={ref} placeholder='Symbol' />
+            <Button
+              onClick={() => {
+                ref.current?.focus();
+              }}
+            >
+              Focus
+            </Button>
+          </Combobox>
+        );
+      }
+      const screen = await render(<Focused />);
+      await screen.getByRole('button', { name: 'Focus' }).click();
+      await expect.element(screen.getByPlaceholder('Symbol')).toHaveFocus();
+    });
+
+    it('takes the classes of its box, such as a width', async () => {
+      await render(<Tickers className='w-40' />);
+      expect(slot('input-group').getBoundingClientRect().width).toBe(160);
+    });
+
+    it('shows a focus ring around its box while its input has the focus', async () => {
+      const screen = await render(<Tickers />);
+      const field = slot('input-group');
+      const before = getComputedStyle(field).boxShadow;
+      // A text field matches :focus-visible also when a click focuses it.
+      await screen.getByPlaceholder('Symbol').click();
+      await expect.element(screen.getByPlaceholder('Symbol')).toHaveFocus();
+      await expect.poll(() => getComputedStyle(field).boxShadow).not.toBe(before);
+    });
+  });
+
+  describe('ComboboxContent()', () => {
+    it('stands below the field, at least as wide as it', async () => {
+      const screen = await render(<Tickers className='w-40' />);
+      await screen.getByPlaceholder('Symbol').click();
+      const popup = slot('combobox-content');
+      const field = slot('input-group').getBoundingClientRect();
+      await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(field.bottom);
+      // The layout's width, which the popup's zoom while it opens leaves alone.
+      expect(popup.offsetWidth).toBeGreaterThanOrEqual(field.width);
+    });
+
+    it('stands below its anchor, such as the box of chips', async () => {
+      const screen = await render(<WatchList defaultValue={['AAPL']} />);
+      await screen.getByPlaceholder('Add a stock').click();
+      const popup = slot('combobox-content');
+      const chips = slot('combobox-chips').getBoundingClientRect();
+      await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(chips.bottom);
+      expect(popup.offsetWidth).toBe(chips.width);
+    });
+  });
+
+  describe('ComboboxList()', () => {
+    it('scrolls once it is taller than 18 rem less a field', async () => {
+      const many = Array.from({ length: 60 }, (_item, index) => `T${index}`);
+      const screen = await render(
+        <Combobox items={many}>
+          <ComboboxInput placeholder='Symbol' />
+          <ComboboxContent>
+            <ComboboxList>
+              {(ticker: string) => (
+                <ComboboxItem key={ticker} value={ticker}>
+                  {ticker}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>,
+      );
+      await screen.getByPlaceholder('Symbol').click();
+      const list = screen.getByRole('listbox').element();
+      // 18 rem less 2.25 rem, at 16 px a rem.
+      await expect.poll(() => list.getBoundingClientRect().height).toBe(252);
+      expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    });
+  });
+
+  describe('ComboboxItem()', () => {
+    it('is picked with the arrow keys and Enter, on the accent background', async () => {
+      const onValueChange = vi.fn<(value: string | null) => void>();
+      const screen = await render(<Tickers onValueChange={onValueChange} />);
+      await screen.getByPlaceholder('Symbol').click();
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      const second = screen.getByRole('option', { name: 'AMZN' });
+      await expect.element(second).toHaveAttribute('data-highlighted');
+      await expect.element(second).not.toHaveStyle({ backgroundColor: TRANSPARENT });
+      await expect
+        .element(screen.getByRole('option', { name: 'AAPL' }))
+        .toHaveStyle({ backgroundColor: TRANSPARENT });
+      await userEvent.keyboard('{Enter}');
+      expect(onValueChange.mock.lastCall?.[0]).toBe('AMZN');
+    });
+
+    it('shows a check mark while it is picked', async () => {
+      const screen = await render(<Tickers defaultValue='MSFT' />);
+      await screen.getByPlaceholder('Symbol').click();
+      const picked = screen.getByRole('option', { name: 'MSFT' });
+      await expect.element(picked).toHaveAttribute('data-selected');
+      expect(picked.element().querySelector('svg')).not.toBeNull();
+      expect(
+        screen.getByRole('option', { name: 'AAPL' }).element().querySelector('svg'),
+      ).toBeNull();
+    });
+
+    it('is not picked while disabled', async () => {
+      const screen = await render(<Groups />);
+      await screen.getByPlaceholder('Symbol').click();
+      const disabled = screen.getByRole('option', { name: 'QQQ' });
+      await expect.element(disabled).toHaveAttribute('aria-disabled', 'true');
+      await disabled.click({ force: true });
+      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('');
+    });
+  });
+
+  describe('ComboboxGroup()', () => {
+    it('holds the items of its group', async () => {
+      const screen = await render(<Groups />);
+      await screen.getByPlaceholder('Symbol').click();
+      const stocks = screen.getByRole('group', { name: 'Stocks' });
+      await expect.element(stocks.getByRole('option', { name: 'MSFT' })).toBeVisible();
+      await expect.element(stocks.getByRole('option', { name: 'SPY' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('ComboboxGroupLabel()', () => {
+    it('shows over its group and names it', async () => {
+      const screen = await render(<Groups />);
+      await screen.getByPlaceholder('Symbol').click();
+      await expect.element(screen.getByText('Funds')).toBeVisible();
+      await expect.element(screen.getByRole('group', { name: 'Funds' })).toBeInTheDocument();
+    });
+  });
+
+  describe('ComboboxCollection()', () => {
+    it('renders the items of its group that match the typed text', async () => {
+      const screen = await render(<Groups />);
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'a');
+      const stocks = screen.getByRole('group', { name: 'Stocks' });
+      await expect.element(stocks.getByRole('option', { name: 'AAPL' })).toBeVisible();
+      await expect.element(stocks.getByRole('option', { name: 'MSFT' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('ComboboxEmpty()', () => {
+    it('shows while no item matches', async () => {
+      const screen = await render(<Tickers />);
+      await screen.getByPlaceholder('Symbol').click();
+      await expect.element(screen.getByText('No such stock')).not.toBeInTheDocument();
+      // It stays in the page while items match, with no height.
+      expect(slot('combobox-empty').getBoundingClientRect().height).toBe(0);
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'zzz');
+      await expect.element(screen.getByText('No such stock')).toBeVisible();
+    });
+  });
+
+  describe('ComboboxSeparator()', () => {
+    it('draws a line between the groups', async () => {
+      const screen = await render(<Groups />);
+      await screen.getByPlaceholder('Symbol').click();
+      await expect.element(screen.getByRole('listbox')).toBeVisible();
+      const separator = slot('combobox-separator');
+      // The layout's height, which the popup's zoom while it opens leaves alone.
+      expect(separator.offsetHeight).toBe(1);
+      expect(getComputedStyle(separator).backgroundColor).not.toBe(TRANSPARENT);
+    });
+  });
+
+  describe('ComboboxChips()', () => {
+    it('holds a chip for each picked value, and the input', async () => {
+      const screen = await render(<WatchList defaultValue={['AAPL', 'MSFT']} />);
+      const chips = slot('combobox-chips');
+      expect(chips.querySelectorAll('[data-slot="combobox-chip"]')).toHaveLength(2);
+      expect(chips.contains(screen.getByPlaceholder('Add a stock').element())).toBe(true);
+    });
+  });
+
+  describe('ComboboxChip()', () => {
+    it('shows its value, with a button that removes it', async () => {
+      const onValueChange = vi.fn<(value: readonly string[]) => void>();
+      const screen = await render(
+        <WatchList defaultValue={['AAPL', 'NVDA']} onValueChange={onValueChange} />,
+      );
+      await expect.element(screen.getByText('NVDA')).toBeVisible();
+      const removes = screen.getByRole('button', { name: 'Remove' });
+      await expect.element(removes.nth(1)).toBeVisible();
+      await removes.nth(1).click();
+      expect(onValueChange.mock.lastCall?.[0]).toStrictEqual(['AAPL']);
+      await expect.element(screen.getByText('NVDA')).not.toBeInTheDocument();
+    });
+
+    it('has no button that removes it when showRemove is false', async () => {
+      const screen = await render(<WatchList defaultValue={['MSFT']} />);
+      await expect.element(screen.getByText('MSFT')).toBeVisible();
+      await expect.element(screen.getByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('ComboboxChipsInput()', () => {
+    it('filters the items, and a pick adds a chip', async () => {
+      const onValueChange = vi.fn<(value: readonly string[]) => void>();
+      const screen = await render(
+        <WatchList defaultValue={['AAPL']} onValueChange={onValueChange} />,
+      );
+      await userEvent.fill(screen.getByPlaceholder('Add a stock'), 'nv');
+      await expect.element(screen.getByRole('option', { name: 'MSFT' })).not.toBeInTheDocument();
+      await screen.getByRole('option', { name: 'NVDA' }).click();
+      expect(onValueChange.mock.lastCall?.[0]).toStrictEqual(['AAPL', 'NVDA']);
+      const chips = slot('combobox-chips');
+      expect(chips.querySelectorAll('[data-slot="combobox-chip"]')).toHaveLength(2);
+    });
+  });
+});

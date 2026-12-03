@@ -98,6 +98,29 @@ menus, and its parts follow Base UI's API rather than cmdk's:
   so that assistive technology reads out its text when it shows, so it has no
   padding while it is empty.
 
+## The combobox
+
+shadcn's combobox is built on Base UI's combobox, and so is the library's
+`Combobox`, which passes the props of Base UI's root on as they are and adds
+no behavior of its own. The parts differ from shadcn's in these ways:
+
+- The label of a group is `ComboboxGroupLabel`, as the command's is, where
+  shadcn names it `ComboboxLabel`, because Base UI's `Combobox.Label` is
+  another part, the label of a trigger.
+- `ComboboxInput`'s box is Base UI's input group, with the library's `Input`
+  in it, and the buttons at its end are the library's `Button`s, where
+  shadcn's are the parts of its input group. Those buttons, and a chip's
+  remove button, have names for assistive technology, as Base UI's examples
+  give them: `Open popup`, `Clear selection` and `Remove`.
+- `ComboboxEmpty` stays in the page, empty while items match, as Base UI asks
+  so that assistive technology reads out its text when it shows, so it has no
+  padding while it is empty. shadcn's hides it while the popup has items.
+- A highlighted item has the theme's accent colors, as shadcn's has, so the
+  theme has `--accent` and `--accent-foreground`.
+- shadcn's `useComboboxAnchor` is left out, since it only renames `useRef`:
+  the anchor of a `ComboboxChips` is a ref that the caller makes with
+  `useRef`.
+
 ## The theme's import
 
 This overrides the `react` rule that the theme holds only the library's CSS

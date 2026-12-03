@@ -3,6 +3,23 @@ export { BUTTON_SIZES, BUTTON_VARIANTS, buttonVariants } from './button-variants
 export { Calendar, CalendarDayButton } from './calendar';
 export { Checkbox } from './checkbox';
 export {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxSeparator,
+  ComboboxTrigger,
+  ComboboxValue,
+} from './combobox';
+export {
   Command,
   CommandCollection,
   CommandDialog,
@@ -53,6 +70,7 @@ export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tool
 export type { ButtonProps } from './button';
 export type { ButtonSize, ButtonVariant, ButtonVariantsOptions } from './button-variants';
 export type { CalendarProps } from './calendar';
+export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type { DialogContentProps, DialogFooterProps } from './dialog';
 export type { NativeSelectProps } from './native-select';

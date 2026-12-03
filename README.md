@@ -65,8 +65,9 @@ The theme holds the library's CSS variables, light in `:root` and dark in
 - the colors, shadcn's on its neutral base color: `--background`,
   `--foreground`, `--popover`, `--popover-foreground`, `--primary`,
   `--primary-foreground`, `--secondary`, `--secondary-foreground`, `--muted`,
-  `--muted-foreground`, `--destructive`, `--border`, `--input` and `--ring`,
-  which are also Tailwind colors of the same names, such as `bg-muted`;
+  `--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`,
+  `--border`, `--input` and `--ring`, which are also Tailwind colors of the
+  same names, such as `bg-muted`;
 - the corners' radius, `--radius`, which is `0rem`, so that every control is
   square. Tailwind's radii, from `rounded-xs` to `rounded-4xl`, are multiples
   of it, also in the app's own classes, so a radius such as shadcn's
@@ -126,8 +127,9 @@ Radix uses `asChild`.
 ## API
 
 Every component that renders an element takes a `className`, whose classes win
-over its own of the same kind. The roots `Dialog`, `Popover`, `Tooltip` and
-`TooltipProvider` render none, and neither does `CommandCollection`.
+over its own of the same kind. The roots `Combobox`, `Dialog`, `Popover`,
+`Tooltip` and `TooltipProvider` render none, and neither do `ComboboxValue`,
+`ComboboxCollection` and `CommandCollection`.
 
 ### `cn`
 
@@ -345,6 +347,56 @@ export function GoTo({ onGo }: { readonly onGo: (value: string) => void }) {
         )}
       </CommandList>
     </Command>
+  );
+}
+```
+
+### Combobox: `Combobox`, `ComboboxInput`, `ComboboxContent`, `ComboboxList`, `ComboboxItem`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxGroupLabel`, `ComboboxCollection`, `ComboboxSeparator`, `ComboboxTrigger`, `ComboboxValue`, `ComboboxChips`, `ComboboxChip`, `ComboboxChipsInput`
+
+Base UI's combobox: a field whose typed text filters a popup list of items to
+pick from. `Combobox` takes the props of Base UI's root as they are, such as
+the items as data, in `items`, a flat list or groups. The picked item is its
+`value` and the typed text its `inputValue`, each kept by the combobox unless
+the caller keeps it, with `onValueChange` and `onInputValueChange`. `filter`
+decides which items match the typed text, and `autoHighlight` highlights the
+first that does.
+
+`ComboboxInput` is the field, with a button at its end that opens the popup
+unless `showTrigger` is `false`, and one that clears the value with
+`showClear`. Its `className` styles the field's box, such as its width, and
+its other props go to the input. `ComboboxContent` is the popup, below the
+field. It holds `ComboboxEmpty`, which shows while no item matches, and
+`ComboboxList`, which renders the items that match through its child, a
+function of an item or of a group. A group is a `ComboboxGroup` with the
+group's items, a `ComboboxGroupLabel` and a `ComboboxCollection` that renders
+them. A `ComboboxItem` shows a check mark while it is picked.
+
+`ComboboxTrigger` and `ComboboxValue` make a button that shows the picked item
+and opens a popup that holds the field. `ComboboxChips`, `ComboboxChip` and
+`ComboboxChipsInput` are the field of a combobox with `multiple`, a chip for
+each picked item, and a ref to the chips' box is `ComboboxContent`'s `anchor`.
+The props of the parts are `ComboboxInputProps`, `ComboboxContentProps` and
+`ComboboxChipProps`.
+
+```tsx
+const FRAMEWORKS = ['Next.js', 'SvelteKit', 'Nuxt.js', 'Remix', 'Astro'];
+
+export function FrameworkPicker() {
+  const [framework, setFramework] = useState<string | null>(null);
+  return (
+    <Combobox items={FRAMEWORKS} value={framework} onValueChange={setFramework}>
+      <ComboboxInput placeholder='Pick a framework' showClear className='w-48' />
+      <ComboboxContent>
+        <ComboboxEmpty>No framework found.</ComboboxEmpty>
+        <ComboboxList>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   );
 }
 ```
