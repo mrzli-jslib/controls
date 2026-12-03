@@ -164,6 +164,11 @@ export function DateField({
               onCommit();
             }}
             onKeyDown={(event) => {
+              // Enter and Esc during an IME composition belong to the
+              // composition.
+              if (event.nativeEvent.isComposing) {
+                return;
+              }
               if (event.key === 'Enter') {
                 event.currentTarget.blur();
                 return;

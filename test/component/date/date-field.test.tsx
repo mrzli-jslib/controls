@@ -238,6 +238,22 @@ describe('date-field', () => {
       expect(events.committed).toEqual(committed);
     });
 
+    it('leaves an Enter or an Esc during an IME composition to the composition', async () => {
+      const events = noEvents();
+      const screen = await render(<Harness start='2017-06-09' events={events} />);
+      const input = screen.getByTitle('Go to a date');
+      await userEvent.fill(input, '2017-0');
+      for (const key of ['Enter', 'Escape']) {
+        input
+          .element()
+          .dispatchEvent(new KeyboardEvent('keydown', { key, isComposing: true, bubbles: true }));
+      }
+      expect(events.committed).toEqual([]);
+      expect(events.cancelled).toEqual([]);
+      await expect.element(input).toHaveFocus();
+      await expect.element(input).toHaveValue('2017-0');
+    });
+
     it('shows its placeholder while empty', async () => {
       const screen = await render(<Harness start='' events={noEvents()} />);
       await expect.element(screen.getByPlaceholder('YYYY-MM-DD')).toBeVisible();
