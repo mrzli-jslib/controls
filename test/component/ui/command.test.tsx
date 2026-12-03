@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
@@ -256,6 +257,63 @@ describe('command', () => {
       await userEvent.fill(screen.getByPlaceholder('Symbol'), 'soft');
       await expect.element(screen.getByRole('option', { name: 'Microsoft' })).toBeVisible();
       await expect.element(screen.getByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
+    });
+
+    describe('throws', () => {
+      const TEXT_MESSAGE = `'items' must be strings or objects with a string 'label' when 'itemToStringValue' is left out`;
+      interface InvalidExample {
+        readonly description: string;
+        readonly command: ReactElement;
+        readonly message: string;
+      }
+      const INVALID_EXAMPLES: readonly InvalidExample[] = [
+        {
+          description: 'items that are not an array',
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          command: <Command items={'AAPL' as unknown as readonly string[]} />,
+          message: `'items' must be an array, got "AAPL"`,
+        },
+        {
+          description: 'items that mix groups and other entries',
+          command: <Command items={[{ label: 'Stocks', items: ['AAPL'] }, 'MSFT']} />,
+          message: `'items' must be all items or all groups with an 'items' array, got [{"label":"Stocks","items":["AAPL"]},"MSFT"]`,
+        },
+        {
+          description: 'an item without a text, before anything is typed',
+          command: <Command items={[{ id: 1 }]} />,
+          message: `${TEXT_MESSAGE}, got {"id":1}`,
+        },
+        {
+          description: 'an item of a group without a text',
+          command: <Command items={[{ label: 'Stocks', items: ['AAPL', 5] }]} />,
+          message: `${TEXT_MESSAGE}, got 5`,
+        },
+        {
+          description: 'an item without a text, also with a filter that needs no text',
+          command: <Command items={[{ id: 1 }]} filter={() => true} />,
+          message: `${TEXT_MESSAGE}, got {"id":1}`,
+        },
+        {
+          description: 'a value that is not a string',
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          command: <Command items={TICKERS} value={5 as unknown as string} />,
+          message: `'value' must be a string, got 5`,
+        },
+        {
+          description: 'a defaultValue that is not a string',
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          command: <Command items={TICKERS} defaultValue={5 as unknown as string} />,
+          message: `'defaultValue' must be a string, got 5`,
+        },
+      ];
+      for (const { description, command, message } of INVALID_EXAMPLES) {
+        it(description, async () => {
+          const call = async () => {
+            await render(command);
+          };
+          await expect(call()).rejects.toThrow(new Error(message));
+        });
+      }
     });
   });
 
