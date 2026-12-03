@@ -62,8 +62,16 @@ Input group (public, replacing the internal `src/ui/input-group.tsx` that
 `Command` and `Combobox` use), field, form (if the Base UI variant has a
 component), button group, item, empty, avatar.
 
-Model: Sonnet; review on Opus. Depends on item 2. Status: in progress
-(started 22:48); also fixes `Separator`'s sizing.
+Model: Sonnet; review on Opus. Depends on item 2. Status: in `master`
+(`bad47d4` and six control commits, up to `f0b5c2c`), with `Separator`'s
+sizing fix; `form` left out (no component in the Base UI variant). Times:
+started 22:48; implementer 31.1 min; Opus fix round 33.1 min (three major
+findings, the dense spacing, minor findings); merged 23:53, 65 min in all.
+Measurements: Sonnet, no restarts; first `verify` failed on a flaky
+icon-button hover test and twice on the browser-startup bug; Opus review: 0
+blocking, 3 major (an input group's addon dimming twice; no `role='group'`;
+avatar sizes beating a caller's), 6 minor, 4 nits; the fix round's review:
+2 minor, 3 nits.
 
 ## 4. Overlays
 
@@ -146,7 +154,7 @@ Each story file's `title` puts it in its group, such as `Inputs/Switch`.
 folders follow the same groups later (backlog item 2).
 
 Model: Sonnet (a rename across the story files, decided); review on Opus.
-Depends on item 3. Status: agreed.
+Depends on item 3. Status: in progress (started 23:54).
 
 ## 11. The date field keeps its own Escape from closing an enclosing dialog
 
