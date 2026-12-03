@@ -29,7 +29,8 @@ const FIELD_BUTTON_CLASSES =
  * that match the typed text. The picked item is its `value`, or, with
  * `multiple`, its values, and the typed text is its `inputValue`, each kept by
  * the combobox unless the caller keeps it, with `onValueChange` and
- * `onInputValueChange`.
+ * `onInputValueChange`. `disabled` disables the whole field, with its buttons,
+ * so that no press opens the popup.
  *
  * @template TValue The type of a picked value.
  * @template TMultiple Whether several items can be picked.
@@ -107,19 +108,13 @@ export function ComboboxTrigger({
   );
 }
 
-// The props of ComboboxClear: whether it ignores presses.
-interface ComboboxClearProps {
-  readonly disabled: boolean;
-}
-
 // A button that clears the combobox's value, shown while it has one.
-function ComboboxClear({ disabled }: ComboboxClearProps): ReactNode {
+function ComboboxClear(): ReactNode {
   return (
     <ComboboxPrimitive.Clear
       data-slot='combobox-clear'
       aria-label='Clear selection'
       render={<Button variant='ghost' className={FIELD_BUTTON_CLASSES} />}
-      disabled={disabled}
     >
       <X className='pointer-events-none' />
     </ComboboxPrimitive.Clear>
@@ -127,13 +122,17 @@ function ComboboxClear({ disabled }: ComboboxClearProps): ReactNode {
 }
 
 /**
- * The props of `ComboboxInput`: Base UI's combobox input's, the classes of the
- * field's box, and which buttons stand at its end.
+ * The props of `ComboboxInput`: Base UI's combobox input's, except `disabled`,
+ * since the `Combobox`'s `disabled` disables the whole field, the classes of
+ * the field's box, and which buttons stand at its end.
  *
  * @example
  * const props: ComboboxInputProps = { placeholder: 'Symbol', showClear: true };
  */
-export interface ComboboxInputProps extends StyledProps<ComboboxPrimitive.Input.Props> {
+export interface ComboboxInputProps extends Omit<
+  StyledProps<ComboboxPrimitive.Input.Props>,
+  'disabled'
+> {
   /** The classes of the field's box, such as a width. */
   readonly className?: string;
   /**
@@ -156,7 +155,8 @@ export interface ComboboxInputProps extends StyledProps<ComboboxPrimitive.Input.
  * for it. What is typed in it filters the combobox's items. It fills the width
  * of its box unless a class gives another. Its props other than `className`,
  * `showTrigger`, `showClear` and `children` go to the input, such as
- * `placeholder` and `onKeyDown`.
+ * `placeholder` and `onKeyDown`. The `Combobox`'s `disabled` disables it, with
+ * its buttons.
  *
  * @param props The field's props.
  * @returns The field.
@@ -167,7 +167,6 @@ export interface ComboboxInputProps extends StyledProps<ComboboxPrimitive.Input.
 export function ComboboxInput({
   className,
   children,
-  disabled = false,
   showTrigger = true,
   showClear = false,
   ...props
@@ -181,7 +180,6 @@ export function ComboboxInput({
       )}
     >
       <ComboboxPrimitive.Input
-        disabled={disabled}
         render={
           <Input
             data-slot='input-group-control'
@@ -209,10 +207,9 @@ export function ComboboxInput({
               FIELD_BUTTON_CLASSES,
               'group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent',
             )}
-            disabled={disabled}
           />
         )}
-        {showClear && <ComboboxClear disabled={disabled} />}
+        {showClear && <ComboboxClear />}
       </div>
       {children}
     </ComboboxPrimitive.InputGroup>
@@ -582,9 +579,11 @@ export function ComboboxChip({
 
 /**
  * The text field of a `ComboboxChips`, after its chips, which fills the rest
- * of its line. What is typed in it filters the combobox's items.
+ * of its line. What is typed in it filters the combobox's items. The
+ * `Combobox`'s `disabled` disables it.
  *
- * @param props The props of Base UI's combobox input, such as `placeholder`.
+ * @param props The props of Base UI's combobox input, such as `placeholder`,
+ * except `disabled`.
  * @returns The input.
  *
  * @example
@@ -593,7 +592,7 @@ export function ComboboxChip({
 export function ComboboxChipsInput({
   className,
   ...props
-}: StyledProps<ComboboxPrimitive.Input.Props>): ReactNode {
+}: Omit<StyledProps<ComboboxPrimitive.Input.Props>, 'disabled'>): ReactNode {
   return (
     <ComboboxPrimitive.Input
       data-slot='combobox-chip-input'

@@ -359,7 +359,7 @@ the items as data, in `items`, a flat list or groups. The picked item is its
 `value` and the typed text its `inputValue`, each kept by the combobox unless
 the caller keeps it, with `onValueChange` and `onInputValueChange`. `filter`
 decides which items match the typed text, and `autoHighlight` highlights the
-first that does.
+first that does. `disabled` disables the whole field, with its buttons.
 
 `ComboboxInput` is the field, with a button at its end that opens the popup
 unless `showTrigger` is `false`, and one that clears the value with

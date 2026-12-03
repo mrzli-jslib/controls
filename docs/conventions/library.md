@@ -114,6 +114,10 @@ no behavior of its own. The parts differ from shadcn's in these ways:
   `Clear selection`. A chip's remove button has the name of the chip's
   `removeLabel`, such as `Remove AAPL` as Base UI's examples name it, and
   `Remove` when it is left out.
+- `ComboboxInput` and `ComboboxChipsInput` take no `disabled`. The
+  `Combobox`'s `disabled`, which Base UI documents for the whole combobox,
+  disables the field, with its box and its buttons, so that no press opens
+  the popup.
 - `ComboboxEmpty` stays in the page, empty while items match, as Base UI asks
   so that assistive technology reads out its text when it shows, so it has no
   padding while it is empty. shadcn's hides it while the popup has items.

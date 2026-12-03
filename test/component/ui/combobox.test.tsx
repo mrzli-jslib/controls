@@ -46,12 +46,16 @@ function Tickers({
   className,
 }: TickersProps) {
   return (
-    <Combobox items={TICKERS} defaultValue={defaultValue} onValueChange={onValueChange}>
+    <Combobox
+      items={TICKERS}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange}
+      disabled={disabled}
+    >
       <ComboboxInput
         placeholder='Symbol'
         showTrigger={showTrigger}
         showClear={showClear}
-        disabled={disabled}
         className={className}
       />
       <ComboboxContent>
@@ -209,6 +213,43 @@ describe('combobox', () => {
       expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('MSFT');
     });
 
+    describe('disabled', () => {
+      it('disables its input and buttons', async () => {
+        const screen = await render(<Tickers defaultValue='MSFT' showClear disabled />);
+        await expect.element(screen.getByPlaceholder('Symbol')).toBeDisabled();
+        await expect
+          .element(screen.getByRole('button', { name: 'Open popup', includeHidden: true }))
+          .toBeDisabled();
+        await expect
+          .element(screen.getByRole('button', { name: 'Clear selection' }))
+          .toBeDisabled();
+      });
+
+      interface PressExample {
+        readonly description: string;
+        readonly target: (screen: Awaited<ReturnType<typeof render>>) => Element;
+      }
+      const PRESS_EXAMPLES: readonly PressExample[] = [
+        { description: 'on its box', target: () => slot('input-group') },
+        {
+          description: 'on its input',
+          target: (screen) => screen.getByPlaceholder('Symbol').element(),
+        },
+        {
+          description: 'on its trigger',
+          target: (screen) => screen.getByRole('button', { name: 'Open popup' }).element(),
+        },
+      ];
+      for (const { description, target } of PRESS_EXAMPLES) {
+        it(`opens no popup on a press ${description}`, async () => {
+          const screen = await render(<Tickers disabled />);
+          await userEvent.click(target(screen), { force: true });
+          await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+          expect(document.querySelector('[data-slot="combobox-content"]')).toBeNull();
+        });
+      }
+    });
+
     it('starts with the item of its defaultValue', async () => {
       const screen = await render(<Tickers defaultValue='NVDA' />);
       expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('NVDA');
@@ -306,12 +347,6 @@ describe('combobox', () => {
         .element(screen.getByRole('button', { name: 'Clear selection' }))
         .not.toBeInTheDocument();
       await expect.element(trigger).toBeVisible();
-    });
-
-    it('disables its input and buttons when disabled', async () => {
-      const screen = await render(<Tickers defaultValue='MSFT' showClear disabled />);
-      await expect.element(screen.getByPlaceholder('Symbol')).toBeDisabled();
-      await expect.element(screen.getByRole('button', { name: 'Clear selection' })).toBeDisabled();
     });
 
     it('passes its ref to the input', async () => {
