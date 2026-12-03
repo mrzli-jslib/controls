@@ -154,8 +154,9 @@ Radix uses `asChild`.
 
 Every component that renders an element takes a `className`, whose classes win
 over its own of the same kind. The roots `AlertDialog`, `Combobox`, `Dialog`,
-`Drawer`, `Popover`, `Sheet`, `Tooltip` and `TooltipProvider` render none, and
-neither do `ComboboxValue`, `ComboboxCollection` and `CommandCollection`.
+`Drawer`, `HoverCard`, `Popover`, `Sheet`, `Tooltip` and `TooltipProvider`
+render none, and neither do `ComboboxValue`, `ComboboxCollection` and
+`CommandCollection`.
 
 ### `cn`
 
@@ -417,6 +418,23 @@ as a field beside the trigger. Its props are `PopoverContentProps`.
     </PopoverHeader>
   </PopoverContent>
 </Popover>
+```
+
+### Hover card: `HoverCard`, `HoverCardTrigger`, `HoverCardContent`
+
+Base UI's preview card: a box beside a link, `HoverCardTrigger`, shown while
+the pointer rests on the link or the link has the focus, such as a preview of
+the page the link goes to. It opens after the trigger's `delay` (600 ms when
+left out) and closes after its `closeDelay` (300 ms). Keyboard and screen
+reader users don't reach the box, so the link's page holds what it shows.
+`HoverCardContent` stands below the link, centered, unless `side` and `align`
+say otherwise; its props are `HoverCardContentProps`.
+
+```tsx
+<HoverCard>
+  <HoverCardTrigger href='/symbols/AAPL'>AAPL</HoverCardTrigger>
+  <HoverCardContent>Apple Inc., on the Nasdaq.</HoverCardContent>
+</HoverCard>
 ```
 
 ### Tooltip: `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`

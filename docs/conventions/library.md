@@ -308,6 +308,8 @@ These controls differ from shadcn's in these ways:
   `data-swipe-axis`, which wins over a caller's class and over shadcn's own
   `md:text-left`, which the library leaves out. Its title takes no
   `cn-font-heading`.
+- `HoverCardContent` has a padding of 8 px, as the popover's, where shadcn's
+  is 10 px.
 
 ## The command
 

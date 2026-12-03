@@ -120,6 +120,7 @@ export {
   FieldTitle,
 } from './field';
 export { FIELD_LEGEND_VARIANTS, FIELD_ORIENTATIONS } from './field-variants';
+export { HoverCard, HoverCardContent, HoverCardTrigger } from './hover-card';
 export { Input } from './input';
 export {
   InputGroup,
@@ -220,6 +221,7 @@ export type { EmptyMediaProps } from './empty';
 export type { EmptyMediaVariant } from './empty-media-variants';
 export type { FieldErrorItem, FieldErrorProps, FieldLegendProps, FieldProps } from './field';
 export type { FieldLegendVariant, FieldOrientation } from './field-variants';
+export type { HoverCardContentProps } from './hover-card';
 export type { InputGroupAddonProps, InputGroupButtonProps, InputGroupProps } from './input-group';
 export type { InputGroupAlign } from './input-group-addon-aligns';
 export type { InputGroupButtonSize } from './input-group-button-sizes';
