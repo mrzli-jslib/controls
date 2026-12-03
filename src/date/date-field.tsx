@@ -56,6 +56,17 @@ const PLACEHOLDER = 'YYYY-MM-DD';
 // The length of a day typed as YYYY-MM-DD.
 const DAY_TEXT_LENGTH = 10;
 
+// What an Esc in the input undoes: the open calendar, which closes first, the
+// text typed since the input got the focus, or nothing.
+type EscapeAction = 'close-calendar' | 'drop-typing' | 'nothing-to-undo';
+
+function escapeAction(calendarOpen: boolean, text: string, textAtFocus: string): EscapeAction {
+  if (calendarOpen) {
+    return 'close-calendar';
+  }
+  return text === textAtFocus ? 'nothing-to-undo' : 'drop-typing';
+}
+
 /**
  * A day typed as `YYYY-MM-DD`, with a button beside it that opens a calendar on
  * the field's day, or on `max` while the field holds no day, with its months
@@ -160,6 +171,7 @@ export function DateField({
               if (event.key !== 'Escape') {
                 return;
               }
+              const action = escapeAction(open, text, textAtFocus.current);
               // An Esc that undoes something in the field stops at the input,
               // so that an enclosing popup, such as a dialog, doesn't close on
               // it too. Base UI's popups stop the propagation of an Esc for the
@@ -167,14 +179,13 @@ export function DateField({
               // propagation of the DOM event"), and React's `stopPropagation`
               // stops the DOM event too. An Esc with nothing to undo
               // propagates, and the popup closes.
-              if (open) {
-                // The calendar closes first, and the field keeps the focus.
+              if (action !== 'nothing-to-undo') {
                 event.stopPropagation();
+              }
+              if (action === 'close-calendar') {
+                // The field keeps the focus.
                 setOpen(false);
                 return;
-              }
-              if (text !== textAtFocus.current) {
-                event.stopPropagation();
               }
               cancelling.current = true;
               onCancel();

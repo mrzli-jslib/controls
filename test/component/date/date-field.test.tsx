@@ -165,6 +165,7 @@ describe('date-field', () => {
       expect(openChanges).toEqual([]);
       await expect.element(input).toHaveValue('2017-06-09');
       await expect.element(screen.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+      expect(openChanges).toEqual([]);
       // Nothing is left to drop, so the next Esc is the dialog's.
       await userEvent.keyboard('{Escape}');
       expect(openChanges).toEqual([false]);
@@ -191,7 +192,9 @@ describe('date-field', () => {
       const screen = await render(
         <DialogHarness start='2017-06-09' events={noEvents()} openChanges={openChanges} />,
       );
-      await userEvent.fill(screen.getByTitle('Go to a date'), '2017-06-09');
+      const input = screen.getByTitle('Go to a date');
+      await userEvent.fill(input, '2017-0');
+      await userEvent.fill(input, '2017-06-09');
       await userEvent.keyboard('{Escape}');
       expect(openChanges).toEqual([false]);
     });
@@ -208,6 +211,7 @@ describe('date-field', () => {
       expect(openChanges).toEqual([]);
       await expect.element(screen.getByRole('grid')).not.toBeInTheDocument();
       await expect.element(screen.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+      expect(openChanges).toEqual([]);
       expect(events.cancelled).toEqual([]);
     });
 
@@ -222,11 +226,14 @@ describe('date-field', () => {
       // A page may focus the input while the calendar is open, such as through `inputRef`.
       const input = screen.getByTitle('Go to a date');
       input.element().focus();
+      // The dialog focuses the input when it opens, so the press on the
+      // calendar's button has committed. The Esc commits nothing more.
       const committed = [...events.committed];
       await userEvent.keyboard('{Escape}');
       expect(openChanges).toEqual([]);
       await expect.element(screen.getByRole('grid')).not.toBeInTheDocument();
       await expect.element(input).toHaveFocus();
+      expect(openChanges).toEqual([]);
       expect(events.cancelled).toEqual([]);
       expect(events.committed).toEqual(committed);
     });
