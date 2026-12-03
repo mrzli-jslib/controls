@@ -36,15 +36,15 @@ export function InputGroup({ className, ...props }: ComponentProps<'div'>): Reac
   );
 }
 
-// The classes of an addon by where it stands on the field's line: before or
-// after the input.
+// Where an addon stands on the field's line: before or after the input.
+const INPUT_GROUP_ADDON_ALIGNS = ['inline-start', 'inline-end'] as const;
+type InputGroupAddonAlign = (typeof INPUT_GROUP_ADDON_ALIGNS)[number];
+
+// The classes of an addon by where it stands.
 const ADDON_ALIGN_CLASSES = {
   'inline-start': 'order-first pl-2 has-[>button]:ml-[-0.275rem]',
   'inline-end': 'order-last pr-2 has-[>button]:mr-[-0.275rem]',
-} as const;
-
-// Where an addon stands on the field's line.
-type InputGroupAddonAlign = keyof typeof ADDON_ALIGN_CLASSES;
+} as const satisfies Record<InputGroupAddonAlign, string>;
 
 /** The props of `InputGroupAddon`: the `<div>`'s, and where it stands. */
 interface InputGroupAddonProps extends ComponentProps<'div'> {

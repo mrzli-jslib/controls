@@ -223,25 +223,25 @@ describe('combobox', () => {
           .toBeDisabled();
       });
 
-      interface PressExample {
+      interface Example {
         readonly description: string;
-        readonly target: (screen: Awaited<ReturnType<typeof render>>) => Element;
+        readonly input: (screen: Awaited<ReturnType<typeof render>>) => Element;
       }
-      const PRESS_EXAMPLES: readonly PressExample[] = [
-        { description: 'on its box', target: () => slot('input-group') },
+      const EXAMPLES: readonly Example[] = [
+        { description: 'on its box', input: () => slot('input-group') },
         {
           description: 'on its input',
-          target: (screen) => screen.getByPlaceholder('Symbol').element(),
+          input: (screen) => screen.getByPlaceholder('Symbol').element(),
         },
         {
           description: 'on its trigger',
-          target: (screen) => screen.getByRole('button', { name: 'Open popup' }).element(),
+          input: (screen) => screen.getByRole('button', { name: 'Open popup' }).element(),
         },
       ];
-      for (const { description, target } of PRESS_EXAMPLES) {
+      for (const { description, input } of EXAMPLES) {
         it(`opens no popup on a press ${description}`, async () => {
           const screen = await render(<Tickers disabled />);
-          await userEvent.click(target(screen), { force: true });
+          await userEvent.click(input(screen), { force: true });
           await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
           expect(document.querySelector('[data-slot="combobox-content"]')).toBeNull();
         });
