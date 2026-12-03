@@ -473,6 +473,36 @@ describe('combobox', () => {
       expect(popup.offsetWidth).toBe(field.width);
     });
 
+    it('stands below the trigger, as wide as it, when the field is in the popup', async () => {
+      const screen = await render(
+        <Combobox items={TICKERS}>
+          <ComboboxTrigger
+            aria-label='Stock'
+            render={<Button variant='outline' className='w-32' />}
+          >
+            <ComboboxValue placeholder='No stock' />
+          </ComboboxTrigger>
+          <ComboboxContent>
+            <ComboboxInput placeholder='Symbol' showTrigger={false} />
+            <ComboboxList>
+              {(ticker: string) => (
+                <ComboboxItem key={ticker} value={ticker}>
+                  {ticker}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>,
+      );
+      const trigger = screen.getByRole('combobox', { name: 'Stock' });
+      await trigger.click();
+      await expect.element(screen.getByRole('listbox')).toBeInTheDocument();
+      const popup = slot('combobox-content');
+      const box = trigger.element().getBoundingClientRect();
+      await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(box.bottom);
+      expect(popup.offsetWidth).toBe(box.width);
+    });
+
     it('stands below its anchor, such as the box of chips', async () => {
       const screen = await render(<WatchList defaultValue={['AAPL']} />);
       await screen.getByPlaceholder('Add a stock').click();

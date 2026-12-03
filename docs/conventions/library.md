@@ -146,9 +146,15 @@ The parts differ from shadcn's in these ways:
 - `ComboboxEmpty` stays in the page, empty while items match, as Base UI asks
   so that assistive technology reads out its text when it shows, so it has no
   padding while it is empty. shadcn's hides it while the popup has items.
-- `ComboboxContent` is as wide as its anchor, the field or the box of the
-  chips, where shadcn's is 28 px wider than its anchor, which in shadcn's is
-  the input alone, since shadcn's box is not Base UI's input group.
+- `ComboboxContent` stands against the box of the field, which
+  `ComboboxInput` hands it through a context of `Combobox`, as the `anchor`
+  that Base UI documents for its positioner, where shadcn's caller passes an
+  anchor only for chips. So callers pass none for a field, and nothing rests on
+  which element Base UI picks by default, which its docs give as the trigger.
+  A field in the popup hands none, so that the popup stands against the
+  trigger. The popup is as wide as its anchor, where shadcn's is 28 px wider
+  than its anchor, which in shadcn's is the input alone, since shadcn's box is
+  not Base UI's input group.
 - A highlighted item has the theme's accent colors, as shadcn's has, so the
   theme has `--accent` and `--accent-foreground`.
 - shadcn's `useComboboxAnchor` is left out, since it only renames `useRef`:

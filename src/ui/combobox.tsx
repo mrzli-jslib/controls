@@ -1,6 +1,6 @@
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { Check, ChevronDown, X } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 
 import { cn } from '../cn';
 import { Button } from './button';
@@ -17,6 +17,19 @@ import type { StyledProps } from './styled-props';
 // theme's accent colors, and a chip's corners follow the theme's radius.
 // shadcn's useComboboxAnchor is left out: a chips field's anchor is a ref from
 // useRef.
+
+// The box of a combobox's field, which its popup stands against, and how a
+// field sets it. A field in the popup sets none, so that the popup stands
+// against the trigger.
+interface FieldAnchor {
+  readonly element: HTMLElement | undefined;
+  readonly setElement: ((element: HTMLElement | undefined) => void) | undefined;
+}
+
+// The anchor where no field sets one: outside a Combobox, and in its popup.
+const NO_FIELD_ANCHOR: FieldAnchor = { element: undefined, setElement: undefined };
+
+const FieldAnchorContext = createContext<FieldAnchor>(NO_FIELD_ANCHOR);
 
 /**
  * A combobox, Base UI's: a field whose typed text filters a popup list of
@@ -74,19 +87,26 @@ export function Combobox<TValue, TMultiple extends boolean | undefined = false, 
     multiple: props.multiple,
     locale: props.locale,
   });
+  // The box of the field, which ComboboxInput sets and ComboboxContent gives
+  // Base UI's positioner as its anchor, as Base UI documents, so that the
+  // popup stands against the whole field.
+  const [fieldBox, setFieldBox] = useState<HTMLElement | undefined>(undefined);
+  const fieldAnchor = useMemo(() => ({ element: fieldBox, setElement: setFieldBox }), [fieldBox]);
   return (
-    <ComboboxPrimitive.Root
-      {...props}
-      filter={filter === undefined ? contains : filter}
-      onValueChange={(next, eventDetails) => {
-        onValueChange?.(next, eventDetails);
-        // A change that the caller cancels leaves the value as it is, as Base
-        // UI documents for its change events.
-        if (!eventDetails.isCanceled) {
-          setOwnValue(next);
-        }
-      }}
-    />
+    <FieldAnchorContext value={fieldAnchor}>
+      <ComboboxPrimitive.Root
+        {...props}
+        filter={filter === undefined ? contains : filter}
+        onValueChange={(next, eventDetails) => {
+          onValueChange?.(next, eventDetails);
+          // A change that the caller cancels leaves the value as it is, as Base
+          // UI documents for its change events.
+          if (!eventDetails.isCanceled) {
+            setOwnValue(next);
+          }
+        }}
+      />
+    </FieldAnchorContext>
   );
 }
 
@@ -196,8 +216,18 @@ export function ComboboxInput({
   showClear = false,
   ...props
 }: ComboboxInputProps): ReactNode {
+  const { setElement } = useContext(FieldAnchorContext);
+  const anchorRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      setElement?.(element ?? undefined);
+    },
+    [setElement],
+  );
   return (
-    <ComboboxPrimitive.InputGroup render={<InputGroup className={cn('w-auto', className)} />}>
+    <ComboboxPrimitive.InputGroup
+      ref={anchorRef}
+      render={<InputGroup className={cn('w-auto', className)} />}
+    >
       <ComboboxPrimitive.Input render={<InputGroupInput />} {...props} />
       <InputGroupAddon align='inline-end'>
         {showTrigger && (
@@ -231,11 +261,12 @@ export interface ComboboxContentProps
     > {}
 
 /**
- * The popup of an open `Combobox`, below its field and aligned with its start
- * unless `side` and `align` say otherwise, 6 px away, as wide as the field, or
- * as the element given as `anchor`, such as the box of `ComboboxChips`, unless
- * a class makes it wider. It holds the combobox's `ComboboxList` and
- * `ComboboxEmpty`.
+ * The popup of an open `Combobox`, below its field, the box of its
+ * `ComboboxInput`, and aligned with its start unless `side` and `align` say
+ * otherwise, 6 px away, as wide as the field, unless a class makes it wider.
+ * It stands against the element given as `anchor` instead, such as the box of
+ * `ComboboxChips`, and against the `ComboboxTrigger` when the field is in the
+ * popup. It holds the combobox's `ComboboxList` and `ComboboxEmpty`.
  *
  * @param props The popup's props.
  * @returns The popup, in a portal.
@@ -261,6 +292,7 @@ export function ComboboxContent({
   anchor,
   ...props
 }: ComboboxContentProps): ReactNode {
+  const field = useContext(FieldAnchorContext);
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
@@ -268,17 +300,19 @@ export function ComboboxContent({
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
-        anchor={anchor}
+        anchor={anchor ?? field.element}
         className='isolate z-50'
       >
-        <ComboboxPrimitive.Popup
-          data-slot='combobox-content'
-          className={cn(
-            'group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-7 *:data-[slot=input-group]:border-none *:data-[slot=input-group]:bg-input/20 *:data-[slot=input-group]:shadow-none dark:bg-popover',
-            className,
-          )}
-          {...props}
-        />
+        <FieldAnchorContext value={NO_FIELD_ANCHOR}>
+          <ComboboxPrimitive.Popup
+            data-slot='combobox-content'
+            className={cn(
+              'group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-7 *:data-[slot=input-group]:border-none *:data-[slot=input-group]:bg-input/20 *:data-[slot=input-group]:shadow-none dark:bg-popover',
+              className,
+            )}
+            {...props}
+          />
+        </FieldAnchorContext>
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>
   );
