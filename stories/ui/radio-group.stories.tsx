@@ -29,7 +29,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default: Story = {};
+
+export const PicksAnotherWhenClicked: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const market = canvas.getByRole('radio', { name: 'Market' });
     await userEvent.click(market);
