@@ -10,13 +10,13 @@ import type { StyledProps } from './styled-props';
 // Adapted from shadcn's combobox (base-mira), fetched 2026-12-03. Its field is
 // Base UI's input group rendered as the library's InputGroup, with its parts in
 // place of the registry's, and the buttons in it named for assistive
-// technology. The group
-// label is ComboboxGroupLabel, as the command's is, and the popup's empty text
-// stays in the page while items match, empty and without padding, as Base UI
-// asks. The popup is as wide as its anchor, where shadcn's is 28 px wider, the
-// list's scroll bar is shown, the item's highlight uses the theme's accent
-// colors, and a chip's corners follow the theme's radius. shadcn's
-// useComboboxAnchor is left out: a chips field's anchor is a ref from useRef.
+// technology. The group label is ComboboxGroupLabel, as the command's is, and
+// the popup's empty text stays in the page while items match, empty and without
+// padding, as Base UI asks. The popup is as wide as its anchor, where shadcn's
+// is 28 px wider, the list's scroll bar is shown, the item's highlight uses the
+// theme's accent colors, and a chip's corners follow the theme's radius.
+// shadcn's useComboboxAnchor is left out: a chips field's anchor is a ref from
+// useRef.
 
 /**
  * A combobox, Base UI's: a field whose typed text filters a popup list of

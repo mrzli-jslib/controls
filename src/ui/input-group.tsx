@@ -12,9 +12,9 @@ import { Input } from './input';
 // invalid, whatever the input's data-slot, where shadcn's selector misses the
 // command's input. The box has no role of its own, which shadcn's sets to
 // group, since Oxlint prefers a tag to that role and the controls render it
-// through Base UI's part. An addon stands only at the start or the end of the line,
-// and focuses no input on a click, and a button has only the icon-xs size, the
-// ones the fields use. The corners follow the theme's radius.
+// through Base UI's part. An addon stands only at the start or the end of the
+// line, and focuses no input on a click, and a button has only the icon-xs
+// size, the ones the fields use. The corners follow the theme's radius.
 
 /**
  * The box of a field with addons, such as an icon or buttons beside its input,

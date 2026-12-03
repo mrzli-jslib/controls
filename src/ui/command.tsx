@@ -16,15 +16,15 @@ import { InputGroup, InputGroupAddon } from './input-group';
 import type { StyledProps } from './styled-props';
 
 // Adapted from shadcn's command (base-mira), fetched 2026-12-03, and built on
-// Base UI's autocomplete in its inline mode in place of cmdk: the items come
-// as data, through `items`, the command finds those that match the typed text
-// and gives them to the autocomplete as its filtered items, which the list
-// renders, a group's label and its items are parts of their own, as Base UI
-// has them, and the states of the items are Base UI's data-highlighted and
-// data-disabled. Its input is in Base UI's input group rendered as the
-// library's InputGroup, with the magnifier in an InputGroupAddon. Compact, with less padding, the list's scroll bar shown, and
-// the dialog's hidden title and description inside its popup. The corners
-// follow the theme's radius.
+// Base UI's autocomplete in its inline mode in place of cmdk: the items come as
+// data, through `items`, the command finds those that match the typed text and
+// gives them to the autocomplete as its filtered items, which the list renders,
+// a group's label and its items are parts of their own, as Base UI has them,
+// and the states of the items are Base UI's data-highlighted and data-disabled.
+// Its input is in Base UI's input group rendered as the library's InputGroup,
+// with the magnifier in an InputGroupAddon. Compact, with less padding, the
+// list's scroll bar shown, and the dialog's hidden title and description inside
+// its popup. The corners follow the theme's radius.
 
 // The props of Base UI's autocomplete root that the command sets: those that
 // make it a list shown in place, always open, with its first item highlighted,
