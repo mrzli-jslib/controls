@@ -1,0 +1,11 @@
+/*
+ * The library's own Tailwind stylesheet: Storybook, the component tests and
+ * Oxfmt's class sorting use it. Tailwind finds the classes in the library's
+ * folder, without what Git ignores, and without the vendored shadcn code,
+ * which the library does not use. The theme makes Tailwind's dark: variant
+ * follow the dark class.
+ */
+@import 'tailwindcss';
+@import '../src/theme.css';
+
+@source not '../vendor';

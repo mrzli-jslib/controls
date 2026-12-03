@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./.oxlintrc.base.json"],
+  "plugins": ["react", "jsx-a11y"],
+  "options": {
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "ignorePatterns": ["vendor/**"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/only-export-components": "error",
+    "react/set-state-in-effect": "error",
+    "react/react-in-jsx-scope": "off",
+    "import/extensions": [
+      "error",
+      "never",
+      { "ignorePackages": true, "pattern": { "css": "always" } }
+    ],
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
+  },
+  "overrides": [
+    {
+      "files": ["stories/**", ".storybook/**"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    }
+  ]
+}

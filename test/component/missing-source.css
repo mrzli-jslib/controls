@@ -1,0 +1,13 @@
+/*
+ * A stylesheet whose @source folder doesn't exist, as an app's is for a linked
+ * library whose dist/ isn't built yet. missing-source.test.tsx checks that
+ * Tailwind still compiles it. See docs/conventions/react/styling.md.
+ */
+@import 'tailwindcss' source(none);
+
+@source './missing-source.test.tsx';
+@source './missing-folder';
+
+@utility missing-source-marker {
+  color: rgb(1 2 3);
+}

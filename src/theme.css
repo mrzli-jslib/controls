@@ -1,0 +1,18 @@
+/*
+ * The library's theme, which an app imports after Tailwind: the library's CSS
+ * variables, light in :root and dark in .dark, the Tailwind classes made from
+ * them in @theme inline, and Tailwind's dark: variant keyed on the same dark
+ * class. An app overrides a variable by setting it again after the import. See
+ * docs/conventions/react/styling.md.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+}
+
+.dark {
+}
+
+@theme inline {
+}

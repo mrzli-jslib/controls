@@ -1,0 +1,84 @@
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
+import tailwindcss from '@tailwindcss/vite';
+import { playwright } from '@vitest/browser-playwright';
+import { defaultClientConditions } from 'vite';
+import { defineConfig } from 'vitest/config';
+
+// Linked @mrzli-jslib/* libraries are read from their source.
+const sourceCondition = '@mrzli-jslib/source';
+
+// The browser of a browser-mode project. Each project needs its own object,
+// because Vitest names the instances in place, and two projects that share
+// them fail as projects with the same name.
+function chromium() {
+  return {
+    enabled: true,
+    headless: true,
+    provider: playwright(),
+    instances: [{ browser: 'chromium' as const }],
+    // Screenshots that a test takes go with the other transient files.
+    screenshotDirectory: '.scratch/temp/vitest/screenshots',
+  };
+}
+
+export default defineConfig({
+  resolve: {
+    // For the browser projects. This list replaces Vite's defaults, so it
+    // repeats them.
+    conditions: [sourceCondition, ...defaultClientConditions],
+  },
+  ssr: {
+    resolve: {
+      // For the Node project. Vitest adds this condition to its default ones.
+      conditions: [sourceCondition],
+    },
+  },
+  test: {
+    // Attachments, such as the screenshots of failed browser tests, go with
+    // the other transient files.
+    attachmentsDir: '.scratch/temp/vitest/attachments',
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/index.ts'],
+      reporter: [['text', { skipFull: false }]],
+    },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          // Tests are in test/. Vitest follows symbolic links, so a scan from
+          // the library's folder would also find, through .links/mrzli-jslib,
+          // the tests of every library in the owner folder.
+          dir: 'test/unit',
+          environment: 'node',
+          typecheck: {
+            enabled: true,
+          },
+        },
+      },
+      {
+        extends: true,
+        plugins: [tailwindcss()],
+        test: {
+          name: 'component',
+          dir: 'test/component',
+          include: ['**/*.test.tsx'],
+          setupFiles: ['test/component/setup.ts'],
+          browser: chromium(),
+        },
+      },
+      {
+        extends: true,
+        // Runs every story in stories/ as a test: it must render without an
+        // error, and its play function, when it has one, must pass.
+        plugins: [storybookTest({ configDir: '.storybook' })],
+        test: {
+          name: 'stories',
+          browser: chromium(),
+        },
+      },
+    ],
+  },
+});

@@ -1,0 +1,55 @@
+# Testing
+
+These rules add to `docs/conventions/shared/testing.md` for a `react`
+library, and override it where they say so.
+
+## Where tests and stories go
+
+A `react` library has three kinds of checks, each a Vitest project in
+`vitest.config.ts`:
+
+| Kind      | Files                          | Vitest project | Runs in                 |
+| --------- | ------------------------------ | -------------- | ----------------------- |
+| Unit      | `test/unit/**/*.test.ts`       | `unit`         | Node                    |
+| Component | `test/component/**/*.test.tsx` | `component`    | Chromium, by Playwright |
+| Story     | `stories/**/*.stories.tsx`     | `stories`      | Chromium, by Playwright |
+
+- Unit tests cover code that needs no browser, such as a pure function, as
+  the shared rules say.
+- Component tests render a component with `render` from
+  `vitest-browser-react` and check what a user sees and does, through
+  Vitest's browser locators and `expect.element`. They follow the shared rules
+  for names and layout: `src/date-field.tsx` is tested in
+  `test/component/date-field.test.tsx`, with `describe('date-field')`. A
+  component test has no `.browser.` suffix, because its folder already says
+  where it runs.
+- Stories are in `stories/`, beside `src/` and `test/`, one file per
+  component, named after it: `src/date-field.tsx` has
+  `stories/date-field.stories.tsx`. Storybook's Vitest add-on runs every
+  story as a check: the story must render without an error, and its `play`
+  function, when it has one, must pass.
+- A story file declares `meta` with an explicit type, as in
+  `const meta: Meta<typeof DateField> = { component: DateField };`, not with
+  `satisfies`, because `isolatedDeclarations` needs the type of what a file
+  exports. Its stories are `StoryObj<typeof meta>`.
+
+## Scripts
+
+This overrides the shared rule that `verify` runs only the unit tests.
+
+- `test` runs the unit tests, `test:component` the component tests and
+  `test:stories` the stories.
+- `verify` runs all three, because a component that does not render is a
+  failure like any other.
+- `coverage` prints a coverage table for the unit and component tests.
+- `storybook` starts Storybook on port 6006, for looking at the components
+  by hand.
+
+## The browser
+
+The browser checks need Playwright's Chromium for the pinned Playwright
+version. The `prepare` script, which `bun install` runs, installs it with
+`playwright install chromium` when it is missing, and does nothing when it is
+there. Vitest's attachments, such as the screenshots of failed browser tests,
+go to `.scratch/temp/vitest/attachments/`, and the screenshots that a test
+takes to `.scratch/temp/vitest/screenshots/`.

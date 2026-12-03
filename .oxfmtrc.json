@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": ["vendor/**"],
+  "singleQuote": true,
+  "jsxSingleQuote": true,
+  "sortImports": true,
+  "sortTailwindcss": {
+    "stylesheet": "./.storybook/preview.css",
+    "functions": ["cn", "cva"]
+  }
+}
