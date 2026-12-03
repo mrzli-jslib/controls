@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { Separator } from '../../src';
 
 const meta: Meta<typeof Separator> = {
-  title: 'Basics/Separator',
+  title: 'Layout/Separator',
   component: Separator,
 };
 

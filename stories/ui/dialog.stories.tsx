@@ -15,7 +15,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof Dialog> = {
-  title: 'Basics/Dialog',
+  title: 'Overlays/Dialog',
   component: Dialog,
   parameters: { layout: 'fullscreen' },
 };

@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { Checkbox, Input, Label } from '../../src';
 
 const meta: Meta<typeof Label> = {
-  title: 'Basics/Label',
+  title: 'Forms/Label',
   component: Label,
 };
 

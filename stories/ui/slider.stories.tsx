@@ -4,7 +4,7 @@ import { expect, fn } from 'storybook/test';
 import { Slider } from '../../src';
 
 const meta: Meta<typeof Slider<number>> = {
-  title: 'Basics/Slider',
+  title: 'Inputs/Slider',
   component: Slider,
   args: { defaultValue: 30, onValueChange: fn(), getThumbAriaLabel: () => 'Volume' },
   render: (args) => <Slider {...args} className='w-48' />,

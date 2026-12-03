@@ -5,7 +5,7 @@ import { expect, fn } from 'storybook/test';
 import { Toggle } from '../../src';
 
 const meta: Meta<typeof Toggle> = {
-  title: 'Basics/Toggle',
+  title: 'Actions/Toggle',
   component: Toggle,
   args: { onPressedChange: fn() },
   render: (args) => (

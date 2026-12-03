@@ -15,7 +15,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof Item> = {
-  title: 'Basics/Item',
+  title: 'Data display/Item',
   component: Item,
   args: { className: 'w-96', variant: 'outline' },
   render: (args) => (

@@ -22,7 +22,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof Combobox> = {
-  title: 'Basics/Combobox',
+  title: 'Inputs/Combobox',
   component: Combobox,
   parameters: { layout: 'fullscreen' },
 };

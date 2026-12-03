@@ -4,7 +4,7 @@ import { fn } from 'storybook/test';
 import { Textarea } from '../../src';
 
 const meta: Meta<typeof Textarea> = {
-  title: 'Basics/Textarea',
+  title: 'Inputs/Textarea',
   component: Textarea,
   args: { placeholder: 'What the strategy does', className: 'w-96', onChange: fn() },
 };

@@ -4,7 +4,7 @@ import { expect, screen, waitFor } from 'storybook/test';
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../src';
 
 const meta: Meta<typeof Tooltip> = {
-  title: 'Basics/Tooltip',
+  title: 'Overlays/Tooltip',
   component: Tooltip,
   decorators: [
     (Story) => (

@@ -5,7 +5,7 @@ import { expect } from 'storybook/test';
 import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from '../../src';
 
 const meta: Meta<typeof Alert> = {
-  title: 'Basics/Alert',
+  title: 'Feedback/Alert',
   component: Alert,
   render: (args) => (
     <Alert {...args} className='w-96'>

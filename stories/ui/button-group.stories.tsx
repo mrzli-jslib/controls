@@ -5,7 +5,7 @@ import { expect, fn } from 'storybook/test';
 import { Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText, Input } from '../../src';
 
 const meta: Meta<typeof ButtonGroup> = {
-  title: 'Basics/ButtonGroup',
+  title: 'Actions/ButtonGroup',
   component: ButtonGroup,
   args: { 'aria-label': 'Zoom' },
 };

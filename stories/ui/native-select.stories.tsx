@@ -9,7 +9,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof NativeSelect> = {
-  title: 'Basics/Native select',
+  title: 'Inputs/Native select',
   component: NativeSelect,
   args: {
     'aria-label': 'Measure',

@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { Skeleton } from '../../src';
 
 const meta: Meta<typeof Skeleton> = {
-  title: 'Basics/Skeleton',
+  title: 'Feedback/Skeleton',
   component: Skeleton,
 };
 

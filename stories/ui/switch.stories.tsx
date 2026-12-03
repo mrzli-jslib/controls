@@ -4,7 +4,7 @@ import { expect, fn } from 'storybook/test';
 import { Switch } from '../../src';
 
 const meta: Meta<typeof Switch> = {
-  title: 'Basics/Switch',
+  title: 'Inputs/Switch',
   component: Switch,
   args: { onCheckedChange: fn() },
   // Named by the label around it, as Base UI documents. The rule does not know

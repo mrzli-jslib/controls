@@ -13,7 +13,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof Empty> = {
-  title: 'Basics/Empty',
+  title: 'Data display/Empty',
   component: Empty,
   args: { className: 'w-96 border' },
   render: (args) => (

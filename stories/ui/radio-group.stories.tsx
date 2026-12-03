@@ -4,7 +4,7 @@ import { expect, fn } from 'storybook/test';
 import { RadioGroup, RadioGroupItem } from '../../src';
 
 const meta: Meta<typeof RadioGroup<string>> = {
-  title: 'Basics/RadioGroup',
+  title: 'Inputs/RadioGroup',
   component: RadioGroup,
   args: { 'aria-label': 'Order type', defaultValue: 'limit', onValueChange: fn() },
   // Named by the label around each, as Base UI documents. The rule does not

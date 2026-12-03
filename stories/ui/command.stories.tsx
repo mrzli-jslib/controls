@@ -18,7 +18,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof Command> = {
-  title: 'Basics/Command',
+  title: 'Menus and navigation/Command',
   component: Command,
 };
 

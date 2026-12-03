@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { Kbd, KbdGroup } from '../../src';
 
 const meta: Meta<typeof Kbd> = {
-  title: 'Basics/Kbd',
+  title: 'Data display/Kbd',
   component: Kbd,
 };
 

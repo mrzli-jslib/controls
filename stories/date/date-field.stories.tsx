@@ -6,7 +6,7 @@ import { expect, fn, screen } from 'storybook/test';
 import { DateField, type DateFieldProps } from '../../src';
 
 const meta: Meta<typeof DateField> = {
-  title: 'Controls/Date field',
+  title: 'Inputs/Date field',
   component: DateField,
   args: {
     text: '2024-02-14',

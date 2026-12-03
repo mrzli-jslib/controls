@@ -12,7 +12,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof Popover> = {
-  title: 'Basics/Popover',
+  title: 'Overlays/Popover',
   component: Popover,
   parameters: { layout: 'fullscreen' },
 };

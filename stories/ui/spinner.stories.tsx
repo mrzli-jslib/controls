@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { Button, Spinner } from '../../src';
 
 const meta: Meta<typeof Spinner> = {
-  title: 'Basics/Spinner',
+  title: 'Feedback/Spinner',
   component: Spinner,
 };
 

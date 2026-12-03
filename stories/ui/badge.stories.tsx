@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { BADGE_VARIANTS, Badge } from '../../src';
 
 const meta: Meta<typeof Badge> = {
-  title: 'Basics/Badge',
+  title: 'Data display/Badge',
   component: Badge,
   args: { children: 'Beta' },
 };

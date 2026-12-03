@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Heading } from '../src';
 
 const meta: Meta<typeof Heading> = {
-  title: 'Controls/Heading',
+  title: 'Data display/Heading',
   component: Heading,
   args: { children: 'Tag sets' },
 };

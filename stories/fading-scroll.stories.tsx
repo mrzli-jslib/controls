@@ -12,7 +12,7 @@ function rows(count: number): ReactNode {
 }
 
 const meta: Meta<typeof FadingScroll> = {
-  title: 'Controls/Fading scroll',
+  title: 'Layout/Fading scroll',
   component: FadingScroll,
   decorators: [
     (Story) => (

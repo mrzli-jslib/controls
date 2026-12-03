@@ -14,7 +14,7 @@ import {
 const IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=';
 
 const meta: Meta<typeof Avatar> = {
-  title: 'Basics/Avatar',
+  title: 'Data display/Avatar',
   component: Avatar,
 };
 

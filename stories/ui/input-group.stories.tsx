@@ -12,7 +12,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof InputGroup> = {
-  title: 'Basics/InputGroup',
+  title: 'Inputs/InputGroup',
   component: InputGroup,
   args: { className: 'w-64' },
 };

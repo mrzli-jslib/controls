@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { AspectRatio } from '../../src';
 
 const meta: Meta<typeof AspectRatio> = {
-  title: 'Basics/Aspect ratio',
+  title: 'Layout/Aspect ratio',
   component: AspectRatio,
   args: { ratio: 16 / 9 },
   render: (args) => (

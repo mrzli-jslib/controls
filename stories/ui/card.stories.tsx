@@ -13,7 +13,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof Card> = {
-  title: 'Basics/Card',
+  title: 'Data display/Card',
   component: Card,
   render: (args) => (
     <Card {...args} className='w-72'>

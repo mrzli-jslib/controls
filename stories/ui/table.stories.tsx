@@ -12,7 +12,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof Table> = {
-  title: 'Basics/Table',
+  title: 'Data display/Table',
   component: Table,
 };
 

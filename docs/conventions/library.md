@@ -43,6 +43,27 @@ when it moves onto the library.
 - Stories and tests follow the folders of `src/`: `src/ui/button.tsx` has
   `stories/ui/button.stories.tsx` and `test/component/ui/button.test.tsx`.
 
+## Story groups
+
+Storybook's sidebar groups the stories by what a control is for, not by where
+it came from. A story file's `title` is `<group>/<control name>`, such as
+`Inputs/Switch`, and no two files share a title. A new control goes in the
+group below that fits it, and a batch adds no group of its own.
+
+- Actions: button, icon button, button group, toggle, toggle group.
+- Inputs: input, textarea, native select, select, checkbox, radio group,
+  switch, slider, combobox, date field, calendar, input group, input OTP.
+- Forms: label, field, form.
+- Overlays: dialog, alert dialog, sheet, drawer, popover, hover card, tooltip.
+- Menus and navigation: command, dropdown menu, context menu, menubar,
+  navigation menu, tabs, breadcrumb, pagination, sidebar.
+- Data display: table, virtual list, card, item, badge, avatar, kbd, heading,
+  empty, chart, carousel.
+- Feedback: alert, progress, skeleton, spinner, toast, Sonner.
+- Layout: separator, aspect ratio, scroll area, fading scroll, resizable,
+  collapsible, accordion.
+- Chat: the chat pieces.
+
 ## Adapting a shadcn control
 
 These add to `docs/conventions/react/shadcn.md`.

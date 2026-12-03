@@ -5,7 +5,7 @@ import { fn } from 'storybook/test';
 import { Button, Input, NativeSelect, NativeSelectOption } from '../../src';
 
 const meta: Meta<typeof Input> = {
-  title: 'Basics/Input',
+  title: 'Inputs/Input',
   component: Input,
   args: {
     placeholder: "A new list's name",

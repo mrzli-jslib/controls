@@ -5,7 +5,7 @@ import { expect, fn } from 'storybook/test';
 import { BUTTON_SIZES, BUTTON_VARIANTS, Button, buttonVariants } from '../../src';
 
 const meta: Meta<typeof Button> = {
-  title: 'Basics/Button',
+  title: 'Actions/Button',
   component: Button,
   args: { children: 'Button', onClick: fn() },
   argTypes: {

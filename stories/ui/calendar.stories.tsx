@@ -10,7 +10,7 @@ const FEBRUARY_2024 = new Date(2024, 1, 1);
 // The calendar's props are a union, one member for each selection mode, which
 // Storybook's args cannot take, so the stories render it themselves.
 const meta: Meta = {
-  title: 'Basics/Calendar',
+  title: 'Inputs/Calendar',
   component: Calendar,
 };
 

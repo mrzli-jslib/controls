@@ -16,7 +16,7 @@ import {
 } from '../../src';
 
 const meta: Meta<typeof Field> = {
-  title: 'Basics/Field',
+  title: 'Forms/Field',
   component: Field,
 };
 

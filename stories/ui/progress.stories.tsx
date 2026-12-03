@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 import { Progress, ProgressLabel, ProgressValue } from '../../src';
 
 const meta: Meta<typeof Progress> = {
-  title: 'Basics/Progress',
+  title: 'Feedback/Progress',
   component: Progress,
   args: { value: 40 },
   render: (args) => (

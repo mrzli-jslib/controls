@@ -11,7 +11,7 @@ function row(index: number): ReactNode {
 }
 
 const meta: Meta<typeof VirtualList> = {
-  title: 'Controls/Virtual list',
+  title: 'Data display/Virtual list',
   component: VirtualList,
   decorators: [
     (Story) => (
