@@ -1,8 +1,9 @@
 import { formatValue } from '@mrzli-jslib/inspect';
 
-// Which of a command's items match what is typed (command.tsx). The command
-// gives the list to Base UI's autocomplete as its filtered items, so the
-// groups it shows, and the lines between them, follow this list.
+// Which of a command's items match what is typed (command.tsx), and the checks
+// of the props that decide it. The command gives the list to Base UI's
+// autocomplete as its filtered items, so the groups it shows, and the lines
+// between them, follow this list.
 
 /** Whether an item matches the typed text, which has no spaces at its ends. */
 export type CommandItemMatch = (item: unknown, query: string) => boolean;
@@ -15,8 +16,8 @@ interface CommandItemGroup {
 /**
  * The items of a command that match the typed text, in their order: each item
  * that `matches` accepts, or, when `items` holds groups, each group with the
- * items of it that match, without the groups where none do. Every item
- * matches while the text is empty or only spaces.
+ * items of it that match, without the groups where none do. While the text is
+ * empty or only spaces, every item matches, and `matches` is not called.
  *
  * @param items The command's items: a flat list, or groups that each hold
  * their items in `items`.
@@ -25,18 +26,12 @@ interface CommandItemGroup {
  * ends.
  * @returns The items that match, or a copy of each group that keeps any, with
  * only those.
- * @throws {Error} When `items` is not an array.
  */
 export function filterCommandItems(
   items: readonly unknown[],
   query: string,
   matches: CommandItemMatch,
 ): readonly unknown[] {
-  // Checked as unknown, because Array.isArray would narrow the list's own type.
-  const unchecked: unknown = items;
-  if (!Array.isArray(unchecked)) {
-    throw new Error(`'items' must be an array, got ${formatValue(unchecked)}`);
-  }
   const trimmed = query.trim();
   function keeps(item: unknown): boolean {
     return trimmed === '' || matches(item, trimmed);
@@ -48,6 +43,58 @@ export function filterCommandItems(
     });
   }
   return items.filter(keeps);
+}
+
+/**
+ * Checks a command's `items`: an array of items, or of groups that each hold
+ * their items in `items`, not of both.
+ *
+ * @param items The command's `items`.
+ * @returns The items, typed as a list.
+ * @throws {Error} When `items` is not an array, or holds both groups and
+ * other entries.
+ */
+export function checkCommandItems(items: unknown): readonly unknown[] {
+  if (!Array.isArray(items)) {
+    throw new Error(`'items' must be an array, got ${formatValue(items)}`);
+  }
+  const list: readonly unknown[] = items;
+  if (list.some(isGroup) && !list.every(isGroup)) {
+    throw new Error(
+      `'items' must be all items or all groups with an 'items' array, got ${formatValue(list)}`,
+    );
+  }
+  return list;
+}
+
+/**
+ * Checks that each item of a command has a text of its own, as
+ * `commandItemText` gives it, for a command without `itemToStringValue`.
+ *
+ * @param items The command's items, checked by `checkCommandItems`.
+ * @throws {Error} When an item is neither a string nor an object with a
+ * string `label`.
+ */
+export function checkCommandItemTexts(items: readonly unknown[]): void {
+  const leaves = isGroupList(items) ? items.flatMap((group) => group.items) : items;
+  for (const item of leaves) {
+    commandItemText(item);
+  }
+}
+
+/**
+ * Checks a command's typed text, its `value` or `defaultValue`.
+ *
+ * @param text The text, or `undefined` when left out.
+ * @param name The prop's name, for the error message.
+ * @returns The text.
+ * @throws {Error} When `text` is neither a string nor `undefined`.
+ */
+export function checkCommandText(text: unknown, name: string): string | undefined {
+  if (text !== undefined && typeof text !== 'string') {
+    throw new Error(`'${name}' must be a string, got ${formatValue(text)}`);
+  }
+  return text;
 }
 
 /**

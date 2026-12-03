@@ -4,7 +4,13 @@ import { useMemo, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '../cn';
-import { commandItemText, filterCommandItems } from './command-filter';
+import {
+  checkCommandItems,
+  checkCommandItemTexts,
+  checkCommandText,
+  commandItemText,
+  filterCommandItems,
+} from './command-filter';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog';
 import type { StyledProps } from './styled-props';
 
@@ -14,13 +20,12 @@ import type { StyledProps } from './styled-props';
 // and gives them to the autocomplete as its filtered items, which the list
 // renders, a group's label and its items are parts of their own, as Base UI
 // has them, and the states of the items are Base UI's data-highlighted and
-// data-disabled. Its input has the
-// look of shadcn's input group (base-mira, fetched the same day), its
-// magnifier only drawn, and its focus ring shown while the input has the
-// focus, which shadcn's selector for the group's own input misses. Compact,
-// with less padding, the list's scroll bar shown, and the dialog's hidden
-// title and description inside its popup. The corners follow the theme's
-// radius.
+// data-disabled. Its input has the look of shadcn's input group (base-mira,
+// fetched the same day), its magnifier only drawn, and its focus ring shown
+// while the input has the focus, which shadcn's selector for the group's own
+// input misses. Compact, with less padding, the list's scroll bar shown, and
+// the dialog's hidden title and description inside its popup. The corners
+// follow the theme's radius.
 
 // The props of Base UI's autocomplete root that the command sets: those that
 // make it a list shown in place, always open, with its first item highlighted,
@@ -57,7 +62,8 @@ interface CommandBaseProps<TItem> extends Omit<
    * Whether an item matches the typed text, which has no spaces at its ends,
    * given the function that makes the item's text. When left out, an item
    * matches when its text contains the typed text, as the `contains` of Base
-   * UI's `Autocomplete.useFilter()` decides, in `locale`.
+   * UI's `Autocomplete.useFilter()` decides, in `locale`. While the typed text
+   * is empty or only spaces, every item shows, and `filter` is not called.
    */
   readonly filter?: (item: TItem, query: string, itemToString: (item: TItem) => string) => boolean;
   /**
@@ -121,9 +127,10 @@ export interface CommandGroupedProps<
  * @template TGroup The type of a group, which holds its items in `items`.
  * @param props The command's props, with the groups in `items`.
  * @returns The command.
- * @throws {Error} When `items` is not an array, or an item is neither a
- * string nor an object with a string `label` while `itemToStringValue` is left
- * out.
+ * @throws {Error} When `items` is not an array or holds both groups and other
+ * entries, an item is neither a string nor an object with a string `label`
+ * while `itemToStringValue` is left out, or `value` or `defaultValue` is not a
+ * string.
  *
  * @example
  * <Command items={groups} className='w-48 border border-border'>
@@ -159,9 +166,10 @@ export function Command<TGroup extends { readonly items: readonly unknown[] }>(
  * @template TItem The type of an item.
  * @param props The command's props, with the items in `items`.
  * @returns The command.
- * @throws {Error} When `items` is not an array, or an item is neither a
- * string nor an object with a string `label` while `itemToStringValue` is left
- * out.
+ * @throws {Error} When `items` is not an array or holds both groups and other
+ * entries, an item is neither a string nor an object with a string `label`
+ * while `itemToStringValue` is left out, or `value` or `defaultValue` is not a
+ * string.
  *
  * @example
  * <Command items={symbols} className='w-48 border border-border'>
@@ -181,7 +189,7 @@ export function Command<TItem>(props: CommandProps<TItem>): ReactNode;
 export function Command({
   items,
   value,
-  defaultValue = '',
+  defaultValue,
   onValueChange,
   filter,
   itemToStringValue,
@@ -190,21 +198,30 @@ export function Command({
   children,
   ...props
 }: CommandProps<unknown>): ReactNode {
-  const [ownValue, setOwnValue] = useState(defaultValue);
-  const query = value ?? ownValue;
+  const [ownValue, setOwnValue] = useState(checkCommandText(defaultValue, 'defaultValue') ?? '');
+  const query = checkCommandText(value, 'value') ?? ownValue;
   const { contains } = Autocomplete.useFilter({ locale });
+  // Checked when they change, so that an item without a text throws at once,
+  // not at the first typed letter.
+  const checkedItems = useMemo(() => {
+    const list = checkCommandItems(items);
+    if (itemToStringValue === undefined) {
+      checkCommandItemTexts(list);
+    }
+    return list;
+  }, [items, itemToStringValue]);
   // The command finds the items that match itself, through the filter that
   // Base UI documents for that, so that the groups shown, and the lines
   // between them, follow a list it knows.
   const filteredItems = useMemo(() => {
     const textOf = itemToStringValue ?? commandItemText;
-    return filterCommandItems(items, query, (item, trimmedQuery) => {
+    return filterCommandItems(checkedItems, query, (item, trimmedQuery) => {
       if (filter === undefined) {
         return contains(textOf(item), trimmedQuery);
       }
       return filter(item, trimmedQuery, textOf);
     });
-  }, [items, query, filter, itemToStringValue, contains]);
+  }, [checkedItems, query, filter, itemToStringValue, contains]);
   return (
     <Autocomplete.Root
       {...props}
@@ -227,8 +244,12 @@ export function Command({
           eventDetails.cancel();
           return;
         }
-        setOwnValue(next);
         onValueChange?.(next, eventDetails);
+        // The caller may cancel the change, which then keeps the text, as Base
+        // UI documents for an uncontrolled autocomplete.
+        if (!eventDetails.isCanceled) {
+          setOwnValue(next);
+        }
       }}
     >
       <div

@@ -92,7 +92,10 @@ function Symbols({ onRun, onValueChange }: SymbolsProps) {
 
 const TICKERS = ['AAPL', 'AMZN', 'MSFT', 'NVDA'] as const;
 
-type TickersProps = Pick<CommandProps<string>, 'items' | 'value' | 'defaultValue' | 'filter'>;
+type TickersProps = Pick<
+  CommandProps<string>,
+  'items' | 'value' | 'defaultValue' | 'onValueChange' | 'filter'
+>;
 
 // A flat command of tickers, with the props that decide which match.
 function Tickers(props: TickersProps) {
@@ -190,6 +193,21 @@ describe('command', () => {
       expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('ms');
       await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
       await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+    });
+
+    it('keeps its text when onValueChange cancels the change', async () => {
+      const screen = await render(
+        <Tickers
+          items={TICKERS}
+          defaultValue='a'
+          onValueChange={(_value, eventDetails) => {
+            eventDetails.cancel();
+          }}
+        />,
+      );
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
+      await expect.poll(() => inputValue(screen.getByPlaceholder('Symbol').element())).toBe('a');
+      await expect.element(screen.getByRole('option', { name: 'AAPL' })).toBeVisible();
     });
 
     it('starts with the text of its defaultValue', async () => {
@@ -411,6 +429,8 @@ describe('command', () => {
     });
 
     it('closes on Escape in its input', async () => {
+      // Base UI's docs don't say that the inline autocomplete lets Escape
+      // reach the dialog, which this checks.
       const screen = await render(<Palette />);
       await expect.element(screen.getByPlaceholder('Page')).toHaveFocus();
       await userEvent.keyboard('{Escape}');
