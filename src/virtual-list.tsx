@@ -31,7 +31,7 @@ export interface VirtualListProps {
   /**
    * The selected row, a non-negative integer, kept in view when it or the rows
    * change, or `undefined` for none. A row past the list's end, such as one
-   * whose rows are still loading, is selected once the list has it.
+   * whose rows are still loading, comes into view once the list has it.
    */
   readonly selected: number | undefined;
   /** The box's size and place, such as `min-h-0 flex-1` in a column. */

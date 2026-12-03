@@ -317,9 +317,10 @@ day, for a calendar whose `components` give a day button of its own.
 calendar of the days from `min` to `max`. The page keeps its text and decides
 what Enter or leaving the field (`onCommit`) and Esc (`onCancel`) do with it;
 a day picked in the calendar comes as `onPick`. It throws when `text` is not a
-string or `max` is before `min`. Its props are `DateFieldProps`. `parseDayOrUndefined` reads a day typed
-as `YYYY-MM-DD`, and gives `undefined` for any other text or a day that does
-not exist. `clampDay` brings a day within a range of days.
+string or `max` is before `min`. Its props are `DateFieldProps`.
+`parseDayOrUndefined` reads a day typed as `YYYY-MM-DD`, and gives `undefined`
+for any other text or a day that does not exist. `clampDay` brings a day within
+a range of days.
 
 ```tsx
 <DateField
