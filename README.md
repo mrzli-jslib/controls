@@ -510,6 +510,24 @@ props are `CardProps`, and its size's type is `CardSize`.
 </Card>
 ```
 
+### Alert: `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction`, `ALERT_VARIANTS`
+
+A box with the role `alert` that tells the user something. Its look, `variant`,
+is one of `ALERT_VARIANTS` (`'default'` and `'destructive'`). An icon as its
+first child gets a column of its own. Its props are `AlertProps`, and its look's
+type is `AlertVariant`.
+
+```tsx
+<Alert variant='destructive'>
+  <TriangleAlert />
+  <AlertTitle>The save failed</AlertTitle>
+  <AlertDescription>Check the connection and try again.</AlertDescription>
+  <AlertAction>
+    <Button size='xs'>Retry</Button>
+  </AlertAction>
+</Alert>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
