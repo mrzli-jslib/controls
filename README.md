@@ -761,6 +761,22 @@ border color, and shows once a `border` class gives it a width. An
 </Empty>
 ```
 
+### Avatar: `Avatar`, `AvatarImage`, `AvatarFallback`, `AvatarBadge`, `AvatarGroup`, `AvatarGroupCount`, `AVATAR_SIZES`
+
+Base UI's avatar: a picture of a user or another entity, whose `AvatarImage`
+shows once it has loaded, and whose `AvatarFallback`, such as initials, shows
+until then and when the image fails or is left out. Its `size` is one of
+`AVATAR_SIZES` (`'default'`, `'sm'` and `'lg'`). An `AvatarBadge` marks its
+corner, and an `AvatarGroup` overlaps several, ending in an
+`AvatarGroupCount`. Its types are `AvatarProps` and `AvatarSize`.
+
+```tsx
+<Avatar>
+  <AvatarImage src='/people/ada.png' alt='Ada' />
+  <AvatarFallback>AL</AvatarFallback>
+</Avatar>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

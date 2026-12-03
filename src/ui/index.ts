@@ -1,6 +1,15 @@
 export { Alert, AlertAction, AlertDescription, AlertTitle } from './alert';
 export { ALERT_VARIANTS } from './alert-variants';
 export { AspectRatio } from './aspect-ratio';
+export {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from './avatar';
+export { AVATAR_SIZES } from './avatar-sizes';
 export { Badge } from './badge';
 export { BADGE_VARIANTS, badgeVariants } from './badge-variants';
 export { Button } from './button';
@@ -151,6 +160,8 @@ export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tool
 export type { AlertProps } from './alert';
 export type { AlertVariant } from './alert-variants';
 export type { AspectRatioProps } from './aspect-ratio';
+export type { AvatarProps } from './avatar';
+export type { AvatarSize } from './avatar-sizes';
 export type { BadgeProps } from './badge';
 export type { BadgeVariant, BadgeVariantsOptions } from './badge-variants';
 export type { ButtonProps } from './button';

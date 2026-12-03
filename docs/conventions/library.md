@@ -234,6 +234,18 @@ These controls differ from shadcn's in these ways:
   `cn-font-heading`, the shadcn CLI's style hook. `EmptyDescription` renders
   the `<p>` that its types say, where shadcn's renders a `<div>`. The looks of
   `EmptyMedia` are the list `EMPTY_MEDIA_VARIANTS`.
+- `Avatar` and its parts have corners that follow the theme's radius, where
+  shadcn's are `rounded-full`: the avatar, its image, its fallback, the ring
+  over its edge, its badge and a group's count. Its sizes are the list
+  `AVATAR_SIZES`. It takes its size classes from its `size` prop, and its
+  badge and the text of its fallback take its size from a context, so that a
+  caller's size wins, where shadcn's classes match `data-size`, which wins
+  over a caller's class. An `AvatarGroupCount` takes the size of the group's
+  avatars through variables that the `AvatarGroup` sets from the `data-size`
+  of its avatars, and that a caller's size class replaces, where shadcn's
+  count matches the `data-size` of anything in the group and wins over a
+  caller's class. Its spacing is shadcn's, which has no padding or gap to
+  make smaller.
 
 ## The command
 
