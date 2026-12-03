@@ -81,8 +81,6 @@ menus, and its parts follow Base UI's API rather than cmdk's:
 - `CommandEmpty` stays in the page, empty while items match, as Base UI asks
   so that assistive technology reads out its text when it shows, so it has no
   padding while it is empty.
-- `CommandSeparator` is Base UI's, whose role is `presentation`, not
-  `separator`.
 
 ## The theme's import
 

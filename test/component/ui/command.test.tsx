@@ -185,6 +185,12 @@ describe('command', () => {
     it('shows while no item matches', async () => {
       const screen = await render(<Symbols />);
       await expect.element(screen.getByText('No such symbol')).not.toBeInTheDocument();
+      // It stays in the page while items match, with no height.
+      const empty = screen.container.querySelector('[data-slot="command-empty"]');
+      if (!(empty instanceof HTMLElement)) {
+        throw new Error('no empty box');
+      }
+      expect(empty.getBoundingClientRect().height).toBe(0);
       await userEvent.fill(screen.getByPlaceholder('Symbol'), 'zzz');
       await expect.element(screen.getByText('No such symbol')).toBeVisible();
     });

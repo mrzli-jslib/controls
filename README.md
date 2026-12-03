@@ -280,7 +280,17 @@ dialog, such as a command palette. Their props are `CommandProps`, for a flat
 list, `CommandGroupedProps`, for groups, and `CommandDialogProps`.
 
 ```tsx
-const GROUPS = [
+interface Item {
+  readonly value: string;
+  readonly label: string;
+}
+
+interface Group {
+  readonly label: string;
+  readonly items: readonly Item[];
+}
+
+const GROUPS: readonly Group[] = [
   {
     label: 'Stocks',
     items: [
@@ -291,34 +301,38 @@ const GROUPS = [
   { label: 'Pages', items: [{ value: 'settings', label: 'Settings' }] },
 ];
 
-<Command items={GROUPS} className='w-48'>
-  <CommandInput placeholder='Symbol' />
-  <CommandEmpty>No such symbol</CommandEmpty>
-  <CommandList>
-    {(group: Group, index: number) => (
-      <Fragment key={group.label}>
-        {index > 0 && <CommandSeparator />}
-        <CommandGroup items={group.items}>
-          <CommandGroupLabel>{group.label}</CommandGroupLabel>
-          <CommandCollection>
-            {(item: Item) => (
-              <CommandItem
-                key={item.value}
-                value={item}
-                onClick={() => {
-                  open(item.value);
-                }}
-              >
-                {item.label}
-                {item.value === 'settings' && <CommandShortcut>⌘S</CommandShortcut>}
-              </CommandItem>
-            )}
-          </CommandCollection>
-        </CommandGroup>
-      </Fragment>
-    )}
-  </CommandList>
-</Command>;
+export function GoTo({ onGo }: { readonly onGo: (value: string) => void }) {
+  return (
+    <Command items={GROUPS} className='w-48'>
+      <CommandInput placeholder='Symbol' />
+      <CommandEmpty>No such symbol</CommandEmpty>
+      <CommandList>
+        {(group: Group, index: number) => (
+          <Fragment key={group.label}>
+            {index > 0 && <CommandSeparator />}
+            <CommandGroup items={group.items}>
+              <CommandGroupLabel>{group.label}</CommandGroupLabel>
+              <CommandCollection>
+                {(item: Item) => (
+                  <CommandItem
+                    key={item.value}
+                    value={item}
+                    onClick={() => {
+                      onGo(item.value);
+                    }}
+                  >
+                    {item.label}
+                    {item.value === 'settings' && <CommandShortcut>⌘S</CommandShortcut>}
+                  </CommandItem>
+                )}
+              </CommandCollection>
+            </CommandGroup>
+          </Fragment>
+        )}
+      </CommandList>
+    </Command>
+  );
+}
 ```
 
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`

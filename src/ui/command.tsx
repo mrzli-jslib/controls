@@ -18,10 +18,9 @@ import type { StyledProps } from './styled-props';
 // title and description inside its popup. The corners follow the theme's
 // radius.
 
-// The props of Base UI's autocomplete root that the command sets: those that
-// make it a list shown in place, always open, with its first item highlighted,
-// and the highlight kept while the pointer is outside the list, and `items`,
-// which a flat and a grouped command each type in their own way.
+// The props of Base UI's autocomplete root that the command sets, which make
+// it a list shown in place, always open, with its first item highlighted, and
+// the highlight kept while the pointer is outside the list.
 type CommandFixedProp =
   | 'inline'
   | 'open'
@@ -33,8 +32,7 @@ type CommandFixedProp =
   | 'openOnInputClick'
   | 'mode'
   | 'autoHighlight'
-  | 'keepHighlight'
-  | 'items';
+  | 'keepHighlight';
 
 /**
  * The props of a `Command` whose items are a flat list: those of Base UI's
@@ -49,7 +47,7 @@ type CommandFixedProp =
  */
 export interface CommandProps<TItem> extends Omit<
   Autocomplete.Root.Props<TItem>,
-  CommandFixedProp
+  CommandFixedProp | 'items'
 > {
   /** The items, which the `CommandList` renders and the `CommandInput` filters. */
   readonly items?: readonly TItem[] | undefined;
@@ -72,7 +70,7 @@ export interface CommandProps<TItem> extends Omit<
  */
 export interface CommandGroupedProps<
   TGroup extends { readonly items: readonly unknown[] },
-> extends Omit<Autocomplete.Root.Props<TGroup['items'][number]>, CommandFixedProp> {
+> extends Omit<Autocomplete.Root.Props<TGroup['items'][number]>, CommandFixedProp | 'items'> {
   /** The groups, each with its items, which the `CommandList` renders and the `CommandInput` filters. */
   readonly items: readonly TGroup[];
   /** The classes of the command's box. */
