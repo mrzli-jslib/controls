@@ -1,4 +1,11 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { cn } from './cn';
 import { type EdgeFades, edgeFadesOf, isSameFades, NO_FADES } from './edge-fades';
@@ -37,33 +44,14 @@ export function FadingScroll({ className, children }: FadingScrollProps): ReactN
   const [fades, setFades] = useState<EdgeFades>(NO_FADES);
 
   // The fades follow the scroll and the sizes of the box and of its content,
-  // such as rows added. A ResizeObserver also reports each element once when
-  // it starts to observe it, which sets the first fades.
+  // such as rows added.
   useEffect(() => {
     const element = box.current;
     const inner = content.current;
     if (element === null || inner === null) {
       return undefined;
     }
-    function follow(): void {
-      if (element === null) {
-        return;
-      }
-      const next = edgeFadesOf({
-        scrollTop: element.scrollTop,
-        scrollHeight: element.scrollHeight,
-        clientHeight: element.clientHeight,
-      });
-      setFades((now) => (isSameFades(now, next) ? now : next));
-    }
-    const observer = new ResizeObserver(follow);
-    observer.observe(element);
-    observer.observe(inner);
-    element.addEventListener('scroll', follow, { passive: true });
-    return (): void => {
-      observer.disconnect();
-      element.removeEventListener('scroll', follow);
-    };
+    return followFades(element, inner, setFades);
   }, []);
 
   return (
@@ -80,4 +68,31 @@ export function FadingScroll({ className, children }: FadingScrollProps): ReactN
       <div ref={content}>{children}</div>
     </div>
   );
+}
+
+// Keeps the fades in step with the box's scroll and the sizes of the box and
+// of its content, and gives the function that stops it. A ResizeObserver also
+// reports each element once when it starts to observe it, which sets the
+// first fades.
+function followFades(
+  element: HTMLElement,
+  inner: HTMLElement,
+  setFades: Dispatch<SetStateAction<EdgeFades>>,
+): () => void {
+  function follow(): void {
+    const next = edgeFadesOf({
+      scrollTop: element.scrollTop,
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+    });
+    setFades((now) => (isSameFades(now, next) ? now : next));
+  }
+  const observer = new ResizeObserver(follow);
+  observer.observe(element);
+  observer.observe(inner);
+  element.addEventListener('scroll', follow, { passive: true });
+  return (): void => {
+    observer.disconnect();
+    element.removeEventListener('scroll', follow);
+  };
 }

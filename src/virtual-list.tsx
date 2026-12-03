@@ -1,5 +1,12 @@
 import { formatValue } from '@mrzli-jslib/inspect';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { cn } from './cn';
 import { type RowWindow, scrollTopToReveal, windowOf } from './virtual-window';
@@ -21,7 +28,11 @@ export interface VirtualListProps {
   readonly rowHeight: number;
   /** Renders a row's content, called only while the row is on screen or near it. */
   readonly renderRow: (index: number) => ReactNode;
-  /** The selected row, kept in view when it changes, or `undefined` for none. */
+  /**
+   * The selected row, a non-negative integer, kept in view when it or the rows
+   * change, or `undefined` for none. A row past the list's end, such as one
+   * whose rows are still loading, is selected once the list has it.
+   */
   readonly selected: number | undefined;
   /** The box's size and place, such as `min-h-0 flex-1` in a column. */
   readonly className?: string;
@@ -34,13 +45,14 @@ export interface VirtualListProps {
  * a few beyond them, so that a list of 100,000 rows scrolls as smoothly as one
  * of ten. It scrolls inside its box, whose height the caller gives. Each row is
  * a box of the row height, with `data-state='selected'` and the muted
- * background while selected. When the selected row changes, the list scrolls
- * it into view by the least distance.
+ * background while selected. When the selected row or the rows change, the
+ * list scrolls the selected row into view by the least distance.
  *
  * @param props The list's props.
  * @returns The list.
- * @throws {Error} When `count` is not a non-negative integer, or `rowHeight`
- * not a positive finite number.
+ * @throws {Error} When `count` is not a non-negative integer, `rowHeight` not
+ * a positive finite number, or `selected` neither `undefined` nor a
+ * non-negative integer.
  *
  * @example
  * <VirtualList
@@ -65,46 +77,30 @@ export function VirtualList({
   if (!Number.isFinite(rowHeight) || rowHeight <= 0) {
     throw new Error(`'rowHeight' must be a positive finite number, got ${formatValue(rowHeight)}`);
   }
+  if (selected !== undefined && (!Number.isSafeInteger(selected) || selected < 0)) {
+    throw new Error(
+      `'selected' must be undefined or a non-negative integer, got ${formatValue(selected)}`,
+    );
+  }
 
   const box = useRef<HTMLDivElement>(null);
   const [{ first, end }, setWindow] = useState<RowWindow>({ first: 0, end: 0 });
 
-  // The window follows the scroll, the box's size and the list's rows. A
-  // ResizeObserver also reports the box once when it starts to observe it,
-  // which sets the first window. A scroll within the same rows renders
-  // nothing.
+  // The window follows the scroll, the box's size and the list's rows.
   useEffect(() => {
     const element = box.current;
     if (element === null) {
       return undefined;
     }
-    function follow(): void {
-      if (element === null) {
-        return;
-      }
-      const next = windowOf({
-        scrollTop: element.scrollTop,
-        viewportHeight: element.clientHeight,
-        rowHeight,
-        count,
-        overscan: OVERSCAN,
-      });
-      setWindow((now) => (now.first === next.first && now.end === next.end ? now : next));
-    }
-    const observer = new ResizeObserver(follow);
-    observer.observe(element);
-    element.addEventListener('scroll', follow, { passive: true });
-    return (): void => {
-      observer.disconnect();
-      element.removeEventListener('scroll', follow);
-    };
+    return followWindow(element, rowHeight, count, setWindow);
   }, [rowHeight, count]);
 
   // The selected row comes into view when the selection changes, such as by a
-  // key that the page handles.
+  // key that the page handles, and when the rows change, such as when the rows
+  // of a selection kept from before arrive.
   useEffect(() => {
     const element = box.current;
-    if (element === null || selected === undefined) {
+    if (element === null || selected === undefined || selected >= count) {
       return;
     }
     const target = scrollTopToReveal({
@@ -116,10 +112,13 @@ export function VirtualList({
     if (target !== undefined) {
       element.scrollTop = target;
     }
-  }, [selected, rowHeight]);
+  }, [selected, rowHeight, count]);
 
+  // The window is the one of the rows before a change until the box reports
+  // again, so it may reach past a list that has shrunk.
+  const drawnEnd = Math.min(end, count);
   const rows: ReactNode[] = [];
-  for (let index = first; index < end; index += 1) {
+  for (let index = first; index < drawnEnd; index += 1) {
     rows.push(
       <div
         key={index}
@@ -139,4 +138,33 @@ export function VirtualList({
       </div>
     </div>
   );
+}
+
+// Keeps the window of the rows to draw in step with the box's scroll and size,
+// and gives the function that stops it. A ResizeObserver also reports the box
+// once when it starts to observe it, which sets the first window. A scroll
+// within the same rows sets the same window, which renders nothing.
+function followWindow(
+  element: HTMLElement,
+  rowHeight: number,
+  count: number,
+  setWindow: Dispatch<SetStateAction<RowWindow>>,
+): () => void {
+  function follow(): void {
+    const next = windowOf({
+      scrollTop: element.scrollTop,
+      viewportHeight: element.clientHeight,
+      rowHeight,
+      count,
+      overscan: OVERSCAN,
+    });
+    setWindow((now) => (now.first === next.first && now.end === next.end ? now : next));
+  }
+  const observer = new ResizeObserver(follow);
+  observer.observe(element);
+  element.addEventListener('scroll', follow, { passive: true });
+  return (): void => {
+    observer.disconnect();
+    element.removeEventListener('scroll', follow);
+  };
 }
