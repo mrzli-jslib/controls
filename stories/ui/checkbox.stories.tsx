@@ -22,7 +22,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Unchecked: Story = {
+export const Unchecked: Story = {};
+
+export const ChecksWhenClicked: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const checkbox = canvas.getByRole('checkbox', { name: 'Opening range' });
     await userEvent.click(checkbox);
