@@ -268,6 +268,26 @@ These controls differ from shadcn's in these ways:
   caller's class. Its spacing is shadcn's, which has no padding or gap to
   make smaller.
 
+## The overlays
+
+These controls differ from shadcn's in these ways:
+
+- `AlertDialog`'s sizes are the list `ALERT_DIALOG_SIZES`. Its content takes
+  its width classes from its `size` prop, and its header, footer, media and
+  title take its size from a context, so that a caller's class wins over
+  those of the size, where shadcn's match the content's `data-size`, which
+  wins over a caller's class. The classes that lay out the header and the
+  title beside a media still match whether the header has one, as shadcn's
+  do, so they win over a caller's grid classes. Its padding is 12 px, as the
+  dialog's, where shadcn's is 16 px, and the gap beside its media 12 px,
+  where shadcn's is 16 px. Beside its media, its header's first column is as
+  wide as the media, so that the title stands next to it, where shadcn's grid
+  shares the free width between the media's column and the title's. Its title
+  takes no `cn-font-heading`, the shadcn CLI's style hook.
+  `AlertDialogCancel` gives a caller's `className` to its `Button`, where
+  shadcn's gives it to Base UI's close, whose classes Base UI's docs don't
+  say how it merges with those of the element in its `render` prop.
+
 ## The command
 
 shadcn's command is built on cmdk. The library's `Command` is built on Base

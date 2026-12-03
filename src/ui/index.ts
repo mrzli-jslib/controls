@@ -1,4 +1,19 @@
 export { Alert, AlertAction, AlertDescription, AlertTitle } from './alert';
+export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogOverlay,
+  AlertDialogPortal,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from './alert-dialog';
+export { ALERT_DIALOG_SIZES } from './alert-dialog-sizes';
 export { ALERT_VARIANTS } from './alert-variants';
 export { AspectRatio } from './aspect-ratio';
 export {
@@ -158,6 +173,8 @@ export { ToggleGroup, ToggleGroupItem } from './toggle-group';
 export { TOGGLE_SIZES, TOGGLE_VARIANTS, toggleVariants } from './toggle-variants';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 export type { AlertProps } from './alert';
+export type { AlertDialogCancelProps, AlertDialogContentProps } from './alert-dialog';
+export type { AlertDialogSize } from './alert-dialog-sizes';
 export type { AlertVariant } from './alert-variants';
 export type { AspectRatioProps } from './aspect-ratio';
 export type { AvatarProps } from './avatar';

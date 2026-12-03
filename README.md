@@ -153,9 +153,9 @@ Radix uses `asChild`.
 ## API
 
 Every component that renders an element takes a `className`, whose classes win
-over its own of the same kind. The roots `Combobox`, `Dialog`, `Popover`,
-`Tooltip` and `TooltipProvider` render none, and neither do `ComboboxValue`,
-`ComboboxCollection` and `CommandCollection`.
+over its own of the same kind. The roots `AlertDialog`, `Combobox`, `Dialog`,
+`Popover`, `Tooltip` and `TooltipProvider` render none, and neither do
+`ComboboxValue`, `ComboboxCollection` and `CommandCollection`.
 
 ### `cn`
 
@@ -303,6 +303,46 @@ for a dialog that builds its own box.
     </DialogFooter>
   </DialogContent>
 </Dialog>
+```
+
+### Alert dialog: `AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogMedia`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogPortal`, `AlertDialogOverlay`, `ALERT_DIALOG_SIZES`
+
+Base UI's alert dialog: a dialog that needs the user's answer before they go
+on, such as to confirm an action. `AlertDialogContent` is the box over a
+backdrop, in a portal, in one of `ALERT_DIALOG_SIZES` (`'default'` and
+`'sm'`), and its header, media and footer follow its size: a `'default'`
+dialog puts its media beside the title on a screen at least 640 px wide, and
+an `'sm'` one puts its buttons side by side. `AlertDialogCancel` is a `Button`
+that closes the dialog, outlined unless its `variant` says otherwise.
+`AlertDialogAction` is a `Button` that does not close it, as shadcn's does not,
+so its caller keeps the dialog's `open` and closes it there. Its types are
+`AlertDialogContentProps`, `AlertDialogCancelProps` and `AlertDialogSize`.
+
+```tsx
+<AlertDialog open={open} onOpenChange={setOpen}>
+  <AlertDialogTrigger render={<Button variant='destructive' />}>Delete</AlertDialogTrigger>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogMedia>
+        <Trash2 />
+      </AlertDialogMedia>
+      <AlertDialogTitle>Delete the list?</AlertDialogTitle>
+      <AlertDialogDescription>Its symbols stay in the other lists.</AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <AlertDialogCancel>Cancel</AlertDialogCancel>
+      <AlertDialogAction
+        variant='destructive'
+        onClick={() => {
+          remove();
+          setOpen(false);
+        }}
+      >
+        Delete
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
 ```
 
 ### Popover: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`
