@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Fragment, useRef } from 'react';
+import { Fragment } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -222,10 +222,9 @@ export const FieldInPopup: Story = {
 };
 
 function FrameworkChips() {
-  const anchor = useRef<HTMLDivElement>(null);
   return (
     <Combobox items={FRAMEWORKS} multiple defaultValue={['Next.js', 'Astro']}>
-      <ComboboxChips ref={anchor} className='w-64'>
+      <ComboboxChips className='w-64'>
         <ComboboxValue>
           {(values: readonly string[]) => (
             <>
@@ -239,7 +238,7 @@ function FrameworkChips() {
           )}
         </ComboboxValue>
       </ComboboxChips>
-      <ComboboxContent anchor={anchor}>
+      <ComboboxContent>
         <ComboboxEmpty>No framework found.</ComboboxEmpty>
         <FrameworkList />
       </ComboboxContent>

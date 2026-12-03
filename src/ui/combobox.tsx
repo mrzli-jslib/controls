@@ -1,10 +1,11 @@
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
 import { Check, ChevronDown, X } from 'lucide-react';
-import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 
 import { cn } from '../cn';
 import { Button } from './button';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from './input-group';
+import { mergeRefs } from './merge-refs';
 import type { StyledProps } from './styled-props';
 
 // Adapted from shadcn's combobox (base-mira), fetched 2026-12-03. Its field is
@@ -15,8 +16,8 @@ import type { StyledProps } from './styled-props';
 // padding, as Base UI asks. The popup is as wide as its anchor, where shadcn's
 // is 28 px wider, the list's scroll bar is shown, the item's highlight uses the
 // theme's accent colors, and a chip's corners follow the theme's radius.
-// shadcn's useComboboxAnchor is left out: a chips field's anchor is a ref from
-// useRef.
+// shadcn's useComboboxAnchor is left out: the box of a chips field, as of any
+// field, reaches the popup through a context.
 
 // Sets the box of a combobox's field, which its popup stands against.
 type SetFieldBox = (element: HTMLElement | undefined) => void;
@@ -263,9 +264,10 @@ export interface ComboboxContentProps
  * The popup of an open `Combobox`, below its field, the box of its
  * `ComboboxInput`, and aligned with its start unless `side` and `align` say
  * otherwise, 6 px away, as wide as the field, unless a class makes it wider.
- * It stands against the element given as `anchor` instead, such as the box of
- * `ComboboxChips`, or against the `ComboboxTrigger` when the field is in the
- * popup, and is then as wide as that. It holds the combobox's `ComboboxList`
+ * The field is the box of `ComboboxChips` for a combobox with `multiple`. The
+ * popup stands against the element given as `anchor` instead, or against the
+ * `ComboboxTrigger` when the field is in the popup, and is then as wide as
+ * that. It holds the combobox's `ComboboxList`
  * and `ComboboxEmpty`.
  *
  * @param props The popup's props.
@@ -513,14 +515,13 @@ export function ComboboxSeparator({
 /**
  * The field of a `Combobox` with `multiple`, in the look of an input: a box
  * that holds a `ComboboxChip` for each picked value and a
- * `ComboboxChipsInput`. A ref to it, given to `ComboboxContent` as its
- * `anchor`, puts the popup below the whole box.
+ * `ComboboxChipsInput`. The combobox's popup stands below the whole box.
  *
  * @param props The props of Base UI's combobox chips, such as `ref`.
  * @returns The box.
  *
  * @example
- * <ComboboxChips ref={anchor}>
+ * <ComboboxChips>
  *   <ComboboxValue>
  *     {(values: string[]) => (
  *       <>
@@ -537,10 +538,25 @@ export function ComboboxSeparator({
  */
 export function ComboboxChips({
   className,
+  ref,
   ...props
 }: StyledProps<ComboboxPrimitive.Chips.Props>): ReactNode {
+  const setFieldBox = useContext(SetFieldBoxContext);
+  // The box is the field's, which the popup stands against, and the caller's
+  // ref gets it too.
+  const boxRef = useMemo(
+    () =>
+      mergeRefs<HTMLDivElement>([
+        (element): void => {
+          setFieldBox?.(element ?? undefined);
+        },
+        ref,
+      ]),
+    [setFieldBox, ref],
+  );
   return (
     <ComboboxPrimitive.Chips
+      ref={boxRef}
       data-slot='combobox-chips'
       className={cn(
         'flex min-h-7 flex-wrap items-center gap-1 rounded-md border border-input bg-input/20 bg-clip-padding px-2 py-0.5 text-xs/relaxed transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-2 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40',

@@ -148,19 +148,21 @@ The parts differ from shadcn's in these ways:
   so that assistive technology reads out its text when it shows, so it has no
   padding while it is empty. shadcn's hides it while the popup has items.
 - `ComboboxContent` stands against the box of the field, which
-  `ComboboxInput` hands it through a context of `Combobox`, as the `anchor`
-  that Base UI documents for its positioner, where shadcn's caller passes an
-  anchor only for chips. So callers pass none for a field, and nothing rests on
-  Base UI picking the input group, which its docs don't describe. A field in
-  the popup hands none, so that the popup stands against the trigger, the
-  default that Base UI documents. The popup is as wide as its anchor, where shadcn's is 28 px wider
-  than its anchor, which in shadcn's is the input alone, since shadcn's box is
-  not Base UI's input group.
+  `ComboboxInput` or `ComboboxChips` hands it through a context of
+  `Combobox`, as the `anchor` that Base UI documents for its positioner, where
+  shadcn's caller passes an anchor for chips. So callers pass none, and
+  nothing rests on Base UI picking the input group, which its docs don't
+  describe. `ComboboxChips` also gives its box to its caller's `ref`, through
+  an internal helper that merges refs. An `anchor` that the caller gives wins
+  over the field. A field in the popup hands none, so that the popup stands
+  against the trigger, the default that Base UI documents. The popup is as
+  wide as its anchor, where shadcn's is 28 px wider than its anchor, which in
+  shadcn's is the input alone, since shadcn's box is not Base UI's input
+  group.
 - A highlighted item has the theme's accent colors, as shadcn's has, so the
   theme has `--accent` and `--accent-foreground`.
-- shadcn's `useComboboxAnchor` is left out, since it only renames `useRef`:
-  the anchor of a `ComboboxChips` is a ref that the caller makes with
-  `useRef`.
+- shadcn's `useComboboxAnchor` is left out, since the box of a
+  `ComboboxChips` reaches the popup through the combobox's context.
 
 ## The theme's import
 

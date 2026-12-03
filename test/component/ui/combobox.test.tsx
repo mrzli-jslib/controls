@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from 'react';
+import { createRef, Fragment, type RefObject, useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
@@ -131,11 +131,14 @@ function Groups() {
 interface WatchListProps {
   readonly defaultValue: readonly string[];
   readonly onValueChange?: (value: readonly string[]) => void;
+  // A ref of the caller's to the box of the chips.
+  readonly chipsRef?: RefObject<HTMLDivElement | null>;
+  // An element of the caller's for the popup to stand against.
+  readonly anchor?: RefObject<HTMLDivElement | null>;
 }
 
 // A combobox that picks several tickers, shown as chips.
-function WatchList({ defaultValue, onValueChange }: WatchListProps) {
-  const anchor = useRef<HTMLDivElement>(null);
+function WatchList({ defaultValue, onValueChange, chipsRef, anchor }: WatchListProps) {
   return (
     <Combobox
       items={TICKERS}
@@ -145,7 +148,7 @@ function WatchList({ defaultValue, onValueChange }: WatchListProps) {
         onValueChange?.(value);
       }}
     >
-      <ComboboxChips ref={anchor} className='w-64'>
+      <ComboboxChips ref={chipsRef} className='w-64'>
         <ComboboxValue>
           {(values: readonly string[]) => (
             <>
@@ -172,6 +175,7 @@ function WatchList({ defaultValue, onValueChange }: WatchListProps) {
           )}
         </ComboboxList>
       </ComboboxContent>
+      <div ref={anchor} data-testid='anchor' className='mt-4 h-4 w-80' />
     </Combobox>
   );
 }
@@ -542,13 +546,27 @@ describe('combobox', () => {
       expect(popup.offsetWidth).toBe(box.width);
     });
 
-    it('stands below its anchor, such as the box of chips', async () => {
+    it('stands below the box of chips, with no anchor from the caller', async () => {
       const screen = await render(<WatchList defaultValue={['AAPL']} />);
       await screen.getByPlaceholder('Add a stock').click();
       const popup = slot('combobox-content');
       const chips = slot('combobox-chips').getBoundingClientRect();
       await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(chips.bottom);
       expect(popup.offsetWidth).toBe(chips.width);
+    });
+
+    it('stands below the anchor it is given rather than the box of chips', async () => {
+      function Anchored() {
+        const anchor = useRef<HTMLDivElement>(null);
+        return <WatchList defaultValue={['AAPL']} anchor={anchor} />;
+      }
+      const screen = await render(<Anchored />);
+      await screen.getByPlaceholder('Add a stock').click();
+      await expect.element(screen.getByRole('listbox')).toBeInTheDocument();
+      const popup = slot('combobox-content');
+      const box = screen.getByTestId('anchor').element().getBoundingClientRect();
+      await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(box.bottom);
+      expect(popup.offsetWidth).toBe(box.width);
     });
   });
 
@@ -673,6 +691,17 @@ describe('combobox', () => {
       const chips = slot('combobox-chips');
       expect(chips.querySelectorAll('[data-slot="combobox-chip"]')).toHaveLength(2);
       expect(chips.contains(screen.getByPlaceholder('Add a stock').element())).toBe(true);
+    });
+
+    it('gives its box to the ref it is given too', async () => {
+      const chipsRef = createRef<HTMLDivElement>();
+      const screen = await render(<WatchList defaultValue={['AAPL']} chipsRef={chipsRef} />);
+      expect(chipsRef.current).toBe(slot('combobox-chips'));
+      // The popup still stands below the box.
+      await screen.getByPlaceholder('Add a stock').click();
+      const popup = slot('combobox-content');
+      const chips = slot('combobox-chips').getBoundingClientRect();
+      await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(chips.bottom);
     });
   });
 
