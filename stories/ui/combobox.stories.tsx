@@ -194,7 +194,9 @@ function WatchList() {
           {(values: readonly string[]) => (
             <>
               {values.map((value) => (
-                <ComboboxChip key={value}>{value}</ComboboxChip>
+                <ComboboxChip key={value} removeLabel={`Remove ${value}`}>
+                  {value}
+                </ComboboxChip>
               ))}
               <ComboboxChipsInput placeholder='Add a stock' />
             </>

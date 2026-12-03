@@ -107,18 +107,19 @@ export function ComboboxTrigger({
   );
 }
 
-// The props of ComboboxClear: those of Base UI's combobox clear.
-type ComboboxClearProps = StyledProps<ComboboxPrimitive.Clear.Props>;
+// The props of ComboboxClear: whether it ignores presses.
+interface ComboboxClearProps {
+  readonly disabled: boolean;
+}
 
 // A button that clears the combobox's value, shown while it has one.
-function ComboboxClear({ className, ...props }: ComboboxClearProps): ReactNode {
+function ComboboxClear({ disabled }: ComboboxClearProps): ReactNode {
   return (
     <ComboboxPrimitive.Clear
       data-slot='combobox-clear'
       aria-label='Clear selection'
       render={<Button variant='ghost' className={FIELD_BUTTON_CLASSES} />}
-      className={className}
-      {...props}
+      disabled={disabled}
     >
       <X className='pointer-events-none' />
     </ComboboxPrimitive.Clear>
@@ -194,6 +195,10 @@ export function ComboboxInput({
         data-align='inline-end'
         className="order-last flex h-auto cursor-text items-center justify-center gap-1 py-2 pr-2 text-xs/relaxed font-medium text-muted-foreground select-none has-[>button]:mr-[-0.275rem] [&>svg:not([class*='size-'])]:size-3.5"
       >
+        {/* The trigger hides while the clear button is in the page. Base UI's
+        docs say that the clear button leaves the page while it is not
+        visible, but not that it is visible exactly while a value is picked,
+        which a test checks. */}
         {showTrigger && (
           <Button
             variant='ghost'
@@ -490,7 +495,9 @@ export function ComboboxSeparator({
  *     {(values: string[]) => (
  *       <>
  *         {values.map((value) => (
- *           <ComboboxChip key={value}>{value}</ComboboxChip>
+ *           <ComboboxChip key={value} removeLabel={`Remove ${value}`}>
+ *             {value}
+ *           </ComboboxChip>
  *         ))}
  *         <ComboboxChipsInput placeholder='Add a stock' />
  *       </>
@@ -515,32 +522,38 @@ export function ComboboxChips({
 }
 
 /**
- * The props of `ComboboxChip`: Base UI's combobox chip's, and whether it has
- * a button that removes it.
+ * The props of `ComboboxChip`: Base UI's combobox chip's, whether it has a
+ * button that removes it, and that button's name.
  *
  * @example
- * const props: ComboboxChipProps = { showRemove: false, children: 'AAPL' };
+ * const props: ComboboxChipProps = { removeLabel: 'Remove AAPL', children: 'AAPL' };
  */
 export interface ComboboxChipProps extends StyledProps<ComboboxPrimitive.Chip.Props> {
   /** Whether a button at the chip's end removes its value, `true` when left out. */
   readonly showRemove?: boolean;
+  /**
+   * The name of the button that removes the chip's value, for assistive
+   * technology, such as `'Remove AAPL'`, `'Remove'` when left out.
+   */
+  readonly removeLabel?: string;
 }
 
 /**
  * A picked value of a `Combobox` with `multiple`, in its `ComboboxChips`, with
- * a button at its end that removes it unless `showRemove` is `false`.
- * Backspace or Delete removes it too while it has the focus.
+ * a button at its end that removes it unless `showRemove` is `false`, named by
+ * `removeLabel`. Backspace or Delete removes it too while it has the focus.
  *
  * @param props The chip's props.
  * @returns The chip.
  *
  * @example
- * <ComboboxChip>AAPL</ComboboxChip>
+ * <ComboboxChip removeLabel='Remove AAPL'>AAPL</ComboboxChip>
  */
 export function ComboboxChip({
   className,
   children,
   showRemove = true,
+  removeLabel = 'Remove',
   ...props
 }: ComboboxChipProps): ReactNode {
   return (
@@ -558,7 +571,7 @@ export function ComboboxChip({
           render={<Button variant='ghost' size='icon-xs' />}
           className='-ml-1 opacity-50 hover:opacity-100'
           data-slot='combobox-chip-remove'
-          aria-label='Remove'
+          aria-label={removeLabel}
         >
           <X className='pointer-events-none' />
         </ComboboxPrimitive.ChipRemove>

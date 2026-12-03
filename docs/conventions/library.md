@@ -109,9 +109,11 @@ no behavior of its own. The parts differ from shadcn's in these ways:
   another part, the label of a trigger.
 - `ComboboxInput`'s box is Base UI's input group, with the library's `Input`
   in it, and the buttons at its end are the library's `Button`s, where
-  shadcn's are the parts of its input group. Those buttons, and a chip's
-  remove button, have names for assistive technology, as Base UI's examples
-  give them: `Open popup`, `Clear selection` and `Remove`.
+  shadcn's are the parts of its input group. Those buttons have names for
+  assistive technology, as Base UI's examples give them: `Open popup` and
+  `Clear selection`. A chip's remove button has the name of the chip's
+  `removeLabel`, such as `Remove AAPL` as Base UI's examples name it, and
+  `Remove` when it is left out.
 - `ComboboxEmpty` stays in the page, empty while items match, as Base UI asks
   so that assistive technology reads out its text when it shows, so it has no
   padding while it is empty. shadcn's hides it while the popup has items.

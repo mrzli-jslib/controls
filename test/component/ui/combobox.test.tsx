@@ -146,7 +146,11 @@ function WatchList({ defaultValue, onValueChange }: WatchListProps) {
           {(values: readonly string[]) => (
             <>
               {values.map((value) => (
-                <ComboboxChip key={value} showRemove={value !== 'MSFT'}>
+                <ComboboxChip
+                  key={value}
+                  showRemove={value !== 'MSFT'}
+                  removeLabel={`Remove ${value}`}
+                >
                   {value}
                 </ComboboxChip>
               ))}
@@ -499,17 +503,30 @@ describe('combobox', () => {
         <WatchList defaultValue={['AAPL', 'NVDA']} onValueChange={onValueChange} />,
       );
       await expect.element(screen.getByText('NVDA')).toBeVisible();
-      const removes = screen.getByRole('button', { name: 'Remove' });
-      await expect.element(removes.nth(1)).toBeVisible();
-      await removes.nth(1).click();
+      const remove = screen.getByRole('button', { name: 'Remove NVDA' });
+      await expect.element(remove).toBeVisible();
+      await remove.click();
       expect(onValueChange.mock.lastCall?.[0]).toStrictEqual(['AAPL']);
       await expect.element(screen.getByText('NVDA')).not.toBeInTheDocument();
+    });
+
+    it('names its remove button Remove when removeLabel is left out', async () => {
+      const screen = await render(
+        <Combobox items={TICKERS} multiple defaultValue={['AAPL']}>
+          <ComboboxChips>
+            <ComboboxChip>AAPL</ComboboxChip>
+          </ComboboxChips>
+        </Combobox>,
+      );
+      await expect.element(screen.getByRole('button', { name: 'Remove' })).toBeVisible();
     });
 
     it('has no button that removes it when showRemove is false', async () => {
       const screen = await render(<WatchList defaultValue={['MSFT']} />);
       await expect.element(screen.getByText('MSFT')).toBeVisible();
-      await expect.element(screen.getByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
+      await expect
+        .element(screen.getByRole('button', { name: 'Remove MSFT' }))
+        .not.toBeInTheDocument();
     });
   });
 
