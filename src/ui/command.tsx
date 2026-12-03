@@ -12,6 +12,7 @@ import {
   filterCommandItems,
 } from './command-filter';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog';
+import { InputGroup, InputGroupAddon } from './input-group';
 import type { StyledProps } from './styled-props';
 
 // Adapted from shadcn's command (base-mira), fetched 2026-12-03, and built on
@@ -20,10 +21,8 @@ import type { StyledProps } from './styled-props';
 // and gives them to the autocomplete as its filtered items, which the list
 // renders, a group's label and its items are parts of their own, as Base UI
 // has them, and the states of the items are Base UI's data-highlighted and
-// data-disabled. Its input has the look of shadcn's input group (base-mira,
-// fetched the same day), its magnifier only drawn, and its focus ring shown
-// while the input has the focus, which shadcn's selector for the group's own
-// input misses. Compact, with less padding, the list's scroll bar shown, and
+// data-disabled. Its input is in Base UI's input group rendered as the
+// library's InputGroup, with the magnifier in an InputGroupAddon. Compact, with less padding, the list's scroll bar shown, and
 // the dialog's hidden title and description inside its popup. The corners
 // follow the theme's radius.
 
@@ -365,10 +364,7 @@ export function CommandInput({
 }: StyledProps<Autocomplete.Input.Props>): ReactNode {
   return (
     <div data-slot='command-input-wrapper' className='p-1 pb-0'>
-      <Autocomplete.InputGroup
-        data-slot='input-group'
-        className='group/input-group relative flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none has-[[data-slot=command-input]:focus-visible]:border-ring has-[[data-slot=command-input]:focus-visible]:ring-2 has-[[data-slot=command-input]:focus-visible]:ring-ring/30 has-[[data-slot=command-input][aria-invalid=true]]:border-destructive has-[[data-slot=command-input][aria-invalid=true]]:ring-2 has-[[data-slot=command-input][aria-invalid=true]]:ring-destructive/20 dark:bg-input/30 dark:has-[[data-slot=command-input][aria-invalid=true]]:ring-destructive/40'
-      >
+      <Autocomplete.InputGroup render={<InputGroup />}>
         <Autocomplete.Input
           data-slot='command-input'
           className={cn(
@@ -377,12 +373,9 @@ export function CommandInput({
           )}
           {...props}
         />
-        <div
-          data-slot='input-group-addon'
-          className='order-first flex h-auto items-center justify-center py-1.5 pl-2 text-muted-foreground select-none'
-        >
+        <InputGroupAddon align='inline-start'>
           <Search className='size-3.5 shrink-0 opacity-50' aria-hidden='true' />
-        </div>
+        </InputGroupAddon>
       </Autocomplete.InputGroup>
     </div>
   );

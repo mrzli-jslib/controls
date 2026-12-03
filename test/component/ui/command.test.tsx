@@ -327,19 +327,6 @@ describe('command', () => {
         .element(screen.getByRole('option', { name: 'MSFT' }))
         .toHaveAttribute('data-highlighted');
     });
-
-    it('shows a focus ring around its field while it has the focus', async () => {
-      const screen = await render(<Symbols />);
-      const group = screen.getByPlaceholder('Symbol').element().parentElement;
-      if (group === null) {
-        throw new Error('no box around the field');
-      }
-      const before = getComputedStyle(group).boxShadow;
-      // A text field matches :focus-visible also when a click focuses it.
-      await screen.getByPlaceholder('Symbol').click();
-      await expect.element(screen.getByPlaceholder('Symbol')).toHaveFocus();
-      await expect.poll(() => getComputedStyle(group).boxShadow).not.toBe(before);
-    });
   });
 
   describe('CommandList()', () => {

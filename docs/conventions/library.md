@@ -26,6 +26,11 @@ package.
   file would export goes in a file of its own beside it, such as
   `button-variants.ts`, because Oxlint's `react/only-export-components` lets a
   component file export only components.
+- A shadcn component that the controls use as parts, rather than one the
+  library exports, is in `src/ui/` too and stays internal, such as
+  `src/ui/input-group.tsx`, whose box, addons, button and input the fields
+  of the command and the combobox share. It shows its focus ring while the
+  input in it has the focus, whatever the input's `data-slot`.
 - The generic controls built on them are in `src/`, and a control with helpers
   of its own in a folder, such as `src/date/`.
 - `src/date/date-adapter.ts` is the only file that converts between
@@ -107,9 +112,9 @@ no behavior of its own. The parts differ from shadcn's in these ways:
 - The label of a group is `ComboboxGroupLabel`, as the command's is, where
   shadcn names it `ComboboxLabel`, because Base UI's `Combobox.Label` is
   another part, the label of a trigger.
-- `ComboboxInput`'s box is Base UI's input group, with the library's `Input`
-  in it, and the buttons at its end are the library's `Button`s, where
-  shadcn's are the parts of its input group. Those buttons have names for
+- `ComboboxInput`'s box is Base UI's input group, rendered as the library's
+  input group, with its input and buttons, which are the library's `Input`
+  and `Button`, where shadcn's are its registry's. Those buttons have names for
   assistive technology, as Base UI's examples give them: `Open popup` and
   `Clear selection`. A chip's remove button has the name of the chip's
   `removeLabel`, such as `Remove AAPL` as Base UI's examples name it, and

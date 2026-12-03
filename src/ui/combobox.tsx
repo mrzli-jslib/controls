@@ -4,24 +4,19 @@ import type { ReactNode } from 'react';
 
 import { cn } from '../cn';
 import { Button } from './button';
-import { Input } from './input';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from './input-group';
 import type { StyledProps } from './styled-props';
 
-// Adapted from shadcn's combobox (base-mira), fetched 2026-12-03. Its field
-// has the look of shadcn's input group (base-mira, fetched the same day), on
-// Base UI's input group, with the library's Input and Button in place of the
-// registry's, and the buttons in it named for assistive technology. The group
+// Adapted from shadcn's combobox (base-mira), fetched 2026-12-03. Its field is
+// Base UI's input group rendered as the library's InputGroup, with its parts in
+// place of the registry's, and the buttons in it named for assistive
+// technology. The group
 // label is ComboboxGroupLabel, as the command's is, and the popup's empty text
 // stays in the page while items match, empty and without padding, as Base UI
 // asks. The popup is as wide as its anchor, where shadcn's is 28 px wider, the
 // list's scroll bar is shown, the item's highlight uses the theme's accent
 // colors, and a chip's corners follow the theme's radius. shadcn's
 // useComboboxAnchor is left out: a chips field's anchor is a ref from useRef.
-
-// The classes of a button at the end of the field, those of shadcn's input
-// group button in its icon-xs size, on a ghost Button.
-const FIELD_BUTTON_CLASSES =
-  'flex size-6 items-center gap-2 rounded-md p-0 text-xs/relaxed shadow-none has-[>svg]:p-0';
 
 /**
  * A combobox, Base UI's: a field whose typed text filters a popup list of
@@ -115,7 +110,7 @@ function ComboboxClear(): ReactNode {
     <ComboboxPrimitive.Clear
       data-slot='combobox-clear'
       aria-label='Clear selection'
-      render={<Button variant='ghost' className={FIELD_BUTTON_CLASSES} />}
+      render={<InputGroupButton />}
     >
       <X className='pointer-events-none' />
     </ComboboxPrimitive.Clear>
@@ -167,38 +162,19 @@ export function ComboboxInput({
   ...props
 }: ComboboxInputProps): ReactNode {
   return (
-    <ComboboxPrimitive.InputGroup
-      data-slot='input-group'
-      className={cn(
-        'group/input-group relative flex h-7 w-auto min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:bg-input/30 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=inline-end]]:[&>input]:pr-1.5',
-        className,
-      )}
-    >
-      <ComboboxPrimitive.Input
-        render={
-          <Input
-            data-slot='input-group-control'
-            className='flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent'
-          />
-        }
-        {...props}
-      />
-      <div
-        data-slot='input-group-addon'
-        data-align='inline-end'
-        className="order-last flex h-auto cursor-text items-center justify-center gap-1 py-2 pr-2 text-xs/relaxed font-medium text-muted-foreground select-none has-[>button]:mr-[-0.275rem] [&>svg:not([class*='size-'])]:size-3.5"
-      >
+    <ComboboxPrimitive.InputGroup render={<InputGroup className={cn('w-auto', className)} />}>
+      <ComboboxPrimitive.Input render={<InputGroupInput />} {...props} />
+      <InputGroupAddon align='inline-end'>
         {showTrigger && (
-          <Button
-            variant='ghost'
+          <InputGroupButton
             render={<ComboboxTrigger />}
             data-slot='input-group-button'
             aria-label='Open popup'
-            className={cn(FIELD_BUTTON_CLASSES, 'data-pressed:bg-transparent')}
+            className='data-pressed:bg-transparent'
           />
         )}
         {showClear && <ComboboxClear />}
-      </div>
+      </InputGroupAddon>
       {children}
     </ComboboxPrimitive.InputGroup>
   );

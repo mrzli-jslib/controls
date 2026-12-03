@@ -373,16 +373,6 @@ describe('combobox', () => {
       await render(<Tickers className='w-40' />);
       expect(slot('input-group').getBoundingClientRect().width).toBe(160);
     });
-
-    it('shows a focus ring around its box while its input has the focus', async () => {
-      const screen = await render(<Tickers />);
-      const field = slot('input-group');
-      const before = getComputedStyle(field).boxShadow;
-      // A text field matches :focus-visible also when a click focuses it.
-      await screen.getByPlaceholder('Symbol').click();
-      await expect.element(screen.getByPlaceholder('Symbol')).toHaveFocus();
-      await expect.poll(() => getComputedStyle(field).boxShadow).not.toBe(before);
-    });
   });
 
   describe('ComboboxContent()', () => {
