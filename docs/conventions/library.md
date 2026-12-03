@@ -109,6 +109,8 @@ Tailwind's `disabled:` variant does not match them, and they use
 
 - `Checkbox` dims and shows the not-allowed cursor while disabled through
   `data-disabled:` classes beside shadcn's `disabled:` ones.
+- `Progress` has a gap of 8 px between its label, value and track, where
+  shadcn's is 12 px.
 - `RadioGroup` and `RadioGroupItem` are generic in the value's type, as Base
   UI's are. The items have corners that follow the theme's radius, where
   shadcn's are `rounded-full`, a focus and invalid ring like the button's

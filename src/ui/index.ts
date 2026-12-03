@@ -72,6 +72,13 @@ export {
   PopoverTitle,
   PopoverTrigger,
 } from './popover';
+export {
+  Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
+} from './progress';
 export { RadioGroup, RadioGroupItem } from './radio-group';
 export { Separator } from './separator';
 export { Skeleton } from './skeleton';

@@ -528,6 +528,20 @@ type is `AlertVariant`.
 </Alert>
 ```
 
+### Progress: `Progress`, `ProgressLabel`, `ProgressValue`, `ProgressTrack`, `ProgressIndicator`
+
+Base UI's progress bar. `Progress` renders its track and the filled part after
+its children, such as a `ProgressLabel`, which names it, and a `ProgressValue`,
+which shows the formatted value. A `value` of `null` is a bar of unknown
+progress.
+
+```tsx
+<Progress value={40} className='w-64'>
+  <ProgressLabel>Uploading</ProgressLabel>
+  <ProgressValue />
+</Progress>
+```
+
 ### Radio group: `RadioGroup`, `RadioGroupItem`
 
 Base UI's radio group, of which one item is selected, and which the arrow keys
