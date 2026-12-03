@@ -109,6 +109,12 @@ Tailwind's `disabled:` variant does not match them, and they use
 
 - `Checkbox` dims and shows the not-allowed cursor while disabled through
   `data-disabled:` classes beside shadcn's `disabled:` ones.
+- `RadioGroup` and `RadioGroupItem` are generic in the value's type, as Base
+  UI's are. The items have corners that follow the theme's radius, where
+  shadcn's are `rounded-full`, a focus and invalid ring like the button's
+  (2 px, where shadcn's invalid ring is 3 px), and dim through
+  `data-disabled:` where shadcn has `disabled:`. The group's gap is 8 px, where
+  shadcn's is 12 px.
 - `Switch` has a track and a thumb whose corners follow the theme's radius,
   where shadcn's are `rounded-full`, and its sizes as the list `SWITCH_SIZES`.
 

@@ -72,6 +72,7 @@ export {
   PopoverTitle,
   PopoverTrigger,
 } from './popover';
+export { RadioGroup, RadioGroupItem } from './radio-group';
 export { Separator } from './separator';
 export { Skeleton } from './skeleton';
 export { Spinner } from './spinner';

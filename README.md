@@ -528,6 +528,25 @@ type is `AlertVariant`.
 </Alert>
 ```
 
+### Radio group: `RadioGroup`, `RadioGroupItem`
+
+Base UI's radio group, of which one item is selected, and which the arrow keys
+move through. The group is named by `aria-label`, and each item by a `<label>`
+around it. Its value is the `value` of the selected item, of any type.
+
+```tsx
+<RadioGroup aria-label='Order type' value={type} onValueChange={setType}>
+  <label className='flex items-center gap-1.5'>
+    <RadioGroupItem value='limit' />
+    Limit
+  </label>
+  <label className='flex items-center gap-1.5'>
+    <RadioGroupItem value='market' />
+    Market
+  </label>
+</RadioGroup>
+```
+
 ### Switch: `Switch`, `SWITCH_SIZES`
 
 Base UI's switch, named by a `<label>` around it. Its `size` is one of
