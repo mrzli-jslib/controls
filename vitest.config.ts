@@ -31,6 +31,17 @@ export default defineConfig({
     // break hooks, so they resolve from this library's folder.
     dedupe: ['react', 'react-dom'],
   },
+  optimizeDeps: {
+    // Each run bundles the browser projects' dependencies anew, from what the
+    // tests and stories import, instead of reusing Vite's cache. Vite trusts
+    // its cache while the lockfile and its configuration stay the same. With
+    // a cache, it would find an import that the cache lacks, such as another
+    // @base-ui/react part, only while the tests run. It would then bundle it
+    // and reload the running tests, which can then fail. Listing the
+    // dependencies in include instead would need a list of its own in each
+    // library.
+    force: true,
+  },
   ssr: {
     resolve: {
       // For the Node project. Vitest adds this condition to its default ones.
