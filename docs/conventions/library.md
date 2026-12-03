@@ -4,4 +4,52 @@ Rules for this library only. They add to `docs/conventions/shared/` and to the
 conventions of the library's type, when it has them, and override them where
 they say so.
 
-None yet.
+## Layout
+
+- `src/ui/` holds the controls adapted from shadcn, one file per shadcn
+  component, named as shadcn names it, such as `src/ui/button.tsx` for
+  `vendor/shadcn/button.tsx`. A constant list or a function that a component
+  file would export goes in a file of its own beside it, such as
+  `button-variants.ts`, because Oxlint's `react/only-export-components` lets a
+  component file export only components.
+- The generic controls built on them are in `src/`, and a control with helpers
+  of its own in a folder, such as `src/date/`.
+- `src/date/date-adapter.ts` is the only file that converts between
+  react-day-picker's `Date`s and the date field's `Temporal.PlainDate`s.
+- Stories and tests follow the folders of `src/`: `src/ui/button.tsx` has
+  `stories/ui/button.stories.tsx` and `test/component/ui/button.test.tsx`.
+
+## Adapting a shadcn control
+
+These add to `docs/conventions/react/shadcn.md`.
+
+- The look is square, dense and compact. The corners use Tailwind's radii,
+  such as `rounded-md`, never a fixed radius such as `rounded-[4px]`, so that
+  they follow the theme's `--radius`, which is 0. Paddings and gaps are smaller
+  than shadcn's where shadcn's are generous, such as a dialog's or a table
+  head's.
+- The classes work with Tailwind and the library's theme alone. So the
+  adaptation leaves out what needs another stylesheet, such as the animations
+  of `tw-animate-css` and the utilities of `shadcn/tailwind.css`, puts explicit
+  classes in place of shadcn's style hooks, the `cn-*` classes that only the
+  shadcn CLI fills in, and gives a border its color, such as `border-border`,
+  which shadcn sets on every element in a base style. A `data-*` variant
+  matches what the primitive writes: Tailwind's `data-checked:` for Base UI's
+  attribute that is there or not, and `data-[selected=true]:` for cmdk's,
+  which is `"true"` or `"false"`.
+- A Base UI part's `className` is only a string, through `StyledProps`, since
+  `cn()` merges it with the part's own classes and would drop a function.
+- A part that a component renders, such as the calendar's day button, is a
+  component of its own at the module's level, never one defined during a
+  render, which would mount it again on every render.
+
+## Checking props
+
+This overrides the shared rule that an exported function checks each argument.
+A component checks the props that its own computation depends on, and throws
+with the shared rule's message, such as a list's `count` and `rowHeight` or a
+date field's `min` and `max`. It does not check props that only pick a look,
+nor children, callbacks or the attributes it passes on to Base UI or the DOM,
+which those check or show as they are. A function, such as `buttonVariants` or
+`clampDay`, checks each argument as the shared rule says, and a component that
+passes a prop to it, as `Button` passes its look, throws as the function does.
