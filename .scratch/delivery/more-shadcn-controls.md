@@ -147,3 +147,43 @@ folders follow the same groups later (backlog item 2).
 
 Model: Sonnet (a rename across the story files, decided); review on Opus.
 Depends on item 3. Status: agreed.
+
+## 11. The date field keeps its own Escape from closing an enclosing dialog
+
+From trading-lab's handoff (`/tmp/handoff-mrzli-jslib-from-trading-lab-library-requests.md`,
+its first request), passed in by the owner on 2026-12-03. When `DateField`
+handles Escape itself (it calls `onCancel` to put the typed text back), the
+key press must not also reach an enclosing Base UI `Dialog` and close it;
+today it does, so in a dialog the field's cancel is never seen. Fix it
+inside `DateField` (`src/date/date-field.tsx`, its Escape branch) through a
+documented way, so an app needs nothing around the field. Keep Escape
+closing the field's own calendar popover first, if it is open. The layered
+rule, as Base UI's own popups follow it: the innermost part with something
+to undo takes the key, and an Escape with nothing to undo passes on. So the
+field takes Escape only when its typed text differs from its value, or its
+calendar is open. A browser test: a `DateField` inside a `Dialog`, type a
+day, press Escape, `onCancel` is called and the dialog stays open; a second
+Escape, with nothing to undo, closes the dialog. The README's date field
+section says what Escape does inside a dialog. If no documented way exists,
+stop and report it for the owner (trading-lab's stopgap relies on Base UI
+listening on the document in the bubble phase, which Base UI doesn't
+document).
+
+Model: Opus (behavior that must rest on documented Base UI API); review on
+Opus. Depends on item 10. Status: agreed.
+
+## 12. How a linking app gets one copy of React's types
+
+From the same handoff (its second request). In `README.md`, "Using it in an
+app", beside the `resolve.dedupe` setting, add the TypeScript side: an app
+that links the library compiles its source, and TypeScript resolves `react`
+and `react-dom` there from the library's own `node_modules`, so the app
+gets two copies of `@types/react`, which clash when their versions differ.
+The fix is `paths` in the app's `tsconfig.json` mapping `react`, `react/*`,
+`react-dom` and `react-dom/*` to the app's own `@types`, placed where every
+unit's `paths` include it, since a `tsconfig.json` that sets its own `paths`
+replaces those it extends. `.meta`'s `docs/libraries.md` gets the same
+paragraph (`.meta`'s queue `library-requests.md`, item 3).
+
+Model: Haiku (a decided README paragraph); review on Opus. Depends on item
+11 (both change the README). Status: agreed.
