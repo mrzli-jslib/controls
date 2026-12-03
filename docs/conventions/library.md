@@ -83,6 +83,11 @@ These controls differ from shadcn's in these ways:
   match only an element that can be `:disabled`, such as an `<input>`.
 - `KbdGroup` takes the props of the `<kbd>` it renders, where shadcn's types
   say `<div>`.
+- `Badge` has a corner that follows the theme's radius, where shadcn's is
+  `rounded-full`, and its looks are the list `BADGE_VARIANTS`, with
+  `badgeVariants` for the classes, as the button's are. Its
+  `data-slot` and `data-variant` are set through `useRender`'s `state`, which
+  Base UI documents as becoming `data-*` attributes.
 
 ## The command
 

@@ -5,6 +5,9 @@ export { Heading } from './heading';
 export { IconButton } from './icon-button';
 export { ICON_BUTTON_SIZES } from './icon-button-sizes';
 export {
+  BADGE_VARIANTS,
+  Badge,
+  badgeVariants,
   BUTTON_SIZES,
   BUTTON_VARIANTS,
   Button,
@@ -84,6 +87,9 @@ export type { HeadingProps } from './heading';
 export type { IconButtonProps } from './icon-button';
 export type { IconButtonSize } from './icon-button-sizes';
 export type {
+  BadgeProps,
+  BadgeVariant,
+  BadgeVariantsOptions,
   ButtonProps,
   ButtonSize,
   ButtonVariant,

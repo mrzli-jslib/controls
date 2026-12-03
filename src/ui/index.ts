@@ -1,3 +1,5 @@
+export { Badge } from './badge';
+export { BADGE_VARIANTS, badgeVariants } from './badge-variants';
 export { Button } from './button';
 export { BUTTON_SIZES, BUTTON_VARIANTS, buttonVariants } from './button-variants';
 export { Calendar, CalendarDayButton } from './calendar';
@@ -70,6 +72,8 @@ export {
 } from './table';
 export { Textarea } from './textarea';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
+export type { BadgeProps } from './badge';
+export type { BadgeVariant, BadgeVariantsOptions } from './badge-variants';
 export type { ButtonProps } from './button';
 export type { ButtonSize, ButtonVariant, ButtonVariantsOptions } from './button-variants';
 export type { CalendarProps } from './calendar';

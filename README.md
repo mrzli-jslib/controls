@@ -443,6 +443,20 @@ shortcut. Inside a `TooltipContent` a `Kbd` takes the tooltip's colors.
 </KbdGroup>
 ```
 
+### Badge: `Badge`, `badgeVariants`, `BADGE_VARIANTS`
+
+A small label, a `<span>` in a look, `variant`, one of `BADGE_VARIANTS`
+(`'default'`, `'secondary'`, `'destructive'`, `'outline'`, `'ghost'` and
+`'link'`). Its `render` prop renders it as another element, such as a link.
+`badgeVariants` gives the classes of a look, and throws for one that is none of
+the list's. Its types are `BadgeProps`, `BadgeVariant` and
+`BadgeVariantsOptions`.
+
+```tsx
+<Badge variant='secondary'>Beta</Badge>
+<Badge render={<a href='/changes' />}>What is new</Badge>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
