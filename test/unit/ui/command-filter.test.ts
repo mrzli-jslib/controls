@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CommandItemMatch } from '../../../src/ui/command-filter';
+import type { CommandItemList, CommandItemMatch } from '../../../src/ui/command-filter';
 import {
   checkCommandItems,
   checkCommandItemTexts,
@@ -24,6 +24,19 @@ const GROUPS = [
   { label: 'Pages', items: ['Settings'] },
 ] as const;
 
+function flat(items: readonly unknown[]): CommandItemList {
+  return { kind: 'flat', items };
+}
+
+interface LabeledGroup {
+  readonly label: string;
+  readonly items: readonly unknown[];
+}
+
+function grouped(groups: readonly LabeledGroup[]): CommandItemList {
+  return { kind: 'grouped', groups };
+}
+
 const TEXT_MESSAGE = `'items' must be strings or objects with a string 'label' when 'itemToStringValue' is left out`;
 
 describe('command-filter', () => {
@@ -31,7 +44,7 @@ describe('command-filter', () => {
     interface Example {
       readonly description: string;
       readonly input: {
-        readonly items: readonly unknown[];
+        readonly list: CommandItemList;
         readonly query: string;
         readonly matches: CommandItemMatch;
       };
@@ -40,53 +53,53 @@ describe('command-filter', () => {
     const EXAMPLES: readonly Example[] = [
       {
         description: 'keeps the items that match',
-        input: { items: ['AAPL', 'MSFT', 'NVDA'], query: 'a', matches: containsText },
+        input: { list: flat(['AAPL', 'MSFT', 'NVDA']), query: 'a', matches: containsText },
         expected: ['AAPL', 'NVDA'],
       },
       {
         description: 'keeps nothing when no item matches',
-        input: { items: ['AAPL', 'MSFT'], query: 'zzz', matches: containsText },
+        input: { list: flat(['AAPL', 'MSFT']), query: 'zzz', matches: containsText },
         expected: [],
       },
       {
         description: 'keeps every item while the text is empty',
-        input: { items: ['AAPL', 'MSFT'], query: '', matches: matchesNothing },
+        input: { list: flat(['AAPL', 'MSFT']), query: '', matches: matchesNothing },
         expected: ['AAPL', 'MSFT'],
       },
       {
         description: 'keeps every item while the text is only spaces',
-        input: { items: ['AAPL', 'MSFT'], query: '  ', matches: matchesNothing },
+        input: { list: flat(['AAPL', 'MSFT']), query: '  ', matches: matchesNothing },
         expected: ['AAPL', 'MSFT'],
       },
       {
         description: 'matches the text without the spaces at its ends',
-        input: { items: ['AAPL', 'MSFT'], query: ' ms ', matches: containsText },
+        input: { list: flat(['AAPL', 'MSFT']), query: ' ms ', matches: containsText },
         expected: ['MSFT'],
       },
       {
         description: 'keeps an empty list empty',
-        input: { items: [], query: 'a', matches: containsText },
+        input: { list: flat([]), query: 'a', matches: containsText },
         expected: [],
       },
       {
         description: 'keeps each group with only its items that match',
-        input: { items: GROUPS, query: 'a', matches: containsText },
+        input: { list: grouped(GROUPS), query: 'a', matches: containsText },
         expected: [{ label: 'Stocks', items: ['AAPL', 'AMZN'] }],
       },
       {
         description: 'drops the groups where no item matches',
-        input: { items: GROUPS, query: 'set', matches: containsText },
+        input: { list: grouped(GROUPS), query: 'set', matches: containsText },
         expected: [{ label: 'Pages', items: ['Settings'] }],
       },
       {
         description: 'keeps every group with items while the text is empty',
-        input: { items: GROUPS, query: '', matches: matchesNothing },
+        input: { list: grouped(GROUPS), query: '', matches: matchesNothing },
         expected: GROUPS,
       },
       {
         description: 'drops a group without items while the text is empty',
         input: {
-          items: [{ label: 'Stocks', items: [] }, ...GROUPS.slice(1)],
+          list: grouped([{ label: 'Stocks', items: [] }, ...GROUPS.slice(1)]),
           query: '',
           matches: matchesNothing,
         },
@@ -95,13 +108,13 @@ describe('command-filter', () => {
     ];
     for (const { description, input, expected } of EXAMPLES) {
       it(description, () => {
-        const actual = filterCommandItems(input.items, input.query, input.matches);
+        const actual = filterCommandItems(input.list, input.query, input.matches);
         expect(actual).toEqual(expected);
       });
     }
 
     it('copies a group it keeps, and leaves the given one as it is', () => {
-      const actual = filterCommandItems(GROUPS, 'msft', containsText);
+      const actual = filterCommandItems(grouped(GROUPS), 'msft', containsText);
       expect(actual).toEqual([{ label: 'Stocks', items: ['MSFT'] }]);
       expect(actual[0]).not.toBe(GROUPS[0]);
       expect(GROUPS[0].items).toEqual(['AAPL', 'AMZN', 'MSFT']);
@@ -113,16 +126,21 @@ describe('command-filter', () => {
       interface Example {
         readonly description: string;
         readonly input: readonly unknown[];
+        readonly expected: CommandItemList;
       }
       const EXAMPLES: readonly Example[] = [
-        { description: 'accepts a flat list', input: ['AAPL', 'MSFT'] },
-        { description: 'accepts a list of groups', input: GROUPS },
-        { description: 'accepts an empty list', input: [] },
+        {
+          description: 'gives a flat list of items',
+          input: ['AAPL', 'MSFT'],
+          expected: flat(['AAPL', 'MSFT']),
+        },
+        { description: 'gives a list of groups', input: GROUPS, expected: grouped(GROUPS) },
+        { description: 'gives an empty list as a flat one', input: [], expected: flat([]) },
       ];
-      for (const { description, input } of EXAMPLES) {
+      for (const { description, input, expected } of EXAMPLES) {
         it(description, () => {
           const actual = checkCommandItems(input);
-          expect(actual).toBe(input);
+          expect(actual).toEqual(expected);
         });
       }
     });
@@ -150,12 +168,15 @@ describe('command-filter', () => {
     describe('valid', () => {
       interface Example {
         readonly description: string;
-        readonly input: readonly unknown[];
+        readonly input: CommandItemList;
       }
       const EXAMPLES: readonly Example[] = [
-        { description: 'accepts strings', input: ['AAPL', 'MSFT'] },
-        { description: 'accepts objects with a label', input: [{ value: 'aapl', label: 'AAPL' }] },
-        { description: 'accepts groups whose items have a text', input: GROUPS },
+        { description: 'accepts strings', input: flat(['AAPL', 'MSFT']) },
+        {
+          description: 'accepts objects with a label',
+          input: flat([{ value: 'aapl', label: 'AAPL' }]),
+        },
+        { description: 'accepts groups whose items have a text', input: grouped(GROUPS) },
       ];
       for (const { description, input } of EXAMPLES) {
         it(description, () => {
@@ -170,14 +191,14 @@ describe('command-filter', () => {
     describe('throws', () => {
       it('rejects an item without a text', () => {
         const call = () => {
-          checkCommandItemTexts(['AAPL', { id: 1 }]);
+          checkCommandItemTexts(flat(['AAPL', { id: 1 }]));
         };
         expect(call).toThrow(new Error(`${TEXT_MESSAGE}, got {"id":1}`));
       });
 
       it('rejects an item of a group without a text', () => {
         const call = () => {
-          checkCommandItemTexts([{ label: 'Stocks', items: ['AAPL', 5] }]);
+          checkCommandItemTexts(grouped([{ label: 'Stocks', items: ['AAPL', 5] }]));
         };
         expect(call).toThrow(new Error(`${TEXT_MESSAGE}, got 5`));
       });

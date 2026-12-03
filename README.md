@@ -275,17 +275,18 @@ no item matches.
 
 An item matches when its text contains the typed text, without the spaces at
 its ends, as the `contains` of Base UI's `Autocomplete.useFilter()` compares
-them in `locale`, unless `filter` decides otherwise. While the typed text is
-empty or only spaces, every item shows, and `filter` is not called. Its text
-is the item itself when it is a string, its `label` when it is a
-`{ value, label }` object, or what `itemToStringValue` makes of it. The
-command keeps the typed text, from `defaultValue`, unless `value` and
-`onValueChange` keep it outside, and a change that `onValueChange` cancels
-leaves it as it is. It throws when `items` is not an array or holds both
-groups and other entries, when an item is neither a string nor an object with
-a string `label` and `itemToStringValue` is left out, or when `value` or
-`defaultValue` is not a string. The first item that matches is highlighted,
-and the arrow keys move the
+them in `locale`, unless `filter` decides otherwise. Its text is the item
+itself when it is a string, its `label` when it is a `{ value, label }`
+object, or what `itemToStringValue` makes of it. While the typed text is empty
+or only spaces, every item shows, and `filter` is not called. The command
+keeps the typed text, from `defaultValue`, unless `value` and `onValueChange`
+keep it outside, and a change that `onValueChange` cancels leaves it as it
+is. It throws when `items` is not an array or holds both groups and other
+entries, when an item is neither a string nor an object with a string `label`
+and `itemToStringValue` is left out, or when `value` or `defaultValue` is not
+a string.
+
+The first item that matches is highlighted, and the arrow keys move the
 highlight. A click on a `CommandItem`, or Enter while it is highlighted, runs
 its `onClick`, and the typed text stays as it is. `CommandItem` shows a check
 mark while `data-checked` is `true`. `CommandDialog` puts a command in a
