@@ -100,6 +100,16 @@ These controls differ from shadcn's in these ways:
 - `Alert` has the theme's border color on its box, and its looks are the list
   `ALERT_VARIANTS`.
 
+## The simple inputs
+
+These controls differ from shadcn's in these ways. Base UI's roots here are
+often not native form elements, such as the `<span>` of a `Checkbox`, so
+Tailwind's `disabled:` variant does not match them, and they use
+`data-disabled:`, which Base UI documents, as the display controls do.
+
+- `Checkbox` dims and shows the not-allowed cursor while disabled through
+  `data-disabled:` classes beside shadcn's `disabled:` ones.
+
 ## The command
 
 shadcn's command is built on cmdk. The library's `Command` is built on Base

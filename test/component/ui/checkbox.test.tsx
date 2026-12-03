@@ -34,5 +34,18 @@ describe('checkbox', () => {
       await checkbox.click({ force: true });
       await expect.element(checkbox).not.toBeChecked();
     });
+
+    it('dims while disabled, though its element is not a native control', async () => {
+      const screen = await render(
+        <>
+          <Checkbox aria-label='On' data-testid='on' />
+          <Checkbox aria-label='Off' data-testid='off' disabled />
+        </>,
+      );
+      const on = getComputedStyle(screen.getByTestId('on').element()).opacity;
+      const off = getComputedStyle(screen.getByTestId('off').element()).opacity;
+      expect(on).toBe('1');
+      expect(off).toBe('0.5');
+    });
   });
 });
