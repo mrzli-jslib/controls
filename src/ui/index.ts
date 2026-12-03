@@ -4,6 +4,8 @@ export { AspectRatio } from './aspect-ratio';
 export { Badge } from './badge';
 export { BADGE_VARIANTS, badgeVariants } from './badge-variants';
 export { Button } from './button';
+export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-group';
+export { BUTTON_GROUP_ORIENTATIONS } from './button-group-orientations';
 export { BUTTON_SIZES, BUTTON_VARIANTS, buttonVariants } from './button-variants';
 export { Calendar, CalendarDayButton } from './calendar';
 export {
@@ -130,6 +132,8 @@ export type { AspectRatioProps } from './aspect-ratio';
 export type { BadgeProps } from './badge';
 export type { BadgeVariant, BadgeVariantsOptions } from './badge-variants';
 export type { ButtonProps } from './button';
+export type { ButtonGroupProps, ButtonGroupTextProps } from './button-group';
+export type { ButtonGroupOrientation } from './button-group-orientations';
 export type { ButtonSize, ButtonVariant, ButtonVariantsOptions } from './button-variants';
 export type { CalendarProps } from './calendar';
 export type { CardProps } from './card';

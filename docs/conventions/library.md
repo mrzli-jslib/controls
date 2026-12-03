@@ -199,6 +199,15 @@ These controls differ from shadcn's in these ways:
   errors even when only one has a message. A `FieldSeparator` is built on the
   library's `Separator`. `form` has no component in shadcn's Base UI variant,
   so the library has none.
+- `ButtonGroup` always sets its `data-orientation`, `'horizontal'` when left
+  out, where shadcn's sets it only when given. It has shadcn's
+  `role='group'`, with a comment that turns off Oxlint's rule that prefers a
+  tag to that role, as the input group's box has it. Its directions are
+  the list `BUTTON_GROUP_ORIENTATIONS`. `ButtonGroupText` has the theme's
+  border color, and the button's padding of 8 px at its sides, where shadcn's
+  is 10 px. `ButtonGroupSeparator` takes its margin and size classes from
+  its `orientation` prop, so that a width or height in `className` wins over
+  them, where shadcn's classes match `data-horizontal` and `data-vertical`.
 
 ## The command
 

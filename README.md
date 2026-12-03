@@ -157,6 +157,27 @@ throws for a look or size that is none of the lists'; its options are
 <a href='/help' className={buttonVariants({ variant: 'link' })}>Help</a>
 ```
 
+### Button group: `ButtonGroup`, `ButtonGroupText`, `ButtonGroupSeparator`, `BUTTON_GROUP_ORIENTATIONS`
+
+Buttons, and other controls such as an `Input`, joined into one bar: their
+inner corners are square and they share their borders. It is a group that an
+`aria-label` names. Its `orientation` is
+one of `BUTTON_GROUP_ORIENTATIONS` (`'horizontal'` by default, and
+`'vertical'`). A `ButtonGroupText` is text in a box like a button's, and a
+`ButtonGroupSeparator` a line between two parts. Its types are
+`ButtonGroupProps`, `ButtonGroupTextProps` and `ButtonGroupOrientation`.
+
+```tsx
+<ButtonGroup aria-label='Zoom'>
+  <Button variant='outline' size='icon' aria-label='Zoom out'>
+    <Minus />
+  </Button>
+  <Button variant='outline' size='icon' aria-label='Zoom in'>
+    <Plus />
+  </Button>
+</ButtonGroup>
+```
+
 ### `Input` and `Textarea`
 
 A text field, Base UI's input, as tall as a button, and a field of several
