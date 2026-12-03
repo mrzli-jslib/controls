@@ -49,6 +49,7 @@ export {
   DialogTitle,
   DialogTrigger,
   Input,
+  Label,
   NATIVE_SELECT_SIZES,
   NativeSelect,
   NativeSelectOptGroup,

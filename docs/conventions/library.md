@@ -77,6 +77,10 @@ These controls differ from shadcn's in these ways:
 - `Separator` matches its orientation with Base UI's documented
   `data-orientation` attribute, where shadcn's classes use `data-horizontal`
   and `data-vertical`.
+- `Label` dims next to a disabled control that Base UI marks with
+  `data-disabled`, such as a `Checkbox`, whose element is a `<span>`, through
+  `peer-data-disabled:` classes beside shadcn's `peer-disabled:` ones, which
+  match only an element that can be `:disabled`, such as an `<input>`.
 
 ## The command
 

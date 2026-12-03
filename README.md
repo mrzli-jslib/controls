@@ -420,6 +420,17 @@ wide as its box, or, with `orientation='vertical'`, as tall as its row.
 </div>
 ```
 
+### `Label`
+
+A `<label>` in small, medium-weight text. It names a control through `htmlFor`,
+and dims while a control before it with the `peer` class, which a `Checkbox`
+has, is disabled.
+
+```tsx
+<Label htmlFor='symbol'>Symbol</Label>
+<Input id='symbol' />
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

@@ -45,6 +45,7 @@ export {
   DialogTrigger,
 } from './dialog';
 export { Input } from './input';
+export { Label } from './label';
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
 export { NATIVE_SELECT_SIZES } from './native-select-sizes';
 export {
