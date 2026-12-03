@@ -168,6 +168,38 @@ class gives another.
 <Textarea defaultValue='Notes' className='w-96' />
 ```
 
+### Input group: `InputGroup`, `InputGroupInput`, `InputGroupTextarea`, `InputGroupAddon`, `InputGroupButton`, `InputGroupText`, `INPUT_GROUP_ADDON_ALIGNS`, `INPUT_GROUP_BUTTON_SIZES`
+
+The box of a field with addons beside it, in the look of an `Input`, with a
+focus ring while its `InputGroupInput` or `InputGroupTextarea` has the focus.
+An `InputGroupAddon` stands before the input (`align='inline-start'`, the
+default) or after it, or above or below it, one of `INPUT_GROUP_ADDON_ALIGNS`, and
+holds an icon, an `InputGroupText` or an `InputGroupButton`, whose size is one
+of `INPUT_GROUP_BUTTON_SIZES`. A click on an addon, other than on a button,
+focuses the input. The box is a group that an `aria-label` names. Base UI's
+fields, such as a combobox's, render their input group as an `InputGroup`
+through their `render` prop, and mark it with `data-disabled` while they are
+disabled. A caller can also set it to `true`, which only dims the group, so
+the caller disables its input and buttons too. In such a group, a disabled
+button dims itself, and an addon dims its elements that neither are nor hold
+a button, so text beside a button goes in an `InputGroupText`. Its types are
+`InputGroupProps`, `InputGroupAddonProps`, `InputGroupButtonProps`,
+`InputGroupAlign` and `InputGroupButtonSize`.
+
+```tsx
+<InputGroup className='w-64'>
+  <InputGroupInput aria-label='Search' placeholder='Search' />
+  <InputGroupAddon>
+    <Search />
+  </InputGroupAddon>
+  <InputGroupAddon align='inline-end'>
+    <InputGroupButton size='icon-xs' aria-label='Clear'>
+      <X />
+    </InputGroupButton>
+  </InputGroupAddon>
+</InputGroup>
+```
+
 ### Native select: `NativeSelect`, `NativeSelectOption`, `NativeSelectOptGroup`, `NATIVE_SELECT_SIZES`
 
 The browser's `<select>` in the look of an input, its size one of

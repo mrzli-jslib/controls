@@ -18,6 +18,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '../../../src/ui/command';
+import { effectiveOpacity } from '../effective-opacity';
 
 interface Entry {
   readonly id: string;
@@ -332,6 +333,32 @@ describe('command', () => {
       await expect
         .element(screen.getByRole('option', { name: 'MSFT' }))
         .toHaveAttribute('data-highlighted');
+    });
+
+    it('dims its input and its magnifier once while the command is disabled', async () => {
+      const screen = await render(
+        <div>
+          <Command items={TICKERS}>
+            <CommandInput placeholder='On' />
+          </Command>
+          <Command items={TICKERS} disabled>
+            <CommandInput placeholder='Off' />
+          </Command>
+        </div>,
+      );
+      const magnifier = (placeholder: string) => {
+        const icon = screen
+          .getByPlaceholder(placeholder)
+          .element()
+          .parentElement?.querySelector('svg');
+        if (icon === null || icon === undefined) {
+          throw new Error('no magnifier beside the input');
+        }
+        return icon;
+      };
+      const on = effectiveOpacity(magnifier('On'));
+      await expect.poll(() => effectiveOpacity(screen.getByPlaceholder('Off').element())).toBe(0.5);
+      await expect.poll(() => effectiveOpacity(magnifier('Off'))).toBe(on / 2);
     });
   });
 

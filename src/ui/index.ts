@@ -60,6 +60,16 @@ export {
   DialogTrigger,
 } from './dialog';
 export { Input } from './input';
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+} from './input-group';
+export { INPUT_GROUP_ADDON_ALIGNS } from './input-group-addon-aligns';
+export { INPUT_GROUP_BUTTON_SIZES } from './input-group-button-sizes';
 export { Kbd, KbdGroup } from './kbd';
 export { Label } from './label';
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
@@ -114,6 +124,9 @@ export type { CardSize } from './card-sizes';
 export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type { DialogContentProps, DialogFooterProps } from './dialog';
+export type { InputGroupAddonProps, InputGroupButtonProps, InputGroupProps } from './input-group';
+export type { InputGroupAlign } from './input-group-addon-aligns';
+export type { InputGroupButtonSize } from './input-group-button-sizes';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
 export type { PopoverContentProps } from './popover';

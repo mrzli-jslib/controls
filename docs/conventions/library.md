@@ -33,10 +33,9 @@ when it moves onto the library.
   `button-variants.ts`, because Oxlint's `react/only-export-components` lets a
   component file export only components.
 - A shadcn component that the controls use as parts, rather than one the
-  library exports, is in `src/ui/` too and stays internal, such as
-  `src/ui/input-group.tsx`, whose box and addon the fields of the command
-  and the combobox share, and whose button and input the combobox's field
-  uses.
+  library exports, is in `src/ui/` too and stays internal. There is none:
+  the input group, which the command and the combobox use, is a public
+  control.
 - The generic controls built on them are in `src/`, and a control with helpers
   of its own in a folder, such as `src/date/`.
 - `src/date/date-adapter.ts` is the only file that converts between
@@ -148,6 +147,41 @@ Tailwind's `disabled:` variant does not match them, and they use
   checked. An item takes the group's look and size, or its own where the group
   gives none, as shadcn's does, and outside a group its own, which shadcn's
   ignores there, since the default of its group's context gives `'default'`.
+
+## The form layout
+
+These controls differ from shadcn's in these ways:
+
+- `InputGroup` and its parts are public, and `Command` and `Combobox` use them
+  through Base UI's `render` prop. The box shows its focus ring while an
+  `input` or a `textarea` in it has the focus, and its invalid look while one
+  is invalid, whatever its `data-slot`, where shadcn's focus selector matches
+  only `data-slot=input-group-control`, which misses the command's input, and
+  its invalid selector matches any element with a `data-slot`, which the
+  library narrows to `input` and `textarea`. The box has shadcn's
+  `role='group'`, with a comment that turns off Oxlint's rule that prefers a
+  tag to that role: an `aria-label` names a `<div>` only with a role, and a
+  `<fieldset>` would bring a form's semantics and its default styles. The box
+  renders `data-disabled` only while it is disabled: Base UI's empty
+  attribute, `true` or `'true'`, and none for `false` or `'false'`, which
+  React would render as `"false"`; it only dims the box's parts and disables
+  none of them. In a disabled box, a disabled button dims itself, and an addon
+  dims as a whole when it holds no button, and otherwise each of its elements
+  that neither is nor holds a button, so each dims once, where shadcn's addon
+  dims as a whole, buttons too, and only for `data-disabled=true`. Text beside
+  a button goes in an `InputGroupText`, since a text node can't be dimmed on
+  its own. Beside an addon above or below it, the input has a
+  padding of 8 px on its other side, as the addon has, where shadcn's is
+  12 px; its other spacing is shadcn's, whose paddings are 8 px already. An
+  addon runs a caller's `onClick` before it focuses the input, which a
+  caller's `preventDefault` stops, where shadcn's `onClick` is replaced by the
+  caller's. The addon has no `role='group'`, which shadcn's sets: it has no
+  name, and the box is the field's group. The
+  places of an addon and the sizes of a button are the lists
+  `INPUT_GROUP_ADDON_ALIGNS` and `INPUT_GROUP_BUTTON_SIZES`. Its kbd's corner and a
+  small button's follow the theme's radius, where shadcn's are
+  `calc(var(--radius-sm)-2px)`. `InputGroupButton` has no `type` of its own:
+  Base UI's button is a plain button unless its `type` says so.
 
 ## The command
 

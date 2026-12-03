@@ -162,7 +162,7 @@ function ComboboxClear(): ReactNode {
     <ComboboxPrimitive.Clear
       data-slot='combobox-clear'
       aria-label='Clear selection'
-      render={<InputGroupButton />}
+      render={<InputGroupButton size='icon-xs' />}
     >
       <X className='pointer-events-none' />
     </ComboboxPrimitive.Clear>
@@ -233,6 +233,7 @@ export function ComboboxInput({
         {showTrigger && (
           <InputGroupButton
             render={<ComboboxTrigger />}
+            size='icon-xs'
             data-slot='input-group-button'
             aria-label='Open popup'
             className='data-pressed:bg-transparent'

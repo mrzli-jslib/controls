@@ -21,6 +21,7 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from '../../../src/ui/combobox';
+import { effectiveOpacity } from '../effective-opacity';
 
 const TICKERS = ['AAPL', 'AMZN', 'MSFT', 'NVDA'] as const;
 
@@ -225,6 +226,16 @@ describe('combobox', () => {
         await expect
           .element(screen.getByRole('button', { name: 'Clear selection' }))
           .toBeDisabled();
+      });
+
+      it('dims its input and its buttons once', async () => {
+        const screen = await render(<Tickers defaultValue='MSFT' showClear disabled />);
+        const input = screen.getByPlaceholder('Symbol').element();
+        const trigger = screen.getByRole('button', { name: 'Open popup' }).element();
+        const clear = screen.getByRole('button', { name: 'Clear selection' }).element();
+        await expect.poll(() => effectiveOpacity(input)).toBe(0.5);
+        await expect.poll(() => effectiveOpacity(trigger)).toBe(0.5);
+        await expect.poll(() => effectiveOpacity(clear)).toBe(0.5);
       });
 
       interface Example {
