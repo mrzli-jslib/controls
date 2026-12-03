@@ -45,8 +45,15 @@ README's theme list), 4 minor, 5 nits; the fix's review found a disabled
 
 Switch, radio group, slider, toggle, toggle group, progress.
 
-Model: Sonnet; review on Opus. Depends on item 1. Status: in progress
-(started 22:05); also fixes the disabled `Checkbox`.
+Model: Sonnet; review on Opus. Depends on item 1. Status: on
+`more-controls` (`502ddca` and six control commits, up to `3350b2b`),
+with the disabled `Checkbox` fix. Times: started 22:05; implementer 23.8
+min; Opus fix round 14.6 min plus folding the review fixes into the control
+commits; collected 22:47, 42 min in all. Measurements: Sonnet, no
+restarts; first `verify` failed on two browser-test startups (the Vite
+re-bundling bug) and a test of its own; Opus review: 0 blocking, 1 major (a
+slider's width or height in `className` had no effect), 9 minor, 6 nits;
+the fix round's Opus review: 3 minor, 1 nit.
 
 ## 3. Form layout
 
@@ -54,7 +61,8 @@ Input group (public, replacing the internal `src/ui/input-group.tsx` that
 `Command` and `Combobox` use), field, form (if the Base UI variant has a
 component), button group, item, empty, avatar.
 
-Model: Sonnet; review on Opus. Depends on item 2. Status: agreed.
+Model: Sonnet; review on Opus. Depends on item 2. Status: in progress
+(started 22:48); also fixes `Separator`'s sizing.
 
 ## 4. Overlays
 
