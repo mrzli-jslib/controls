@@ -21,3 +21,7 @@ internal change: apps keep importing everything from `@mrzli-jslib/controls`.
 The owner doesn't want per-control import paths encouraged: with the
 one-file-per-module build and `"sideEffects": false`, the root import
 already lets an app's bundler drop what it doesn't use.
+
+Storybook lists the groups in the order their story files load, since
+`.storybook/preview.ts` sets no `storySort`. Today that order is the files'
+order, not the groups'; once the folders follow the groups, it does.

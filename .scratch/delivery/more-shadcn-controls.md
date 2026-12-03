@@ -154,7 +154,9 @@ Each story file's `title` puts it in its group, such as `Inputs/Switch`.
 folders follow the same groups later (backlog item 2).
 
 Model: Sonnet (a rename across the story files, decided); review on Opus.
-Depends on item 3. Status: in progress (started 23:54).
+Depends on item 3. Status: in `master` (`205a829`, `1709cdb`); every story
+file's title is `<group>/<name>`, and `library.md` has "Story groups".
+Times: started 23:54; implementer and its review about 12 min.
 
 ## 11. The date field keeps its own Escape from closing an enclosing dialog
 
@@ -178,7 +180,7 @@ listening on the document in the bubble phase, which Base UI doesn't
 document).
 
 Model: Opus (behavior that must rest on documented Base UI API); review on
-Opus. Depends on item 10. Status: agreed.
+Opus. Depends on item 10. Status: in progress.
 
 ## 12. How a linking app gets one copy of React's types
 
