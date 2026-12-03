@@ -18,6 +18,12 @@ library builds the component on Base UI instead, as `Command` is built on Base
 UI's autocomplete. `bun pm ls --all` lists no `radix-ui` or `@radix-ui/`
 package.
 
+## Which controls it adds
+
+A consumer's needs decide which controls the library adds, not their shape.
+Each control is generic, as shadcn defines it, and a consumer adapts to it
+when it moves onto the library.
+
 ## Layout
 
 - `src/ui/` holds the controls adapted from shadcn, one file per shadcn
