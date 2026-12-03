@@ -81,3 +81,18 @@ Message, bubble, attachment, marker, trace, code block (left out if its
 highlighting needs another package).
 
 Model: Sonnet; review on Opus. Depends on item 7. Status: agreed.
+
+## 9. Controls that need another package
+
+Decision (owner, 2026-12-03, CN11b): include them too. They make every app
+that installs the library install their packages, but an app that doesn't
+use them doesn't bundle them, which the owner accepts for now. Carousel
+(`embla-carousel-react`), chart (`recharts`), input OTP (`input-otp`),
+resizable (`react-resizable-panels`), Sonner (`sonner`, adapted so it needs
+no `next-themes`, which is for Next.js), and the chat pieces that use
+`@shadcn/react` (message scroller, questionnaire). Each package pinned
+exactly, as the library's dependencies are; none may bring in Radix or
+`cmdk` (`bun pm ls --all`); one that does is left out and reported.
+
+Model: Opus (several outside packages, each to fit the library's rules);
+review on Opus. Depends on item 8. Status: agreed.
