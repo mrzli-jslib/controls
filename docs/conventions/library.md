@@ -208,6 +208,26 @@ These controls differ from shadcn's in these ways:
   is 10 px. `ButtonGroupSeparator` takes its margin and size classes from
   its `orientation` prop, so that a width or height in `className` wins over
   them, where shadcn's classes match `data-horizontal` and `data-vertical`.
+- `Item`'s looks, sizes and media looks are the lists `ITEM_VARIANTS`,
+  `ITEM_SIZES` and `ITEM_MEDIA_VARIANTS`. Its focus ring is the button's, 2 px
+  where shadcn's is 3 px. Its padding and gaps are smaller than shadcn's: an
+  item's padding is 6 px above and below and 8 px at its sides, and 4 px and
+  6 px for the `'xs'` size, where shadcn's are 10 px and 12 px, and 8 px and
+  10 px, with a gap of 8 px between its parts, where shadcn's is 10 px. A
+  group's gap is 8 px, 6 px for `'sm'` items and 4 px for `'xs'` ones, where
+  shadcn's are 16 px, 10 px and 8 px, and an `ItemSeparator`'s margin is
+  4 px, where shadcn's is 8 px. The image of an `ItemMedia` and the gap of an
+  `ItemContent` take the item's size from a context, so that a caller's size
+  or gap wins, where shadcn's classes match the item's `data-size`, which wins
+  over a caller's class. An `ItemGroup`'s gap follows the `data-size` of its
+  items only, through a variable that a caller's gap class replaces, where
+  shadcn's matches the `data-size` of anything in the group, such as an
+  avatar's, and wins over a caller's class.
+  `ItemGroup` has no `role='list'`, which shadcn's sets without list items in
+  it, and since Oxlint prefers a tag to that role. An `Item` joins its own
+  classes and a caller's with `cn`, where shadcn's passes the caller's to its
+  variants function. Its `ItemSeparator` is built on the library's
+  `Separator`.
 
 ## The command
 

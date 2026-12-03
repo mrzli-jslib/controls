@@ -85,6 +85,19 @@ export {
 } from './input-group';
 export { INPUT_GROUP_ADDON_ALIGNS } from './input-group-addon-aligns';
 export { INPUT_GROUP_BUTTON_SIZES } from './input-group-button-sizes';
+export {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemFooter,
+  ItemGroup,
+  ItemHeader,
+  ItemMedia,
+  ItemSeparator,
+  ItemTitle,
+} from './item';
+export { ITEM_MEDIA_VARIANTS, ITEM_SIZES, ITEM_VARIANTS } from './item-variants';
 export { Kbd, KbdGroup } from './kbd';
 export { Label } from './label';
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
@@ -146,6 +159,8 @@ export type { FieldLegendVariant, FieldOrientation } from './field-variants';
 export type { InputGroupAddonProps, InputGroupButtonProps, InputGroupProps } from './input-group';
 export type { InputGroupAlign } from './input-group-addon-aligns';
 export type { InputGroupButtonSize } from './input-group-button-sizes';
+export type { ItemMediaProps, ItemProps } from './item';
+export type { ItemMediaVariant, ItemSize, ItemVariant } from './item-variants';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
 export type { PopoverContentProps } from './popover';

@@ -710,6 +710,32 @@ one with `data-disabled='true'` dims its label. Its types are `FieldProps`,
 </FieldGroup>
 ```
 
+### Item: `Item`, `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemHeader`, `ItemFooter`, `ItemGroup`, `ItemSeparator`, `ITEM_VARIANTS`, `ITEM_SIZES`, `ITEM_MEDIA_VARIANTS`
+
+A row for a piece of content with a media, a title, a description and
+actions, such as an entry of a list. Its look is one of `ITEM_VARIANTS`
+(`'default'`, `'outline'` and `'muted'`) and its size one of `ITEM_SIZES`
+(`'default'`, `'sm'` and `'xs'`). An `ItemMedia` is plain, or an icon or an
+image, one of `ITEM_MEDIA_VARIANTS`. An `Item` is a `<div>`, and its `render`
+prop renders it as another element, such as a link. An `ItemGroup` is a column
+of items with an `ItemSeparator` between them. Its types are `ItemProps`,
+`ItemMediaProps`, `ItemVariant`, `ItemSize` and `ItemMediaVariant`.
+
+```tsx
+<Item variant='outline' className='w-96'>
+  <ItemMedia variant='icon'>
+    <File />
+  </ItemMedia>
+  <ItemContent>
+    <ItemTitle>report.pdf</ItemTitle>
+    <ItemDescription>Uploaded today.</ItemDescription>
+  </ItemContent>
+  <ItemActions>
+    <Button size='sm'>Open</Button>
+  </ItemActions>
+</Item>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
