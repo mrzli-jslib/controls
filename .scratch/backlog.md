@@ -11,3 +11,13 @@ Copied from the meta repository's backlog (its item 28), agreed by the owner on
 - Eventually every shadcn control, added in batches, each adapted to the theme
   and with stories.
 - General controls that shadcn lacks: an undecided idea.
+
+## 2. Group the controls' source into folders
+
+Agreed by the owner on 2026-12-03, for after the batches of shadcn's
+controls are done: group `src/` (and `test/`, `stories/`) into folders by
+what the controls are for, the same groups as Storybook's sidebar. It is an
+internal change: apps keep importing everything from `@mrzli-jslib/controls`.
+The owner doesn't want per-control import paths encouraged: with the
+one-file-per-module build and `"sideEffects": false`, the root import
+already lets an app's bundler drop what it doesn't use.
