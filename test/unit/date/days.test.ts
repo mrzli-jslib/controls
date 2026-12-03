@@ -98,7 +98,11 @@ describe('days', () => {
           // oxlint-disable-next-line typescript/no-unsafe-type-assertion
           clampDay('2020-06-01' as unknown as Temporal.PlainDate, min, max);
         };
-        expect(call).toThrow(new Error(`'day' must be a Temporal.PlainDate, got "2020-06-01"`));
+        expect(call).toThrow(
+          new Error(
+            `'day' must be a Temporal.PlainDate of @js-temporal/polyfill, got "2020-06-01"`,
+          ),
+        );
       });
 
       it('rejects a range whose last day is before its first', () => {
@@ -128,7 +132,9 @@ describe('days', () => {
           Temporal.PlainDate.from('2020-01-03'),
         );
       };
-      expect(call).toThrow(new Error(`'min' must be a Temporal.PlainDate, got undefined`));
+      expect(call).toThrow(
+        new Error(`'min' must be a Temporal.PlainDate of @js-temporal/polyfill, got undefined`),
+      );
     });
 
     it('rejects a last day that is not a PlainDate', () => {
@@ -140,7 +146,9 @@ describe('days', () => {
         );
       };
       expect(call).toThrow(
-        new Error(`'max' must be a Temporal.PlainDate, got "1970-01-01T00:00:00.000Z"`),
+        new Error(
+          `'max' must be a Temporal.PlainDate of @js-temporal/polyfill, got "1970-01-01T00:00:00.000Z"`,
+        ),
       );
     });
   });

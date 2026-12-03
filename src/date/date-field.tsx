@@ -1,4 +1,5 @@
 import type { Temporal } from '@js-temporal/polyfill';
+import { formatValue } from '@mrzli-jslib/inspect';
 import { CalendarDays } from 'lucide-react';
 import { type ReactNode, type Ref, useRef, useState } from 'react';
 
@@ -64,8 +65,8 @@ const DAY_TEXT_LENGTH = 10;
  *
  * @param props The field's props.
  * @returns The field.
- * @throws {Error} When `min` or `max` is not a `Temporal.PlainDate`, or `max`
- * is before `min`.
+ * @throws {Error} When `text` is not a string, `min` or `max` is not a
+ * `Temporal.PlainDate`, or `max` is before `min`.
  *
  * @example
  * <DateField
@@ -92,6 +93,9 @@ export function DateField({
   title,
   inputRef,
 }: DateFieldProps): ReactNode {
+  if (typeof text !== 'string') {
+    throw new Error(`'text' must be a string, got ${formatValue(text)}`);
+  }
   checkDayRange(min, max);
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLSpanElement>(null);

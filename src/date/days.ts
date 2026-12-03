@@ -79,8 +79,12 @@ export function checkDayRange(min: Temporal.PlainDate, max: Temporal.PlainDate):
   }
 }
 
+// The message names the polyfill, since a PlainDate of another copy of it, or
+// of the platform's Temporal, fails the check too, and prints like a string.
 function checkDay(value: Temporal.PlainDate, name: string): void {
   if (!(value instanceof Temporal.PlainDate)) {
-    throw new Error(`'${name}' must be a Temporal.PlainDate, got ${formatValue(value)}`);
+    throw new Error(
+      `'${name}' must be a Temporal.PlainDate of @js-temporal/polyfill, got ${formatValue(value)}`,
+    );
   }
 }
