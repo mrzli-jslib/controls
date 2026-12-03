@@ -1,13 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { expect } from 'storybook/test';
 
 import {
   Button,
   Command,
+  CommandCollection,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
+  CommandGroupLabel,
   CommandInput,
   CommandItem,
   CommandList,
@@ -26,19 +28,25 @@ type Story = StoryObj<typeof meta>;
 
 const SYMBOLS = ['AAPL', 'AMZN', 'GOOG', 'META', 'MSFT', 'NVDA', 'SPY', 'TSLA'] as const;
 
-// A searchable list: typing filters it, the arrows move the selected item.
+function SymbolList() {
+  return (
+    <CommandList>
+      {(symbol: string) => (
+        <CommandItem key={symbol} value={symbol}>
+          {symbol}
+        </CommandItem>
+      )}
+    </CommandList>
+  );
+}
+
+// A searchable list: typing filters it, the arrows move the highlighted item.
 export const Searchable: Story = {
   render: () => (
-    <Command className='w-48 border border-border'>
+    <Command items={SYMBOLS} className='w-48 border border-border'>
       <CommandInput placeholder='Symbol' />
-      <CommandList>
-        <CommandEmpty>No such stock</CommandEmpty>
-        {SYMBOLS.map((symbol) => (
-          <CommandItem key={symbol} value={symbol}>
-            {symbol}
-          </CommandItem>
-        ))}
-      </CommandList>
+      <CommandEmpty>No such stock</CommandEmpty>
+      <SymbolList />
     </Command>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -50,47 +58,81 @@ export const Searchable: Story = {
 
 export const Empty: Story = {
   render: () => (
-    <Command className='w-48 border border-border'>
-      <CommandInput placeholder='Symbol' defaultValue='zzz' />
-      <CommandList>
-        <CommandEmpty>No such stock</CommandEmpty>
-        {SYMBOLS.map((symbol) => (
-          <CommandItem key={symbol} value={symbol}>
-            {symbol}
-          </CommandItem>
-        ))}
-      </CommandList>
+    <Command items={SYMBOLS} defaultValue='zzz' className='w-48 border border-border'>
+      <CommandInput placeholder='Symbol' />
+      <CommandEmpty>No such stock</CommandEmpty>
+      <SymbolList />
     </Command>
   ),
 };
+
+interface Entry {
+  readonly value: string;
+  readonly label: string;
+  readonly checked?: boolean;
+  readonly disabled?: boolean;
+  readonly shortcut?: string;
+}
+
+interface EntryGroup {
+  readonly label: string;
+  readonly items: readonly Entry[];
+}
+
+const GROUPS: readonly EntryGroup[] = [
+  {
+    label: 'Large',
+    items: [
+      { value: 'aapl', label: 'AAPL' },
+      { value: 'msft', label: 'MSFT', checked: true },
+    ],
+  },
+  {
+    label: 'Others',
+    items: [
+      { value: 'spy', label: 'SPY' },
+      { value: 'tsla', label: 'TSLA (disabled)', disabled: true },
+      { value: 'settings', label: 'Settings', shortcut: '⌘S' },
+    ],
+  },
+];
 
 // Groups with a line between them, a checked item, a disabled one, and a
 // shortcut.
 export const GroupsAndStates: Story = {
   render: () => (
-    <Command className='w-56 border border-border' defaultValue='msft'>
+    <Command items={GROUPS} className='w-56 border border-border'>
+      <CommandInput placeholder='Symbol' />
       <CommandList>
-        <CommandGroup heading='Large'>
-          <CommandItem value='aapl'>AAPL</CommandItem>
-          <CommandItem value='msft' data-checked='true'>
-            MSFT
-          </CommandItem>
-        </CommandGroup>
-        <CommandSeparator />
-        <CommandGroup heading='Others'>
-          <CommandItem value='spy'>SPY</CommandItem>
-          <CommandItem value='tsla' disabled>
-            TSLA (disabled)
-          </CommandItem>
-          <CommandItem value='settings'>
-            Settings
-            <CommandShortcut>⌘S</CommandShortcut>
-          </CommandItem>
-        </CommandGroup>
+        {(group: EntryGroup, index: number) => (
+          <Fragment key={group.label}>
+            {index > 0 && <CommandSeparator />}
+            <CommandGroup items={group.items}>
+              <CommandGroupLabel>{group.label}</CommandGroupLabel>
+              <CommandCollection>
+                {(entry: Entry) => (
+                  <CommandItem
+                    key={entry.value}
+                    value={entry}
+                    disabled={entry.disabled}
+                    data-checked={entry.checked === true}
+                  >
+                    {entry.label}
+                    {entry.shortcut !== undefined && (
+                      <CommandShortcut>{entry.shortcut}</CommandShortcut>
+                    )}
+                  </CommandItem>
+                )}
+              </CommandCollection>
+            </CommandGroup>
+          </Fragment>
+        )}
       </CommandList>
     </Command>
   ),
 };
+
+const PAGES = ['Settings', 'Watch list'] as const;
 
 function Palette() {
   const [open, setOpen] = useState(true);
@@ -105,12 +147,21 @@ function Palette() {
         Go to
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} title='Go to'>
-        <Command>
+        <Command items={PAGES}>
           <CommandInput placeholder='Page' />
+          <CommandEmpty>No such page</CommandEmpty>
           <CommandList>
-            <CommandEmpty>No such page</CommandEmpty>
-            <CommandItem>Settings</CommandItem>
-            <CommandItem>Watch list</CommandItem>
+            {(page: string) => (
+              <CommandItem
+                key={page}
+                value={page}
+                onClick={() => {
+                  setOpen(false);
+                }}
+              >
+                {page}
+              </CommandItem>
+            )}
           </CommandList>
         </Command>
       </CommandDialog>
@@ -118,7 +169,7 @@ function Palette() {
   );
 }
 
-// A command in a dialog, such as a command palette.
+// A command in a dialog, such as a command palette. Running an item closes it.
 export const InADialog: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => <Palette />,

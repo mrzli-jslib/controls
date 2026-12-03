@@ -35,14 +35,40 @@ These add to `docs/conventions/react/shadcn.md`.
   classes in place of shadcn's style hooks, the `cn-*` classes that only the
   shadcn CLI fills in, and gives a border its color, such as `border-border`,
   which shadcn sets on every element in a base style. A `data-*` variant
-  matches what the primitive writes: Tailwind's `data-checked:` for Base UI's
-  attribute that is there or not, and `data-[selected=true]:` for cmdk's,
-  which is `"true"` or `"false"`.
+  matches what the attribute holds: Tailwind's `data-checked:` for Base UI's
+  attribute that is there or not, and `data-[checked=true]:` for one that a
+  caller sets to `"true"` or `"false"`, such as a command item's
+  `data-checked`.
 - A Base UI part's `className` is only a string, through `StyledProps`, since
   `cn()` merges it with the part's own classes and would drop a function.
 - A part that a component renders, such as the calendar's day button, is a
   component of its own at the module's level, never one defined during a
   render, which would mount it again on every render.
+
+## The command
+
+shadcn's command is built on cmdk. The library's `Command` is built on Base
+UI's autocomplete in its inline mode, which Base UI documents for command
+menus, and its parts follow Base UI's API rather than cmdk's:
+
+- `Command` takes the items as data, in `items`, a flat list or groups, and
+  `CommandList` renders those that match through its child, a function. A
+  group is a `CommandGroup` with the group's `items`, a `CommandGroupLabel`
+  where cmdk has a `heading`, and a `CommandCollection` that renders the
+  group's items. `CommandEmpty` stands beside `CommandList`, not in it.
+- A `CommandItem` runs its `onClick`, on a click or on Enter while it is
+  highlighted, where cmdk's item has `onSelect`. The highlighted item has
+  `data-highlighted`, and the input points to it with
+  `aria-activedescendant`, where cmdk writes `data-selected` and
+  `aria-selected`.
+- A pick leaves the typed text as it is. `Command` cancels the autocomplete's
+  change of its value whose reason is `'item-press'`, because Base UI's docs
+  don't say whether its inline mode writes a picked item into the input.
+- `CommandEmpty` stays in the page, empty while items match, as Base UI asks
+  so that assistive technology reads out its text when it shows, so it has no
+  padding while it is empty.
+- `CommandSeparator` is Base UI's, whose role is `presentation`, not
+  `separator`.
 
 ## The theme's import
 
@@ -57,7 +83,7 @@ more for the animations.
 ## Checking props
 
 This overrides the shared rule that an exported function checks each argument,
-because a component passes most of its props on to Base UI, cmdk,
+because a component passes most of its props on to Base UI,
 react-day-picker or the DOM, which check them or show them as they are, and
 checking each again would repeat their work. A component checks the props that
 its own computation depends on, and throws with the shared rule's message, such

@@ -4,9 +4,11 @@ export { Calendar, CalendarDayButton } from './calendar';
 export { Checkbox } from './checkbox';
 export {
   Command,
+  CommandCollection,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
+  CommandGroupLabel,
   CommandInput,
   CommandItem,
   CommandList,
@@ -51,7 +53,7 @@ export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tool
 export type { ButtonProps } from './button';
 export type { ButtonSize, ButtonVariant, ButtonVariantsOptions } from './button-variants';
 export type { CalendarProps } from './calendar';
-export type { CommandDialogProps } from './command';
+export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type { DialogContentProps, DialogFooterProps } from './dialog';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';

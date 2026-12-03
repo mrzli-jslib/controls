@@ -1,12 +1,16 @@
+import { Fragment } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 
+import type { CommandGroupedProps } from '../../../src/ui/command';
 import {
   Command,
+  CommandCollection,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
+  CommandGroupLabel,
   CommandInput,
   CommandItem,
   CommandList,
@@ -14,45 +18,120 @@ import {
   CommandShortcut,
 } from '../../../src/ui/command';
 
-const SYMBOLS = ['AAPL', 'AMZN', 'MSFT', 'NVDA'] as const;
-
-interface SymbolsProps {
-  readonly onSelect?: (value: string) => void;
+interface Entry {
+  readonly id: string;
+  readonly name: string;
+  readonly disabled?: boolean;
+  readonly shortcut?: string;
 }
 
-function Symbols({ onSelect }: SymbolsProps) {
+interface EntryGroup {
+  readonly label: string;
+  readonly items: readonly Entry[];
+}
+
+const GROUPS: readonly EntryGroup[] = [
+  {
+    label: 'Stocks',
+    items: ['AAPL', 'AMZN', 'MSFT', 'NVDA'].map((symbol) => ({ id: symbol, name: symbol })),
+  },
+  {
+    label: 'Pages',
+    items: [{ id: 'settings', name: 'Settings', disabled: true, shortcut: '⌘S' }],
+  },
+];
+
+// No background, as an item has while it is not highlighted.
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+interface SymbolsProps {
+  readonly onRun?: (id: string) => void;
+  readonly onValueChange?: CommandGroupedProps<EntryGroup>['onValueChange'];
+}
+
+function Symbols({ onRun, onValueChange }: SymbolsProps) {
   return (
-    <Command className='w-48'>
+    <Command
+      items={GROUPS}
+      itemToStringValue={(entry) => entry.name}
+      onValueChange={onValueChange}
+      className='w-48'
+    >
       <CommandInput placeholder='Symbol' />
+      <CommandEmpty>No such symbol</CommandEmpty>
       <CommandList>
-        <CommandEmpty>No such symbol</CommandEmpty>
-        <CommandGroup heading='Stocks'>
-          {SYMBOLS.map((symbol) => (
-            <CommandItem key={symbol} value={symbol} onSelect={onSelect}>
-              {symbol}
-            </CommandItem>
-          ))}
-        </CommandGroup>
-        <CommandSeparator />
-        <CommandGroup heading='Pages'>
-          <CommandItem value='Settings' disabled onSelect={onSelect}>
-            Settings
-            <CommandShortcut>⌘S</CommandShortcut>
-          </CommandItem>
-        </CommandGroup>
+        {(group: EntryGroup, index: number) => (
+          <Fragment key={group.label}>
+            {index > 0 && <CommandSeparator />}
+            <CommandGroup items={group.items}>
+              <CommandGroupLabel>{group.label}</CommandGroupLabel>
+              <CommandCollection>
+                {(entry: Entry) => (
+                  <CommandItem
+                    key={entry.id}
+                    value={entry}
+                    disabled={entry.disabled}
+                    onClick={() => {
+                      onRun?.(entry.id);
+                    }}
+                  >
+                    {entry.name}
+                    {entry.shortcut !== undefined && (
+                      <CommandShortcut>{entry.shortcut}</CommandShortcut>
+                    )}
+                  </CommandItem>
+                )}
+              </CommandCollection>
+            </CommandGroup>
+          </Fragment>
+        )}
       </CommandList>
     </Command>
   );
 }
 
+function inputValue(element: Element): string {
+  if (!(element instanceof HTMLInputElement)) {
+    throw new Error('not an input');
+  }
+  return element.value;
+}
+
 describe('command', () => {
   describe('Command()', () => {
-    it('shows its items, the first one selected', async () => {
+    it('shows its items, the first one highlighted', async () => {
       const screen = await render(<Symbols />);
       await expect.element(screen.getByRole('listbox')).toBeVisible();
+      const first = screen.getByRole('option', { name: 'AAPL' });
+      await expect.element(first).toHaveAttribute('data-highlighted');
+      await expect.element(first).not.toHaveStyle({ backgroundColor: TRANSPARENT });
       await expect
-        .element(screen.getByRole('option', { name: 'AAPL' }))
-        .toHaveAttribute('aria-selected', 'true');
+        .element(screen.getByPlaceholder('Symbol'))
+        .toHaveAttribute('aria-activedescendant', first.element().id);
+    });
+
+    it('passes the typed text on to onValueChange', async () => {
+      const onValueChange = vi.fn<(value: string) => void>();
+      const screen = await render(<Symbols onValueChange={onValueChange} />);
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
+      expect(onValueChange.mock.lastCall?.[0]).toBe('ms');
+    });
+
+    it('leaves the typed text as it is after a pick', async () => {
+      const onRun = vi.fn<(id: string) => void>();
+      const onValueChange = vi.fn<(value: string) => void>();
+      const screen = await render(<Symbols onRun={onRun} onValueChange={onValueChange} />);
+      const input = screen.getByPlaceholder('Symbol');
+      await userEvent.fill(input, 'a');
+      onValueChange.mockClear();
+      await screen.getByRole('option', { name: 'NVDA' }).click();
+      expect(onRun).toHaveBeenCalledWith('NVDA');
+      expect(inputValue(input.element())).toBe('a');
+      await input.click();
+      await userEvent.keyboard('{Enter}');
+      expect(onRun).toHaveBeenCalledTimes(2);
+      expect(inputValue(input.element())).toBe('a');
+      expect(onValueChange).not.toHaveBeenCalled();
     });
   });
 
@@ -62,6 +141,9 @@ describe('command', () => {
       await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
       await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
       await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+      await expect
+        .element(screen.getByRole('option', { name: 'MSFT' }))
+        .toHaveAttribute('data-highlighted');
     });
 
     it('shows a focus ring around its field while it has the focus', async () => {
@@ -78,6 +160,27 @@ describe('command', () => {
     });
   });
 
+  describe('CommandList()', () => {
+    it('renders a flat list of items', async () => {
+      const screen = await render(
+        <Command items={['AAPL', 'MSFT']}>
+          <CommandInput placeholder='Symbol' />
+          <CommandList>
+            {(symbol: string) => (
+              <CommandItem key={symbol} value={symbol}>
+                {symbol}
+              </CommandItem>
+            )}
+          </CommandList>
+        </Command>,
+      );
+      await expect.element(screen.getByRole('option', { name: 'AAPL' })).toBeVisible();
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
+      await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+    });
+  });
+
   describe('CommandEmpty()', () => {
     it('shows while no item matches', async () => {
       const screen = await render(<Symbols />);
@@ -88,54 +191,78 @@ describe('command', () => {
   });
 
   describe('CommandItem()', () => {
-    it('is chosen with the arrow keys and Enter', async () => {
-      const onSelect = vi.fn<(value: string) => void>();
-      const screen = await render(<Symbols onSelect={onSelect} />);
+    it('is run with the arrow keys and Enter', async () => {
+      const onRun = vi.fn<(id: string) => void>();
+      const screen = await render(<Symbols onRun={onRun} />);
       await screen.getByPlaceholder('Symbol').click();
-      await expect
-        .element(screen.getByRole('option', { name: 'AAPL' }))
-        .toHaveAttribute('aria-selected', 'true');
       await userEvent.keyboard('{ArrowDown}');
       const second = screen.getByRole('option', { name: 'AMZN' });
-      await expect.element(second).toHaveAttribute('aria-selected', 'true');
-      // The selected item has the muted background, and the others none.
+      await expect.element(second).toHaveAttribute('data-highlighted');
+      // The highlighted item has the muted background, and the others none.
       await expect
         .element(screen.getByRole('option', { name: 'AAPL' }))
-        .toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' });
-      await expect.element(second).not.toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' });
+        .toHaveStyle({ backgroundColor: TRANSPARENT });
+      await expect.element(second).not.toHaveStyle({ backgroundColor: TRANSPARENT });
       await userEvent.keyboard('{Enter}');
-      expect(onSelect).toHaveBeenCalledWith('AMZN');
+      expect(onRun).toHaveBeenCalledWith('AMZN');
     });
 
-    it('is chosen with a click', async () => {
-      const onSelect = vi.fn<(value: string) => void>();
-      const screen = await render(<Symbols onSelect={onSelect} />);
+    it('is run with a click', async () => {
+      const onRun = vi.fn<(id: string) => void>();
+      const screen = await render(<Symbols onRun={onRun} />);
       await screen.getByRole('option', { name: 'NVDA' }).click();
-      expect(onSelect).toHaveBeenCalledWith('NVDA');
+      expect(onRun).toHaveBeenCalledWith('NVDA');
     });
 
-    it('is not chosen while disabled', async () => {
-      const onSelect = vi.fn<(value: string) => void>();
-      const screen = await render(<Symbols onSelect={onSelect} />);
+    it('is not run while disabled', async () => {
+      const onRun = vi.fn<(id: string) => void>();
+      const screen = await render(<Symbols onRun={onRun} />);
       const disabled = screen.getByRole('option', { name: /Settings/ });
       await expect.element(disabled).toHaveAttribute('aria-disabled', 'true');
       await disabled.click({ force: true });
-      expect(onSelect).not.toHaveBeenCalled();
+      expect(onRun).not.toHaveBeenCalled();
     });
   });
 
   describe('CommandGroup()', () => {
-    it('shows its heading over its items', async () => {
+    it('holds the items of its group', async () => {
       const screen = await render(<Symbols />);
-      await expect.element(screen.getByText('Stocks')).toBeVisible();
-      await expect.element(screen.getByRole('group', { name: 'Stocks' })).toBeInTheDocument();
+      const stocks = screen.getByRole('group', { name: 'Stocks' });
+      await expect.element(stocks.getByRole('option', { name: 'MSFT' })).toBeVisible();
+      await expect
+        .element(stocks.getByRole('option', { name: /Settings/ }))
+        .not.toBeInTheDocument();
+    });
+  });
+
+  describe('CommandGroupLabel()', () => {
+    it('shows over its group and names it', async () => {
+      const screen = await render(<Symbols />);
+      await expect.element(screen.getByText('Pages')).toBeVisible();
+      await expect.element(screen.getByRole('group', { name: 'Pages' })).toBeInTheDocument();
+    });
+  });
+
+  describe('CommandCollection()', () => {
+    it('renders the items of its group that match the search', async () => {
+      const screen = await render(<Symbols />);
+      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'n');
+      const stocks = screen.getByRole('group', { name: 'Stocks' });
+      await expect.element(stocks.getByRole('option', { name: 'AMZN' })).toBeVisible();
+      await expect.element(stocks.getByRole('option', { name: 'NVDA' })).toBeVisible();
+      await expect.element(stocks.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
     });
   });
 
   describe('CommandSeparator()', () => {
-    it('separates the groups', async () => {
+    it('draws a line between the groups', async () => {
       const screen = await render(<Symbols />);
-      await expect.element(screen.getByRole('separator')).toBeInTheDocument();
+      const separator = screen.container.querySelector('[data-slot="command-separator"]');
+      if (!(separator instanceof HTMLElement)) {
+        throw new Error('no separator');
+      }
+      expect(separator.getBoundingClientRect().height).toBe(1);
+      expect(getComputedStyle(separator).backgroundColor).not.toBe(TRANSPARENT);
     });
   });
 
@@ -148,18 +275,31 @@ describe('command', () => {
 
   describe('CommandDialog()', () => {
     it('shows a command in a dialog, named by its title', async () => {
+      const onRun = vi.fn<(page: string) => void>();
       const screen = await render(
         <CommandDialog open title='Go to'>
-          <Command>
+          <Command items={['Settings', 'Watch list']}>
             <CommandInput placeholder='Page' />
             <CommandList>
-              <CommandItem>Settings</CommandItem>
+              {(page: string) => (
+                <CommandItem
+                  key={page}
+                  value={page}
+                  onClick={() => {
+                    onRun(page);
+                  }}
+                >
+                  {page}
+                </CommandItem>
+              )}
             </CommandList>
           </Command>
         </CommandDialog>,
       );
       await expect.element(screen.getByRole('dialog', { name: 'Go to' })).toBeVisible();
-      await expect.element(screen.getByRole('option', { name: 'Settings' })).toBeVisible();
+      await expect.element(screen.getByPlaceholder('Page')).toHaveFocus();
+      await userEvent.keyboard('watch{Enter}');
+      expect(onRun).toHaveBeenCalledWith('Watch list');
     });
   });
 });

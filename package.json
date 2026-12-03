@@ -49,7 +49,6 @@
     "@mrzli-jslib/inspect": "link:.links/mrzli-jslib/inspect",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "cmdk": "1.1.1",
     "lucide-react": "1.84.0",
     "react-day-picker": "10.0.2",
     "tailwind-merge": "3.7.1",

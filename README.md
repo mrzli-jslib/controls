@@ -127,7 +127,7 @@ Radix uses `asChild`.
 
 Every component that renders an element takes a `className`, whose classes win
 over its own of the same kind. The roots `Dialog`, `Popover`, `Tooltip` and
-`TooltipProvider` render none.
+`TooltipProvider` render none, and neither does `CommandCollection`.
 
 ### `cn`
 
@@ -260,28 +260,65 @@ has the focus. A page puts one `TooltipProvider` around its controls, whose
 </TooltipProvider>
 ```
 
-### Command: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandShortcut`, `CommandSeparator`, `CommandDialog`
+### Command: `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandGroupLabel`, `CommandCollection`, `CommandItem`, `CommandShortcut`, `CommandSeparator`, `CommandDialog`
 
-A searchable list, cmdk's: what is typed in `CommandInput` filters the items,
-and the arrow keys and Enter choose one. `CommandItem` shows a check mark while
-`data-checked` is `true`. `CommandDialog` puts a command in a dialog, such as a
-command palette; its props are `CommandDialogProps`.
+A searchable list of commands, Base UI's autocomplete shown in place.
+`Command` takes the items as data, in `items`: a flat list, or groups that
+each hold their items in `items`. What is typed in `CommandInput` filters
+them, and `CommandList` renders those that match through its child, a
+function of an item or of a group. A `CommandGroup` takes its group's items
+and renders them through a `CommandCollection`, under its
+`CommandGroupLabel`. `CommandEmpty` shows while no item matches.
+
+An item matches by its text: the item itself when it is a string, its `label`
+when it is a `{ value, label }` object, or what `itemToStringValue` makes of
+it. The first item that matches is highlighted, and the arrow keys move the
+highlight. A click on a `CommandItem`, or Enter while it is highlighted, runs
+its `onClick`, and the typed text stays as it is. `CommandItem` shows a check
+mark while `data-checked` is `true`. `CommandDialog` puts a command in a
+dialog, such as a command palette. Their props are `CommandProps`, for a flat
+list, `CommandGroupedProps`, for groups, and `CommandDialogProps`.
 
 ```tsx
-<Command className='w-48'>
+const GROUPS = [
+  {
+    label: 'Stocks',
+    items: [
+      { value: 'aapl', label: 'AAPL' },
+      { value: 'msft', label: 'MSFT' },
+    ],
+  },
+  { label: 'Pages', items: [{ value: 'settings', label: 'Settings' }] },
+];
+
+<Command items={GROUPS} className='w-48'>
   <CommandInput placeholder='Symbol' />
+  <CommandEmpty>No such symbol</CommandEmpty>
   <CommandList>
-    <CommandEmpty>No such symbol</CommandEmpty>
-    <CommandGroup heading='Stocks'>
-      <CommandItem onSelect={open}>AAPL</CommandItem>
-      <CommandItem onSelect={open}>
-        Settings
-        <CommandShortcut>⌘S</CommandShortcut>
-      </CommandItem>
-    </CommandGroup>
-    <CommandSeparator />
+    {(group: Group, index: number) => (
+      <Fragment key={group.label}>
+        {index > 0 && <CommandSeparator />}
+        <CommandGroup items={group.items}>
+          <CommandGroupLabel>{group.label}</CommandGroupLabel>
+          <CommandCollection>
+            {(item: Item) => (
+              <CommandItem
+                key={item.value}
+                value={item}
+                onClick={() => {
+                  open(item.value);
+                }}
+              >
+                {item.label}
+                {item.value === 'settings' && <CommandShortcut>⌘S</CommandShortcut>}
+              </CommandItem>
+            )}
+          </CommandCollection>
+        </CommandGroup>
+      </Fragment>
+    )}
   </CommandList>
-</Command>
+</Command>;
 ```
 
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
