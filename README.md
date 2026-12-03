@@ -361,8 +361,8 @@ the caller keeps it, with `onValueChange` and `onInputValueChange`. While the
 typed text is still the picked item's label, such as when the popup opens on
 a picked item, every item shows. Otherwise an item shows when its label
 contains the typed text, unless `filter` gives a rule of its own.
-`autoHighlight` highlights the first item that shows. `disabled` disables the
-whole field, with its buttons.
+`autoHighlight` highlights the first item that matches while the user types.
+`disabled` disables the whole field, with its buttons.
 
 `ComboboxInput` is the field, with a button at its end that opens the popup
 unless `showTrigger` is `false`, and, with `showClear`, Base UI's button that

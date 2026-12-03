@@ -170,7 +170,7 @@ export interface ComboboxInputProps extends Omit<
    * end, while Base UI shows it, `false` when left out.
    */
   readonly showClear?: boolean;
-  /** More content of the field's box, after the input and its buttons. */
+  /** More content of the field's box, shown between the input and its buttons. */
   readonly children?: ReactNode;
 }
 

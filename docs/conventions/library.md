@@ -34,9 +34,9 @@ when it moves onto the library.
   component file export only components.
 - A shadcn component that the controls use as parts, rather than one the
   library exports, is in `src/ui/` too and stays internal, such as
-  `src/ui/input-group.tsx`, whose box, addons, button and input the fields
-  of the command and the combobox share. It shows its focus ring while the
-  input in it has the focus, whatever the input's `data-slot`.
+  `src/ui/input-group.tsx`, whose box and addon the fields of the command
+  and the combobox share, and whose button and input the combobox's field
+  uses.
 - The generic controls built on them are in `src/`, and a control with helpers
   of its own in a folder, such as `src/date/`.
 - `src/date/date-adapter.ts` is the only file that converts between
@@ -147,7 +147,8 @@ The parts differ from shadcn's in these ways:
   so that assistive technology reads out its text when it shows, so it has no
   padding while it is empty. shadcn's hides it while the popup has items.
 - `ComboboxContent` is as wide as its anchor, the field or the box of the
-  chips, where shadcn's is 28 px wider than the field.
+  chips, where shadcn's is 28 px wider than its anchor, which in shadcn's is
+  the input alone, since shadcn's box is not Base UI's input group.
 - A highlighted item has the theme's accent colors, as shadcn's has, so the
   theme has `--accent` and `--accent-foreground`.
 - shadcn's `useComboboxAnchor` is left out, since it only renames `useRef`:
