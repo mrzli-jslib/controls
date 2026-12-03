@@ -1,0 +1,83 @@
+# Queue: the rest of shadcn's controls built only on Base UI
+
+Agreed by the owner on 2026-12-03 ("start with CN11a"): add shadcn's
+remaining controls that need no package beyond Base UI, in batches, one
+after another, since each batch changes the shared index, README and docs.
+This is the first part of backlog item 1. The controls that need another
+package (carousel, chart, input OTP, resizable, Sonner, and the chat pieces
+that use `@shadcn/react`) wait for a decision each.
+
+Every batch follows the library's rules (`AGENTS.md`, `docs/`): fetch the
+Base UI variant into `vendor/shadcn/` as `docs/conventions/react/shadcn.md`
+says; adapt it into `src/ui/` in the square, dense look and the theme;
+Base UI parts and `StyledProps`; argument checks as "Checking props" says;
+exports, stories, component tests, one README example per control, and
+`docs/conventions/library.md`'s notes on how it differs from shadcn's. Each
+control is generic, as shadcn defines it: no consumer shapes it ("Which
+controls it adds"). Only behavior Base UI documents. No Radix, `cmdk` or
+other package beyond Base UI: `bun pm ls --all` lists none. A registry item
+that turns out to need another package, or that has no component in the
+Base UI variant, is left out and reported.
+
+Branch: each batch works in its own worktree of `controls`, from the tip of
+the branch `more-controls`, which collects the reviewed batches; merging
+`more-controls` into `master` waits for the owner's word.
+
+Review: a fresh agent on Opus reviews each batch; blocking and major
+findings are fixed on Opus before the batch joins `more-controls`.
+
+## 1. Display basics
+
+Separator, label, kbd, badge, skeleton, spinner, aspect ratio, card, alert.
+
+Model: Sonnet (small display controls); review on Opus.
+
+Status: in progress. Times: started 2026-12-03 21:45.
+
+## 2. Simple inputs
+
+Switch, radio group, slider, toggle, toggle group, progress.
+
+Model: Sonnet; review on Opus. Depends on item 1. Status: agreed.
+
+## 3. Form layout
+
+Input group (public, replacing the internal `src/ui/input-group.tsx` that
+`Command` and `Combobox` use), field, form (if the Base UI variant has a
+component), button group, item, empty, avatar.
+
+Model: Sonnet; review on Opus. Depends on item 2. Status: agreed.
+
+## 4. Overlays
+
+Alert dialog, sheet, drawer, hover card, collapsible, accordion, toast
+(shadcn's Base UI toast, not Sonner).
+
+Model: Opus (overlays whose behavior must rest on Base UI's documented
+API); review on Opus. Depends on item 3. Status: agreed.
+
+## 5. Menus
+
+Select, dropdown menu, context menu, menubar, navigation menu.
+
+Model: Opus; review on Opus. Depends on item 4. Status: agreed.
+
+## 6. Navigation and scrolling
+
+Tabs, breadcrumb, pagination, scroll area.
+
+Model: Sonnet; review on Opus. Depends on item 5. Status: agreed.
+
+## 7. Sidebar and direction
+
+Sidebar (with its mobile hook) and direction.
+
+Model: Opus (a large composite); review on Opus. Depends on item 6.
+Status: agreed.
+
+## 8. Chat pieces without extra packages
+
+Message, bubble, attachment, marker, trace, code block (left out if its
+highlighting needs another package).
+
+Model: Sonnet; review on Opus. Depends on item 7. Status: agreed.
