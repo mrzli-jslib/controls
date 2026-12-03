@@ -205,4 +205,5 @@ replaces those it extends. `.meta`'s `docs/libraries.md` gets the same
 paragraph (`.meta`'s queue `library-requests.md`, item 3).
 
 Model: Haiku (a decided README paragraph); review on Opus. Depends on item
-11 (both change the README). Status: in progress (started 00:20).
+11 (both change the README). Status: in `master` (`81b6486`). Times: started
+00:20; implementer and its review about 4 min.
