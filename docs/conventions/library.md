@@ -327,6 +327,24 @@ These controls differ from shadcn's in these ways:
   which read the height from other libraries' variables, and puts Base UI's
   height classes on the box inside the panel, which lacks the data attributes
   that they match.
+- The toast is shadcn's Base UI toast, not Sonner. Its classes rest on the CSS
+  variables and data attributes that Base UI documents for its toast. It has
+  a border in the theme's color, the button's focus ring, 2 px where shadcn's
+  is 3 px, a padding of 12 px and a gap of 8 px in its content, where
+  shadcn's are 16 px and 12 px, and a gap of 8 px between spread-out toasts,
+  where shadcn's is 12 px. `ToastAction` and `ToastClose` take the `variant`
+  and `size` of their `Button` and give a caller's `className` to it, as
+  `AlertDialogCancel` does, where shadcn's take a `render` prop and give the
+  `className` to Base UI's part. The `Toaster`'s list renders a toast's
+  title, description and action only when the toast has them, rather than
+  rest on Base UI's parts rendering nothing for a toast without them, which
+  its docs don't say. The library leaves out shadcn's `toast`, a manager that
+  the module creates at import, which its `Toaster` uses unless given
+  another: an app creates its own with `createToastManager`, near its entry
+  point, and gives it to the `Toaster`, or uses `useToastManager` inside it.
+  `createToastManager` and `useToastManager` are Base UI's, in a file of
+  their own, and generic in the toasts' `data`, whose type is `object` when
+  left out, where Base UI's is `any`.
 
 ## The command
 

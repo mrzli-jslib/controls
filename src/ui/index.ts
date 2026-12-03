@@ -195,6 +195,19 @@ export {
   TableRow,
 } from './table';
 export { Textarea } from './textarea';
+export {
+  Toast,
+  ToastAction,
+  ToastClose,
+  ToastContent,
+  ToastDescription,
+  Toaster,
+  ToastPortal,
+  ToastProvider,
+  ToastTitle,
+  ToastViewport,
+} from './toast';
+export { createToastManager, useToastManager } from './toast-manager';
 export { Toggle } from './toggle';
 export { ToggleGroup, ToggleGroupItem } from './toggle-group';
 export { TOGGLE_SIZES, TOGGLE_VARIANTS, toggleVariants } from './toggle-variants';
@@ -238,6 +251,7 @@ export type { SliderProps } from './slider';
 export type { SwitchProps } from './switch';
 export type { SwitchSize } from './switch-sizes';
 export type { TableProps } from './table';
+export type { ToastActionProps, ToastCloseProps } from './toast';
 export type { ToggleGroupItemProps, ToggleGroupProps } from './toggle-group';
 export type { ToggleProps } from './toggle';
 export type { ToggleSize, ToggleVariant, ToggleVariantsOptions } from './toggle-variants';

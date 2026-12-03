@@ -154,9 +154,9 @@ Radix uses `asChild`.
 
 Every component that renders an element takes a `className`, whose classes win
 over its own of the same kind. The roots `AlertDialog`, `Combobox`, `Dialog`,
-`Drawer`, `HoverCard`, `Popover`, `Sheet`, `Tooltip` and `TooltipProvider`
-render none, and neither do `ComboboxValue`, `ComboboxCollection` and
-`CommandCollection`.
+`Drawer`, `HoverCard`, `Popover`, `Sheet`, `Toaster`, `ToastProvider`,
+`Tooltip` and `TooltipProvider` render none, and neither do `ComboboxValue`,
+`ComboboxCollection` and `CommandCollection`.
 
 ### `cn`
 
@@ -758,6 +758,34 @@ type is `AlertVariant`.
     <Button size='xs'>Retry</Button>
   </AlertAction>
 </Alert>
+```
+
+### Toast: `Toaster`, `createToastManager`, `useToastManager`, `ToastProvider`, `ToastPortal`, `ToastViewport`, `Toast`, `ToastContent`, `ToastTitle`, `ToastDescription`, `ToastAction`, `ToastClose`
+
+Base UI's toast: short messages that show at the bottom of the page, at its
+bottom right on a screen at least 640 px wide, stack, and close after their
+`timeout`, 5 s when left out. `Toaster` goes
+around the app and shows each toast with an icon for its `type` (`'success'`,
+`'info'`, `'warning'`, `'error'` or `'loading'`), its `title` and
+`description`, a button for its `actionProps` when it has them, and a close
+button. A component inside it shows a toast with `useToastManager().add`.
+Code outside React's tree shows one with the `add` of a manager from
+`createToastManager`, given to the `Toaster` as its `toastManager`; the
+library has no manager of its own. `ToastProvider`, `ToastPortal`,
+`ToastViewport` and the parts of a toast build a toaster of another layout.
+`ToastAction` and `ToastClose` take the `variant` and `size` of their `Button`
+(their props are `ToastActionProps` and `ToastCloseProps`).
+
+```tsx
+const toasts = createToastManager();
+
+<Toaster toastManager={toasts}>{app}</Toaster>;
+
+toasts.add({
+  title: 'Deleted the list',
+  type: 'success',
+  actionProps: { children: 'Undo', onClick: restore },
+});
 ```
 
 ### Progress: `Progress`, `ProgressLabel`, `ProgressValue`, `ProgressTrack`, `ProgressIndicator`
