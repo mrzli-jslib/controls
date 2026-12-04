@@ -431,6 +431,29 @@ and `:disabled`.
   the trigger's icon part with Radix's indicator classes, which Base UI's
   attributes never match.
 
+## Navigation and scrolling
+
+These controls differ from shadcn's in these ways:
+
+- `Tabs` passes its `orientation` on to Base UI's root, which shadcn's does
+  not, so that vertical tabs are vertical for the arrow keys too, and
+  `aria-orientation`. Its list is 28 px tall with a padding of 2 px, where
+  shadcn's are 32 px and 3 px; a
+  vertical list's triggers have a padding of 4 px above and below, where
+  shadcn's is 5 px. The list's looks and the directions are the lists
+  `TABS_LIST_VARIANTS` and `TABS_ORIENTATIONS`, with `tabsListVariants` for the
+  list's classes, as the button's are. The classes that depend on the tabs'
+  direction, or on the list's look, are chosen in code from the `orientation`
+  and `variant` props, through contexts, so that a caller's classes win, where
+  shadcn's match the data attributes of the tabs and of the list, which win
+  over a caller's class. The line below the active tab of the line look stands
+  at the edge of the list, 3 px below the trigger, and at its side, 3 px
+  beside it, in vertical tabs, since the list's padding is smaller. A trigger
+  has the button's focus ring, 2 px where shadcn's is 3 px, without shadcn's
+  outline, and matches Base UI's `data-active` and `data-disabled`, where
+  shadcn's also has `disabled:` and `aria-disabled:` classes. Its corners follow
+  the theme's radius, as the list's do.
+
 ## The command
 
 shadcn's command is built on cmdk. The library's `Command` is built on Base

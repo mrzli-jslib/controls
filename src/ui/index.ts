@@ -269,6 +269,8 @@ export {
   TableHeader,
   TableRow,
 } from './table';
+export { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
+export { TABS_LIST_VARIANTS, TABS_ORIENTATIONS, tabsListVariants } from './tabs-list-variants';
 export { Textarea } from './textarea';
 export {
   Toast,
@@ -346,6 +348,12 @@ export type { SliderProps } from './slider';
 export type { SwitchProps } from './switch';
 export type { SwitchSize } from './switch-sizes';
 export type { TableProps } from './table';
+export type { TabsListProps } from './tabs';
+export type {
+  TabsListVariant,
+  TabsListVariantsOptions,
+  TabsOrientation,
+} from './tabs-list-variants';
 export type { ToastActionProps, ToastCloseProps } from './toast';
 export type { ToggleGroupItemProps, ToggleGroupProps } from './toggle-group';
 export type { ToggleProps } from './toggle';

@@ -793,6 +793,28 @@ trigger, for a link in the list that should look like one.
 </NavigationMenu>
 ```
 
+### Tabs: `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `tabsListVariants`, `TABS_LIST_VARIANTS`, `TABS_ORIENTATIONS`
+
+Base UI's tabs: a `TabsList` of `TabsTrigger`s, each showing the `TabsContent`
+with the same `value` while it is the active tab, and the arrow keys move
+between the triggers. `Tabs` takes the props of Base UI's root, such as
+`value`, `defaultValue` (the first tab's when left out), `onValueChange` and
+`orientation`, `'horizontal'` or `'vertical'`. A `TabsList` is a muted box
+(`variant='default'`) or tabs on the page with a line below the active one
+(`variant='line'`), 28 px tall; `tabsListVariants()` returns its classes. Its
+props are `TabsListProps`.
+
+```tsx
+<Tabs defaultValue='chart'>
+  <TabsList>
+    <TabsTrigger value='chart'>Chart</TabsTrigger>
+    <TabsTrigger value='table'>Table</TabsTrigger>
+  </TabsList>
+  <TabsContent value='chart'>The chart.</TabsContent>
+  <TabsContent value='table'>The table.</TabsContent>
+</Tabs>
+```
+
 ### `Separator`
 
 Base UI's separator, a line 1 px thick in the border color: horizontal and as
