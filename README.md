@@ -958,6 +958,23 @@ is not a positive, finite number. Its props are `AspectRatioProps`.
 </AspectRatio>
 ```
 
+### `ScrollArea`
+
+Base UI's scroll area: a box whose content scrolls when it is larger than the
+box, with scrollbars of its own, 8 px wide, which look the same in every
+browser. A scrollbar is there only while the content overflows in its
+direction. Give the box a size through `className`. The viewport takes the
+keyboard focus, which a ring shows, so the keyboard can scroll it.
+
+```tsx
+<ScrollArea className='h-48 w-64 border border-border'>
+  <ul className='p-2'>
+    <li>AAPL</li>
+    <li>MSFT</li>
+  </ul>
+</ScrollArea>
+```
+
 ### Collapsible: `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`
 
 Base UI's collapsible: content that its trigger shows and hides. It is open

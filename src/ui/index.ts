@@ -247,6 +247,7 @@ export {
   ProgressValue,
 } from './progress';
 export { RadioGroup, RadioGroupItem } from './radio-group';
+export { ScrollArea } from './scroll-area';
 export {
   Select,
   SelectContent,

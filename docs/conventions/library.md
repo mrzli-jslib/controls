@@ -476,6 +476,18 @@ These controls differ from shadcn's in these ways:
   an anchor has content, since its children come through the props. The icons
   are Lucide's `ChevronLeft`, `ChevronRight` and `Ellipsis`, as the
   breadcrumb's.
+- `ScrollArea` has scrollbars 8 px wide, where shadcn's are 10 px, a thumb
+  whose corner follows the theme's radius, where shadcn's is `rounded-full`,
+  and the button's focus ring on its viewport, 2 px where shadcn's is 3 px. A
+  scrollbar takes its size classes from its orientation, in code, where
+  shadcn's match `data-horizontal` and `data-vertical`. `ScrollArea` renders a
+  vertical and a horizontal scrollbar, which Base UI keeps in the page only
+  while the viewport overflows in their direction, as its `keepMounted` prop
+  documents, and its children in Base UI's content part, as Base UI's
+  examples have it. shadcn's renders the vertical scrollbar, and a horizontal
+  one is a `ScrollBar` among the children. So content that overflows sideways
+  gets a bar without the caller adding one, and shadcn's `ScrollBar` is
+  internal: a caller cannot style a scrollbar or keep it in the page.
 
 ## The command
 

@@ -240,6 +240,7 @@ export {
   ProgressValue,
   RadioGroup,
   RadioGroupItem,
+  ScrollArea,
   Select,
   SelectContent,
   SelectGroup,
