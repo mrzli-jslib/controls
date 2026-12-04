@@ -410,6 +410,26 @@ and `:disabled`.
   start, as shadcn's do, 16 px for both, show other icons at 14 px, as
   shadcn's radio item does, where shadcn's checkbox item leaves them at
   Lucide's 24 px, and take no `inset`, which in shadcn's changes nothing.
+- `NavigationMenu` is generic in its items' values, as Base UI's is. Its
+  trigger is 28 px tall, as a button is, with a padding of 8 px at its sides,
+  where shadcn's are 36 px and 10 px; `navigationMenuTriggerStyle()` returns
+  its classes and takes no arguments, where shadcn's, made with `cva`, also
+  takes a `className`. A trigger shows its open content through
+  `data-popup-open` and dims through `data-disabled`, where shadcn's also
+  matches `data-open` and `:disabled`, and a link is the current page through
+  Base UI's `data-active`, where shadcn's matches Radix's
+  `data-active='true'`. The content slides in from the side of the trigger it
+  comes from through Base UI's `data-activation-direction`, whose variants
+  shadcn's writes in a form that Tailwind doesn't read, and leaves out
+  shadcn's classes for Radix's `data-motion` and for a `data-viewport` that
+  Base UI never sets. The popup's positioner holds a strip across the 8 px gap
+  above it, as Base UI's examples have it, so that the pointer stays over the
+  menu on its way from a trigger to the popup, where shadcn's gives the strip
+  offsets but no height or absolute position, so it has none. The positioner
+  is internal, since `NavigationMenu` renders it, where shadcn exports it too.
+  shadcn's `NavigationMenuIndicator` is left out: its Base UI variant renders
+  the trigger's icon part with Radix's indicator classes, which Base UI's
+  attributes never match.
 
 ## The command
 

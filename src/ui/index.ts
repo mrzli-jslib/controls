@@ -205,6 +205,15 @@ export {
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
 export { NATIVE_SELECT_SIZES } from './native-select-sizes';
 export {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from './navigation-menu';
+export { navigationMenuTriggerStyle } from './navigation-menu-trigger-style';
+export {
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -327,6 +336,7 @@ export type { ItemMediaVariant, ItemSize, ItemVariant } from './item-variants';
 export type { MenuItemVariant } from './menu-item-variants';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
+export type { NavigationMenuProps } from './navigation-menu';
 export type { PopoverContentProps } from './popover';
 export type { SelectContentProps, SelectTriggerProps } from './select';
 export type { SelectSize } from './select-sizes';

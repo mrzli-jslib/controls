@@ -754,6 +754,45 @@ a `MenubarRadioItem` have their check mark at their start and take no
 </Menubar>
 ```
 
+### Navigation menu: `NavigationMenu`, `NavigationMenuList`, `NavigationMenuItem`, `NavigationMenuTrigger`, `NavigationMenuContent`, `NavigationMenuLink`, `navigationMenuTriggerStyle`
+
+Base UI's navigation menu: a `<nav>` with a `NavigationMenuList` of
+`NavigationMenuItem`s, each a `NavigationMenuTrigger` that opens its
+`NavigationMenuContent` while the pointer rests on it or after a click on it,
+or a `NavigationMenuLink`. The contents show in one popup below the triggers,
+which changes its size to that of each content, aligned with the trigger's
+start unless `align` says otherwise. `NavigationMenu` takes the props of Base
+UI's root, such as `value`, the value of the item whose content is open, and
+`onValueChange`; its props are `NavigationMenuProps`. A link with `active` is
+the current page, and its `render` prop renders it as another element, such
+as a router's link. `navigationMenuTriggerStyle()` returns the classes of a
+trigger, for a link in the list that should look like one.
+
+```tsx
+<NavigationMenu>
+  <NavigationMenuList>
+    <NavigationMenuItem>
+      <NavigationMenuTrigger>Markets</NavigationMenuTrigger>
+      <NavigationMenuContent>
+        <ul className='grid w-72 grid-cols-2'>
+          <li>
+            <NavigationMenuLink href='/stocks'>Stocks</NavigationMenuLink>
+          </li>
+          <li>
+            <NavigationMenuLink href='/etfs'>ETFs</NavigationMenuLink>
+          </li>
+        </ul>
+      </NavigationMenuContent>
+    </NavigationMenuItem>
+    <NavigationMenuItem>
+      <NavigationMenuLink href='/docs' className={navigationMenuTriggerStyle()}>
+        Docs
+      </NavigationMenuLink>
+    </NavigationMenuItem>
+  </NavigationMenuList>
+</NavigationMenu>
+```
+
 ### `Separator`
 
 Base UI's separator, a line 1 px thick in the border color: horizontal and as
