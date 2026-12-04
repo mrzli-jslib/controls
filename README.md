@@ -1031,13 +1031,14 @@ of the two. It throws when `value` is neither a `Temporal.PlainDate` nor
 `undefined`, `text` is not a string or `max` is before `min`. Its props are
 `DateFieldProps`.
 
-Esc closes the field's calendar when it is open. Otherwise it calls `onCancel`
-and leaves the field. The field has typed text to drop while its text differs
-from `value`'s `YYYY-MM-DD`, or from `''` while there is no day, also after the
-user leaves the field and comes back to it. An Esc that closes the calendar or
-drops typed text doesn't reach an enclosing dialog, or another Base UI popup,
-so the dialog stays open. The next Esc, with nothing left to undo, closes the
-dialog. The app needs nothing around the field for this.
+Esc closes the field's calendar when it is open. Otherwise it calls `onCancel`,
+where the page puts back `value`'s `YYYY-MM-DD`, or `''` while there is no
+day, and leaves the field. The field has typed text to drop while its text
+differs from that text, also after the user leaves the field and comes back to
+it. An Esc that closes the calendar or drops typed text doesn't reach an
+enclosing dialog, or another Base UI popup, so the dialog stays open. The next
+Esc, with nothing left to undo, closes the dialog. The app needs nothing around
+the field for this.
 
 `parseDayOrUndefined` reads a day typed as `YYYY-MM-DD`, and gives `undefined`
 for any other text or a day that does not exist. `clampDay` brings a day within

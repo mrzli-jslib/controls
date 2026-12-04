@@ -17,7 +17,7 @@ import { checkDayRange, checkOptionalDay, clampDay } from './days';
  *   value: day,
  *   text,
  *   onTextChange: setText,
- *   onCommit: go,
+ *   onCommit: () => { go(parseDayOrUndefined(text.trim())); },
  *   onCancel: () => { setText(day.toString()); },
  *   min: Temporal.PlainDate.from('2020-01-01'),
  *   max: Temporal.PlainDate.from('2024-12-31'),
@@ -42,7 +42,7 @@ export interface DateFieldProps {
   readonly onTextChange: (text: string) => void;
   /** Called on Enter, or when the field loses the focus: the text typed applies. */
   readonly onCommit: () => void;
-  /** Called on Esc while the calendar is closed: the text typed is dropped, and the field loses the focus without `onCommit`. */
+  /** Called on Esc while the calendar is closed: the page drops the text typed and puts back `value`'s `YYYY-MM-DD`, or `''` for none, and the field loses the focus without `onCommit`. */
   readonly onCancel: () => void;
   /** The first day that the calendar offers. */
   readonly min: Temporal.PlainDate;

@@ -159,30 +159,37 @@ describe('days', () => {
   });
 
   describe('checkOptionalDay()', () => {
-    it('takes a day', () => {
-      const call = () => {
-        checkOptionalDay(Temporal.PlainDate.from('2020-01-02'), 'value');
-      };
-      expect(call).not.toThrow();
+    describe('valid', () => {
+      interface Example {
+        readonly description: string;
+        readonly input: Temporal.PlainDate | undefined;
+      }
+      const EXAMPLES: readonly Example[] = [
+        { description: 'takes a day', input: Temporal.PlainDate.from('2020-01-02') },
+        { description: 'takes undefined', input: undefined },
+      ];
+      for (const { description, input } of EXAMPLES) {
+        it(description, () => {
+          const call = () => {
+            checkOptionalDay(input, 'value');
+          };
+          expect(call).not.toThrow();
+        });
+      }
     });
 
-    it('takes undefined', () => {
-      const call = () => {
-        checkOptionalDay(undefined, 'value');
-      };
-      expect(call).not.toThrow();
-    });
-
-    it('rejects a value that is neither', () => {
-      const call = () => {
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-        checkOptionalDay('2020-01-02' as unknown as Temporal.PlainDate, 'value');
-      };
-      expect(call).toThrow(
-        new Error(
-          `'value' must be a Temporal.PlainDate of @js-temporal/polyfill or undefined, got "2020-01-02"`,
-        ),
-      );
+    describe('throws', () => {
+      it('rejects a value that is neither', () => {
+        const call = () => {
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          checkOptionalDay('2020-01-02' as unknown as Temporal.PlainDate, 'value');
+        };
+        expect(call).toThrow(
+          new Error(
+            `'value' must be a Temporal.PlainDate of @js-temporal/polyfill or undefined, got "2020-01-02"`,
+          ),
+        );
+      });
     });
   });
 });
