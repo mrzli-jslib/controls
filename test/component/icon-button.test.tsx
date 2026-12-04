@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 
 import { IconButton } from '../../src/icon-button';
+import { themeColor } from './theme-color';
 
 describe('icon-button', () => {
   describe('IconButton()', () => {
@@ -57,11 +58,11 @@ describe('icon-button', () => {
       );
       const danger = screen.getByRole('button', { name: 'Delete' });
       const plain = screen.getByRole('button', { name: 'Rename' });
+      // The color eases in, so it is the hover color once the transition ends.
       await danger.hover();
-      const dangerColor = getComputedStyle(danger.element()).color;
+      await expect.element(danger).toHaveStyle({ color: themeColor('--destructive') });
       await plain.hover();
-      const plainColor = getComputedStyle(plain.element()).color;
-      expect(dangerColor).not.toBe(plainColor);
+      await expect.element(plain).toHaveStyle({ color: themeColor('--foreground') });
     });
 
     it('calls onClick on a click', async () => {
