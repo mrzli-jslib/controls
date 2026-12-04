@@ -5,7 +5,7 @@ import { expect, fn } from 'storybook/test';
 import { ToggleGroup, ToggleGroupItem } from '../../src';
 
 const meta: Meta<typeof ToggleGroup> = {
-  title: 'Actions/ToggleGroup',
+  title: 'Actions/Toggle group',
   component: ToggleGroup,
   args: { 'aria-label': 'Text style', multiple: true, onValueChange: fn() },
   render: (args) => (
