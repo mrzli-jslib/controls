@@ -1025,20 +1025,18 @@ one it last committed, as `value` (`undefined` for none), and its text, as
 `text`. It decides what Enter or leaving the field (`onCommit`) does with the
 text, such as setting the day from a text that is a day, and keeping a text
 that is not, so that the user sees it. A day picked in the calendar comes as
-`onPick`. The calendar opens on `value`, or on `max`
-while there is none, and a `value` outside `min` and `max` shows as the nearer
+`onPick`. The calendar opens on `value`, or on `max` while there is none, and a `value` outside `min` and `max` shows as the nearer
 of the two. It throws when `value` is neither a `Temporal.PlainDate` nor
 `undefined`, `text` is not a string or `max` is before `min`. Its props are
 `DateFieldProps`.
 
-Esc closes the field's calendar when it is open. Otherwise it calls
-`onTextChange` with `value`'s `YYYY-MM-DD`, or `''` while there is no day, as
-for any edit, so the page stays the owner of the text and does not repeat the
-reset. The field then leaves the input without `onCommit`. `onCancel` is
-optional: it says that Esc cancelled, for what else the page wants then, such as
-moving the focus. The field has typed text to drop while its text
-differs from that text, also after the user leaves the field and comes back to
-it. An Esc that closes the calendar or drops typed text doesn't reach an
+Esc closes the field's calendar when it is open. Otherwise the field has typed
+text to drop while its text differs from `value`'s `YYYY-MM-DD`, or `''` while
+there is no day, also after the user leaves the field and comes back to it. It
+then calls `onTextChange` with that text, as for any edit, so the page stays the
+owner of the text and does not repeat the reset. The field leaves the input
+without `onCommit`, and calls `onCancel`, which is optional, for what else the
+page wants on an Esc, such as moving the focus. it. An Esc that closes the calendar or drops typed text doesn't reach an
 enclosing dialog, or another Base UI popup, so the dialog stays open. The next
 Esc, with nothing left to undo, closes the dialog. The app needs nothing around
 the field for this.

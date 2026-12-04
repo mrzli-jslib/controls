@@ -42,11 +42,11 @@ export interface DateFieldProps {
   /** Called on Enter, or when the field loses the focus: the text typed applies. */
   readonly onCommit: () => void;
   /**
-   * Called on Esc that drops the typed text, after the field has put back
-   * `value`'s `YYYY-MM-DD`, or `''` for none, through `onTextChange`, for
-   * anything else the page wants to do on a cancel, such as moving the focus.
-   * The field loses the focus without `onCommit`. Left out, the page does
-   * nothing more.
+   * Called on Esc while the calendar is closed, after the field has called
+   * `onTextChange` with `value`'s `YYYY-MM-DD`, or `''` for none, when the text
+   * differed. For anything else the page wants to do on a cancel, such as
+   * moving the focus. The field loses the focus without `onCommit`. Left out,
+   * the page does nothing more.
    */
   readonly onCancel?: () => void;
   /** The first day that the calendar offers. */
@@ -84,13 +84,13 @@ function escapeAction(calendarOpen: boolean, text: string, valueText: string): E
  * the committed day, `value`, or on `max` while there is none, with its months
  * and years in dropdowns, the days before `min` and after `max` disabled. The
  * field keeps neither its day nor its text: the page holds them, as `value`
- * and `text`, and decides what a commit does with them. Esc closes the calendar
- * when it is open. Otherwise, when the text differs from the committed day's,
- * it drops the typing: it calls `onTextChange` with the committed day's text,
- * as for any edit, then `onCancel` when given, and the input loses the focus
- * without a commit. It reaches an enclosing
- * popup, such as a dialog, only when it has nothing to undo: the calendar is
- * closed and the text is the committed day's.
+ * and `text`, and decides what a commit does with them. Esc closes the
+ * calendar when it is open. Otherwise, when the text differs from the committed
+ * day's, it drops the typing: it calls `onTextChange` with the committed day's
+ * text, as for any edit. Then it calls `onCancel` when given, and the input
+ * loses the focus without a commit. Esc reaches an enclosing popup, such as a
+ * dialog, only when it has nothing to undo: the calendar is closed and the text
+ * is the committed day's.
  *
  * @param props The field's props.
  * @returns The field.
@@ -207,7 +207,9 @@ export function DateField({
                 return;
               }
               cancelling.current = true;
-              onTextChange(valueText);
+              if (action === 'drop-typing') {
+                onTextChange(valueText);
+              }
               onCancel?.();
               event.currentTarget.blur();
             }}

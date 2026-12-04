@@ -123,7 +123,7 @@ describe('date-field', () => {
       await expect.element(input).not.toHaveFocus();
     });
 
-    it("puts the day's text back through onTextChange on Esc, with no reset in onCancel", async () => {
+    it("puts the day's text back through onTextChange on Esc, with onCancel left out", async () => {
       const texts: string[] = [];
       function Page(): ReactNode {
         const [text, setText] = useState('2017-06-09');
@@ -373,7 +373,6 @@ describe('date-field', () => {
             text='2017-06-09'
             onTextChange={() => {}}
             onCommit={() => {}}
-            onCancel={() => {}}
             min={Temporal.PlainDate.from('2017-05-01')}
             max={Temporal.PlainDate.from('2017-06-20')}
             onPick={() => {}}
@@ -397,7 +396,6 @@ describe('date-field', () => {
             text={20_170_609 as unknown as string}
             onTextChange={() => {}}
             onCommit={() => {}}
-            onCancel={() => {}}
             min={Temporal.PlainDate.from('2017-05-01')}
             max={Temporal.PlainDate.from('2017-06-20')}
             onPick={() => {}}
@@ -416,7 +414,6 @@ describe('date-field', () => {
             text=''
             onTextChange={() => {}}
             onCommit={() => {}}
-            onCancel={() => {}}
             min={Temporal.PlainDate.from('2017-06-20')}
             max={Temporal.PlainDate.from('2017-05-01')}
             onPick={() => {}}
