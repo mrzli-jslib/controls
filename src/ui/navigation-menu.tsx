@@ -8,7 +8,8 @@ import type { StyledProps } from './styled-props';
 
 // Adapted from shadcn's navigation menu (base-mira), fetched 2026-12-04. Its
 // trigger is 28 px tall, as a button is, where shadcn's is 36 px, with a
-// padding of 8 px at its sides, where shadcn's is 10 px. Its parts match the
+// padding of 4 px above and below and 8 px at its sides, where shadcn's are
+// 6 px and 10 px. Its parts match the
 // data attributes that Base UI documents: a trigger shows its open content
 // through data-popup-open and dims through data-disabled, where shadcn's also
 // matches data-open and :disabled, and a link is the current page through

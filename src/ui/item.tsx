@@ -16,12 +16,12 @@ import { Separator } from './separator';
 // Adapted from shadcn's item (base-mira), fetched 2026-12-03, with less padding
 // and smaller gaps. Its looks and sizes are listed in item-variants.ts. Its
 // focus ring is the button's, 2 px where shadcn's is 3 px, and its corners
-// follow the theme's radius. A group has no role='list', which shadcn's sets
-// without list items in it, and Oxlint prefers a tag to that role. The parts
-// that follow the item's size take it from a context, and the group's gap
-// follows its items' size through a variable, so that a caller's class wins,
-// where shadcn's classes match data-size, which wins over a caller's class,
-// and its group matches the data-size of anything in it.
+// follow the theme's radius. A group has no role='list', which shadcn's sets: a
+// list holds list items, and the group's items are not. The parts that follow
+// the item's size take it from a context, and the group's gap follows its
+// items' size through a variable, so that a caller's class wins, where shadcn's
+// classes match data-size, which wins over a caller's class, and its group
+// matches the data-size of anything in it.
 
 // The size of the Item around a part.
 const ItemSizeContext = createContext<ItemSize>('default');

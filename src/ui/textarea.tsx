@@ -2,8 +2,8 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '../cn';
 
-// Adapted from shadcn's textarea (base-mira), fetched 2026-12-03. The corners
-// follow the theme's radius.
+// Adapted from shadcn's textarea (base-mira), fetched 2026-12-03, with less
+// padding. The corners follow the theme's radius.
 
 /**
  * A text field of several lines, in the look of an `Input`, its height growing

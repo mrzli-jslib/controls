@@ -71,9 +71,10 @@ These add to `docs/conventions/react/shadcn.md`.
 
 - The look is square, dense and compact. The corners use Tailwind's radii,
   such as `rounded-md`, never a fixed radius such as `rounded-[4px]`, so that
-  they follow the theme's `--radius`, which is 0. Paddings and gaps are smaller
-  than shadcn's where shadcn's are generous, such as a dialog's or a table
-  head's.
+  they follow the theme's `--radius`, which is 0. Paddings, gaps and heights
+  are smaller than shadcn's where shadcn's are generous, such as a dialog's
+  padding or a table head's height, and each control's entry below records its
+  values, such as `Progress`'s gap of 8 px.
 - The classes work with Tailwind and the library's theme alone, which imports
   `tw-animate-css`, so the animation classes stay as shadcn has them, such as
   `data-open:animate-in`. The adaptation leaves out what needs another
@@ -90,6 +91,38 @@ These add to `docs/conventions/react/shadcn.md`.
 - A part that a component renders, such as the calendar's day button, is a
   component of its own at the module's level, never one defined during a
   render, which would mount it again on every render.
+- Base UI often renders a control as an element that can't be `:disabled`,
+  such as the checkbox's `<span>`, so its classes dim it through
+  `data-disabled:`, which Base UI documents, in place of shadcn's `disabled:`,
+  which never matches it. An element after it, such as a `Label`, adds
+  `peer-data-disabled:` beside shadcn's `peer-disabled:`, which still matches a
+  native `<input>`.
+- A class keyed on a data attribute whose value comes from a prop, such as
+  shadcn's `data-horizontal:w-full`, which matches Base UI's
+  `data-orientation` from the `orientation` prop, or
+  `data-[variant=destructive]:text-destructive`, beats a caller's class for
+  the same property, where `docs/conventions/react/styling.md` says that the
+  caller's class wins. So a part that takes a `className` chooses such
+  classes in code: from the prop, as `Separator` does, or from a context in
+  a part that doesn't take that prop, as `ItemMedia` does. A variant for a
+  state that Base UI works out itself, such as `data-checked:`,
+  `data-disabled:` or a popup's `data-[side=top]:`, stays as it is, since
+  the part doesn't know that state when it renders. A part that can't know
+  the value, such as a group whose gap follows its items' sizes, sets a
+  variable through the variant and uses it in a plain class that a caller's
+  class replaces, as `ItemGroup` does.
+- A `role` that shadcn sets stays where it fits the element. When an Oxlint
+  rule objects to it, such as `jsx-a11y/prefer-tag-over-role`, a comment that
+  says why the role fits goes above an `oxlint-disable-next-line` for that
+  rule, as in `Field`. A control's entry says why it drops one, as
+  `ItemGroup`'s does.
+- A control uses no module-level singleton, such as a shared toast manager:
+  the caller creates its own and passes it in, as
+  `docs/conventions/shared/code-style.md` says.
+- A story's name stays true of what it shows after `play` has run,
+  as `docs/conventions/react/testing.md` says.
+- Each control is one commit. A fix to it before it reaches `master` is
+  folded into that commit; after that, the fix is a commit of its own.
 
 ## The display controls
 
@@ -120,14 +153,33 @@ These controls differ from shadcn's in these ways:
   them with `bg-card` and `text-card-foreground`.
 - `Alert` has the theme's border color on its box, and its looks are the list
   `ALERT_VARIANTS`.
+- `Table`'s heads and cells are 28 px tall, where shadcn's heads are 40 px,
+  and a cell has a padding of 2 px above and below, where shadcn's is 8 px.
+  Its caption stands 8 px below the table, where shadcn's stands 16 px below
+  it. The lines between its rows and above its footer have the theme's border
+  color. Its `containerClassName` takes the classes of the box around the
+  table, which scrolls it, where shadcn's box takes none from the caller.
 
 ## The simple inputs
 
-These controls differ from shadcn's in these ways. Base UI's roots here are
-often not native form elements, such as the `<span>` of a `Checkbox`, so
-Tailwind's `disabled:` variant does not match them, and they use
-`data-disabled:`, which Base UI documents, as the display controls do.
+These controls differ from shadcn's in these ways. Where Base UI's root is
+not a native form element, they dim through `data-disabled:`, as "Adapting a
+shadcn control" says.
 
+- `Calendar` has a padding of 8 px, where shadcn's is 12 px, a gap of 8 px
+  between its months and between a month's caption and its days, where
+  shadcn's is 16 px, and a margin of 4 px above each week, where shadcn's is
+  8 px. It puts explicit classes in place of shadcn's `cn-calendar-*` style
+  hooks: its month and year dropdowns have the input's border and focus ring,
+  and the label of each is 20 px tall, with 12 px text, where shadcn's has
+  14 px text, and a padding of 6 px at its left and 4 px at its right. Its
+  root, chevrons, day button and week numbers are components at the module's
+  level, as "Adapting a shadcn control" says, where shadcn's are defined
+  during its render, and the day button takes the calendar's `locale` from
+  react-day-picker's context, where shadcn's `Calendar` passes it to the day
+  button as a prop. The day button gives its `ref` to its `Button`, so that
+  its effect can focus the button when the calendar moves the focus to its
+  day, where shadcn's makes the ref but never gives it to the button.
 - `Checkbox` dims and shows the not-allowed cursor while disabled through
   `data-disabled:` classes beside shadcn's `disabled:` ones.
 - `Progress` has a gap of 8 px between its label, value and track, where
@@ -155,6 +207,7 @@ Tailwind's `disabled:` variant does not match them, and they use
   no `disabled:` classes, which a `<div>` never matches.
 - `Switch` has a track and a thumb whose corners follow the theme's radius,
   where shadcn's are `rounded-full`, and its sizes as the list `SWITCH_SIZES`.
+- `Textarea` has a padding of 6 px above and below, where shadcn's is 8 px.
 - `Toggle` has its looks and sizes as the lists `TOGGLE_VARIANTS` and
   `TOGGLE_SIZES`, with `toggleVariants` for the classes, as the button's are,
   and shows a pressed toggle through Base UI's documented `data-pressed`
@@ -245,11 +298,10 @@ These controls differ from shadcn's in these ways:
   items only, through a variable that a caller's gap class replaces, where
   shadcn's matches the `data-size` of anything in the group, such as an
   avatar's, and wins over a caller's class.
-  `ItemGroup` has no `role='list'`, which shadcn's sets without list items in
-  it, and since Oxlint prefers a tag to that role. An `Item` joins its own
-  classes and a caller's with `cn`, where shadcn's passes the caller's to its
-  variants function. Its `ItemSeparator` is built on the library's
-  `Separator`.
+  `ItemGroup` has no `role='list'`, which shadcn's sets: a list holds list
+  items, and the group's items are not. An `Item` joins its own classes and a
+  caller's with `cn`, where shadcn's passes the caller's to its variants
+  function. Its `ItemSeparator` is built on the library's `Separator`.
 - `Empty` has the theme's border color with its dashed style, so that a
   `border` class gives it a visible border. Its padding and its gap are 12 px,
   as a dialog's, where shadcn's are 24 px and 16 px. `EmptyTitle` takes no
@@ -273,6 +325,10 @@ These controls differ from shadcn's in these ways:
 
 These controls differ from shadcn's in these ways:
 
+- `DialogContent` has a padding and a gap of 12 px, where shadcn's are 16 px,
+  and its close button stands 6 px from the corner, where shadcn's stands
+  8 px from it. Its title takes no `cn-font-heading`, the shadcn CLI's style
+  hook.
 - `AlertDialog`'s sizes are the list `ALERT_DIALOG_SIZES`. Its content takes
   its width classes from its `size` prop, and its header, footer, media and
   title take its size from a context, so that a caller's class wins over
@@ -309,8 +365,15 @@ These controls differ from shadcn's in these ways:
   `data-swipe-axis`, which wins over a caller's class and over shadcn's own
   `md:text-left`, which the library leaves out. Its title takes no
   `cn-font-heading`.
+- `PopoverContent` has a padding of 8 px and a gap of 8 px, where shadcn's are
+  10 px and 16 px. It takes the `anchor` of Base UI's positioner, which
+  shadcn's leaves out, so that the popup can stand by an element other than
+  its trigger.
 - `HoverCardContent` has a padding of 8 px, as the popover's, where shadcn's
   is 10 px.
+- `TooltipContent` has a padding of 4 px above and below and 8 px at its
+  sides, where shadcn's are 6 px and 12 px. Its arrow's corner follows the
+  theme's radius, where shadcn's is `rounded-[2px]`.
 - `Collapsible` and its parts are shadcn's, which add no classes of their own,
   so they take Base UI's props as they are, without `StyledProps`: their
   `className` may also be a function of the part's state.
@@ -411,8 +474,9 @@ and `:disabled`.
   shadcn's radio item does, where shadcn's checkbox item leaves them at
   Lucide's 24 px, and take no `inset`, which in shadcn's changes nothing.
 - `NavigationMenu` is generic in its items' values, as Base UI's is. Its
-  trigger is 28 px tall, as a button is, with a padding of 8 px at its sides,
-  where shadcn's are 36 px and 10 px; `navigationMenuTriggerStyle()` returns
+  trigger is 28 px tall, as a button is, with a padding of 4 px above and
+  below and 8 px at its sides, where shadcn's are 36 px, 6 px and 10 px;
+  `navigationMenuTriggerStyle()` returns
   its classes and takes no arguments, where shadcn's, made with `cva`, also
   takes a `className`. A trigger shows its open content through
   `data-popup-open` and dims through `data-disabled`, where shadcn's also
@@ -493,7 +557,8 @@ These controls differ from shadcn's in these ways:
 
 shadcn's command is built on cmdk. The library's `Command` is built on Base
 UI's autocomplete in its inline mode, which Base UI documents for command
-menus, and its parts follow Base UI's API rather than cmdk's:
+menus, and its parts follow Base UI's API rather than cmdk's. The parts differ
+from shadcn's in these ways:
 
 - `Command` takes the items as data, in `items`, a flat list or groups, and
   `CommandList` renders those that match through its child, a function. A
@@ -526,7 +591,11 @@ menus, and its parts follow Base UI's API rather than cmdk's:
   writes a picked item into the input.
 - `CommandEmpty` stays in the page, empty while items match, as Base UI asks
   so that assistive technology reads out its text when it shows, so it has no
-  padding while it is empty.
+  padding while it is empty. While it shows its text, its padding is 12 px
+  above and below, where shadcn's is 24 px.
+- The input's box is 28 px tall, as the input group's, where shadcn's is
+  32 px. An item and a group's label have a padding of 4 px above and below
+  and 8 px at their sides, where shadcn's are 6 px and 10 px.
 
 ## The combobox
 
@@ -546,7 +615,8 @@ The parts differ from shadcn's in these ways:
 
 - The label of a group is `ComboboxGroupLabel`, as the command's is, where
   shadcn names it `ComboboxLabel`, because Base UI's `Combobox.Label` is
-  another part, the label of a trigger.
+  another part, the label of a trigger. `ComboboxGroupLabel` has a padding of
+  4 px above and below, where shadcn's is 6 px.
 - `ComboboxInput`'s box is Base UI's input group, rendered as the library's
   input group, with its input and buttons, which are the library's `Input`
   and `Button`, where shadcn's are its registry's. Those buttons have names for
