@@ -453,6 +453,16 @@ These controls differ from shadcn's in these ways:
   outline, and matches Base UI's `data-active` and `data-disabled`, where
   shadcn's also has `disabled:` and `aria-disabled:` classes. Its corners follow
   the theme's radius, as the list's do.
+- `Breadcrumb`'s list has a gap of 4 px between its items, where shadcn's is
+  6 px. Its separator's icon is Lucide's `ChevronRight` and its ellipsis's is
+  Lucide's `Ellipsis`, the icons that shadcn's registry names
+  `ChevronRightIcon` and `MoreHorizontalIcon` in its icon placeholders, without
+  the `cn-rtl-flip` class, a style hook that only the shadcn CLI fills in.
+  `BreadcrumbPage` has shadcn's `role='link'`, with a comment that turns off
+  Oxlint's rule that prefers a tag to that role: it is a disabled link that is
+  the current page, which no tag gives. `BreadcrumbSeparator` and
+  `BreadcrumbEllipsis` have shadcn's `role='presentation'`, which only mark. Its link's `data-slot` is set through `useRender`'s `state`, as the
+  badge's is.
 
 ## The command
 

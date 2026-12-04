@@ -28,6 +28,15 @@ export {
 export { AVATAR_SIZES } from './avatar-sizes';
 export { Badge } from './badge';
 export { BADGE_VARIANTS, badgeVariants } from './badge-variants';
+export {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from './breadcrumb';
 export { Button } from './button';
 export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-group';
 export { BUTTON_GROUP_ORIENTATIONS } from './button-group-orientations';
@@ -298,6 +307,7 @@ export type { AvatarProps } from './avatar';
 export type { AvatarSize } from './avatar-sizes';
 export type { BadgeProps } from './badge';
 export type { BadgeVariant, BadgeVariantsOptions } from './badge-variants';
+export type { BreadcrumbLinkProps } from './breadcrumb';
 export type { ButtonProps } from './button';
 export type { ButtonGroupProps, ButtonGroupTextProps } from './button-group';
 export type { ButtonGroupOrientation } from './button-group-orientations';

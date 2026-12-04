@@ -815,6 +815,29 @@ props are `TabsListProps`.
 </Tabs>
 ```
 
+### Breadcrumb: `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis`
+
+The path to the current page: a `<nav>` named `breadcrumb` (an `aria-label` of
+your own replaces the name) with a `BreadcrumbList` of `BreadcrumbItem`s. Each
+holds a `BreadcrumbLink` to an earlier page, whose `render` prop renders it as
+another element such as a router's link, the `BreadcrumbPage` of the current
+page, or a `BreadcrumbEllipsis` for steps left out. A `BreadcrumbSeparator`
+stands between two items and shows a chevron, or its children.
+
+```tsx
+<Breadcrumb>
+  <BreadcrumbList>
+    <BreadcrumbItem>
+      <BreadcrumbLink href='/'>Home</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Orders</BreadcrumbPage>
+    </BreadcrumbItem>
+  </BreadcrumbList>
+</Breadcrumb>
+```
+
 ### `Separator`
 
 Base UI's separator, a line 1 px thick in the border color: horizontal and as
