@@ -84,14 +84,22 @@ require (such as the switch's `Off`, which clicks it on, and the date
 field's `Default`, which picks a date), each file its own commit.
 
 Model: Opus (overlays whose behavior must rest on Base UI's documented
-API); review on Opus. Depends on items 3 and 10. Status: in progress
-(started 00:20).
+API); review on Opus. Depends on items 3 and 10. Status: in `master` and
+pushed (up to `ad83dc7`): alert dialog, sheet, drawer, hover card,
+collapsible, accordion, toast, and six story-name fixes (switch, checkbox,
+toggle, toggle group, radio group, date field). Times: started 00:20;
+implementer 50.4 min with its own two-round review; merged 01:11, 51 min in
+all. Measurements: Opus, no restarts; first `verify` failed on a hover-card
+test of its own and the flaky icon-button test; its Opus review: 0
+blocking, 1 major (toast tests missing a caller's classes and the actions'
+looks), 5 minor, 3 nits; the second round: 3 nits.
 
 ## 5. Menus
 
 Select, dropdown menu, context menu, menubar, navigation menu.
 
-Model: Opus; review on Opus. Depends on item 4. Status: agreed.
+Model: Opus; review on Opus. Depends on item 4. Status: in progress
+(started 01:12; stopped by the usage limit from about 01:25 to 02:20).
 
 ## 6. Navigation and scrolling
 
@@ -225,4 +233,28 @@ typing and the dialog stays open).
 
 Model: Opus (an interface change with behavior to keep exact); review on
 Opus. Depends on item 4 (its story fixes touch the date field's stories).
-Status: agreed.
+Status: in `master` and pushed (`f08fedd`, `488f8e7`): `value:
+Temporal.PlainDate | undefined`, required; the calendar opens on it. Times:
+started 01:12; stopped by the usage limit; merged 02:27; about 20 min of
+work. Measurements: Opus, resumed once after the limit; its Opus review: 0
+blocking, 0 major, 1 minor, 2 nits.
+
+## 14. The date field puts its committed day's text back on Escape
+
+Decision (owner, 2026-12-04, CN15a, from item 13's review): with `value`
+known, the field itself calls `onTextChange` with the committed day's text
+when Escape has typing to drop; `onCancel` becomes an optional notification.
+Status: in `master` and pushed (`c087667`, `5909f55`). trading-lab's handoff
+`/tmp/handoff-trading-lab-from-.meta-library-requests-answered.md` covers
+items 11 to 14. Times: started 02:39; merged 02:49. Measurements: Sonnet;
+its Opus review: 0 blocking, 1 major (the change callback fired with
+nothing typed), 3 nits, fixed as suggested.
+
+## 15. Three flaky browser tests
+
+Decision (owner, 2026-12-04, CN14): find and fix why the icon button's
+hover color test, a tooltip timing test and the table's selected-row color
+test fail now and then (the icon button's in about half of the full runs),
+fixing the cause rather than timeouts or retries, with flake rates before
+and after. Model: Opus (bugs with unknown causes); review on Opus. Status:
+in progress (started 02:55).
