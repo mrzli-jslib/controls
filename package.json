@@ -30,7 +30,7 @@
     "build": "tsdown",
     "dev": "tsdown --watch",
     "storybook": "storybook dev --port 6006",
-    "typecheck": "tsc --build",
+    "typecheck": "tsc --build --force",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint --deny-warnings",
