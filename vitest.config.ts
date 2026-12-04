@@ -2,7 +2,7 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { playwright } from '@vitest/browser-playwright';
 import { defaultClientConditions } from 'vite';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type ViteUserConfig } from 'vitest/config';
 
 // Linked @mrzli-jslib/* libraries are read from their source.
 const sourceCondition = '@mrzli-jslib/source';
@@ -21,7 +21,7 @@ function chromium() {
   };
 }
 
-export default defineConfig({
+const config: ViteUserConfig = defineConfig({
   resolve: {
     // For the browser projects. This list replaces Vite's defaults, so it
     // repeats them.
@@ -70,6 +70,11 @@ export default defineConfig({
           environment: 'node',
           typecheck: {
             enabled: true,
+            // The unit tests' configuration, which references the source's,
+            // so that TypeScript's build mode checks both, as the typecheck
+            // script does.
+            tsconfig: 'tsconfig.node.json',
+            build: true,
           },
         },
       },
@@ -97,3 +102,5 @@ export default defineConfig({
     ],
   },
 });
+
+export default config;

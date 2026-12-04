@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.browser.base.json",
+  "include": ["test/component", "stories", ".storybook/preview.ts"],
+  "references": [{ "path": "./tsconfig.src.json" }]
+}

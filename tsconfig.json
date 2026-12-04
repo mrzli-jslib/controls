@@ -1,8 +1,8 @@
 {
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "lib": ["es2025", "dom"],
-    "jsx": "react-jsx"
-  },
-  "include": ["src", "test", "stories", ".storybook/*.ts"]
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.src.json" },
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.browser.json" }
+  ]
 }

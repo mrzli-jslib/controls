@@ -6,13 +6,15 @@ library, and override it where they say so.
 ## Where tests and stories go
 
 A `react` library has three kinds of checks, each a Vitest project in
-`vitest.config.ts`:
+`vitest.config.ts`. Each kind is type-checked by the TypeScript configuration
+of the place where it runs, as the code style's
+[where the code runs](../shared/code-style.md#where-the-code-runs) says:
 
-| Kind      | Files                          | Vitest project | Runs in                 |
-| --------- | ------------------------------ | -------------- | ----------------------- |
-| Unit      | `test/unit/**/*.test.ts`       | `unit`         | Node                    |
-| Component | `test/component/**/*.test.tsx` | `component`    | Chromium, by Playwright |
-| Story     | `stories/**/*.stories.tsx`     | `stories`      | Chromium, by Playwright |
+| Kind      | Files                          | Vitest project | Runs in                 | TypeScript configuration |
+| --------- | ------------------------------ | -------------- | ----------------------- | ------------------------ |
+| Unit      | `test/unit/**/*.test.ts`       | `unit`         | Node                    | `tsconfig.node.json`     |
+| Component | `test/component/**/*.test.tsx` | `component`    | Chromium, by Playwright | `tsconfig.browser.json`  |
+| Story     | `stories/**/*.stories.tsx`     | `stories`      | Chromium, by Playwright | `tsconfig.browser.json`  |
 
 - Unit tests cover code that needs no browser, such as a pure function, as
   the shared rules say.
