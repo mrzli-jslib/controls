@@ -1,5 +1,7 @@
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
 import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 
 import { cn } from '../cn';
 import { type ButtonSize, buttonVariants } from './button-variants';
@@ -8,6 +10,8 @@ import { type ButtonSize, buttonVariants } from './button-variants';
 // an <a> with the classes of buttonVariants, as the button's docs say a link
 // that looks like a button is, where shadcn's renders the Button as an <a>,
 // which Base UI's button, rendered as another element, gives the role button.
+// Its render prop, Base UI's useRender, as the breadcrumb's link has it,
+// renders it as another element, such as a router's link or a <button>.
 // The previous and next links take the button's own padding beside their
 // icon, 6 px, where shadcn's forces 8 px with an important class. The icons
 // are Lucide's ChevronLeft, ChevronRight and Ellipsis, which shadcn's registry
@@ -85,13 +89,13 @@ export function PaginationItem(props: ComponentProps<'li'>): ReactNode {
 }
 
 /**
- * The props of `PaginationLink`: an `<a>`'s, with whether it is the current
- * page and its size.
+ * The props of `PaginationLink`: an `<a>`'s, with Base UI's `render` prop,
+ * whether it is the current page and its size.
  *
  * @example
  * const props: PaginationLinkProps = { href: '?page=2', isActive: true, children: '2' };
  */
-export interface PaginationLinkProps extends ComponentProps<'a'> {
+export interface PaginationLinkProps extends useRender.ComponentProps<'a'> {
   /** Whether the link is the current page, `false` when left out. */
   readonly isActive?: boolean;
   /** The size, one of `BUTTON_SIZES`, `'icon'` (a square) when left out. */
@@ -101,7 +105,10 @@ export interface PaginationLinkProps extends ComponentProps<'a'> {
 /**
  * A link to a page, which looks like a button: outlined while it is the
  * current page, and plain until the pointer is over it otherwise. It is an
- * `<a>`, with `aria-current='page'` while it is the current page.
+ * `<a>`, with `aria-current='page'` and `data-active` while it is the current
+ * page. Its `render` prop renders it as another element, such as a router's
+ * link, or a `<button>` for a pager that changes the page without an `href`,
+ * which the keyboard reaches where an `<a>` without an `href` is skipped.
  *
  * @param props The link's props.
  * @returns The link.
@@ -109,24 +116,31 @@ export interface PaginationLinkProps extends ComponentProps<'a'> {
  *
  * @example
  * <PaginationLink href='?page=2' isActive>2</PaginationLink>
+ *
+ * @example
+ * <PaginationLink render={<button type='button' />} onClick={() => { setPage(2); }}>
+ *   2
+ * </PaginationLink>
  */
 export function PaginationLink({
   className,
+  render,
   isActive = false,
   size = 'icon',
   ...props
-}: PaginationLinkProps): ReactNode {
-  return (
-    // The link's content is in props, as children.
-    // oxlint-disable-next-line jsx-a11y/anchor-has-content
-    <a
-      aria-current={isActive ? 'page' : undefined}
-      data-slot='pagination-link'
-      data-active={isActive ? true : undefined}
-      className={buttonVariants({ variant: isActive ? 'outline' : 'ghost', size, className })}
-      {...props}
-    />
-  );
+}: PaginationLinkProps): ReactElement {
+  return useRender({
+    defaultTagName: 'a',
+    props: mergeProps<'a'>(
+      {
+        'aria-current': isActive ? 'page' : undefined,
+        className: buttonVariants({ variant: isActive ? 'outline' : 'ghost', size, className }),
+      },
+      props,
+    ),
+    render,
+    state: { slot: 'pagination-link', active: isActive },
+  });
 }
 
 /**
@@ -144,6 +158,7 @@ export interface PaginationStepProps extends PaginationLinkProps {
 /**
  * The link to the previous page: an arrow, and the text `Previous` on a screen
  * at least 640 px wide, named `Go to previous page` for assistive technology.
+ * Its `render` prop renders it as another element, as `PaginationLink`'s does.
  *
  * @param props The link's props.
  * @returns The link.
@@ -166,7 +181,8 @@ export function PaginationPrevious({
 
 /**
  * The link to the next page: the text `Next` on a screen at least 640 px wide,
- * and an arrow, named `Go to next page` for assistive technology.
+ * and an arrow, named `Go to next page` for assistive technology. Its `render`
+ * prop renders it as another element, as `PaginationLink`'s does.
  *
  * @param props The link's props.
  * @returns The link.

@@ -847,8 +847,11 @@ button, a 28 px square unless `size` says another of `BUTTON_SIZES`, outlined
 and with `aria-current='page'` while `isActive` is `true`. `PaginationPrevious`
 and `PaginationNext` are links with an arrow, named `Go to previous page` and
 `Go to next page`, whose `text` shows on a screen at least 640 px wide; a
-`PaginationEllipsis` marks pages left out. The links are plain `<a>`s, so a
-page in a router needs its own link beside them. The props of the links are
+`PaginationEllipsis` marks pages left out. The links are `<a>`s, and their
+`render` prop renders them as another element, such as a router's link, or a
+`<button>` for a pager that changes the page without an `href`
+(`render={<button type='button' />}` with an `onClick`), which the keyboard
+reaches where an `<a>` without an `href` is skipped. The props of the links are
 `PaginationLinkProps` and `PaginationStepProps`.
 
 ```tsx

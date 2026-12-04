@@ -546,16 +546,19 @@ These controls differ from shadcn's in these ways:
 - `PaginationLink` is an `<a>` with the classes of `buttonVariants`, `'outline'`
   while it is the current page and `'ghost'` otherwise, as `Button`'s docs say
   a link that looks like a button is, where shadcn's renders the library's
-  `Button` as an `<a>`, which Base UI's button gives the role `button`. It
+  `Button` as an `<a>`, which Base UI's button gives the role `button`. It is
+  built on Base UI's `useRender`, as `BreadcrumbLink` is, so that its `render`
+  prop renders it as another element, such as a router's link, or a `<button>`
+  for a pager without an `href`, which the keyboard reaches; shadcn's has no
+  `render` prop. `PaginationPrevious` and `PaginationNext` take it too. It
   throws for a `size` that is not one of `BUTTON_SIZES`, as `buttonVariants`
-  does, and sets `data-active` only while it is active. `PaginationPrevious`
-  and `PaginationNext` take the button's own padding beside their arrow, 6 px,
-  where shadcn's forces 8 px with an important class. `Pagination` has no
-  `role='navigation'`, which shadcn's sets on a `<nav>` that has it already,
-  and `PaginationLink`'s `<a>` has a comment that turns off Oxlint's rule that
-  an anchor has content, since its children come through the props. The icons
-  are Lucide's `ChevronLeft`, `ChevronRight` and `Ellipsis`, as the
-  breadcrumb's.
+  does. Its `data-slot` and its `data-active`, there only while it is active,
+  are set through `useRender`'s `state`, as the badge's are.
+  `PaginationPrevious` and `PaginationNext` take the button's own padding
+  beside their arrow, 6 px, where shadcn's forces 8 px with an important
+  class. `Pagination` has no `role='navigation'`, which shadcn's sets on a
+  `<nav>` that has it already. The icons are Lucide's `ChevronLeft`,
+  `ChevronRight` and `Ellipsis`, as the breadcrumb's.
 - `ScrollArea` has scrollbars 8 px wide, where shadcn's are 10 px, a thumb
   whose corner follows the theme's radius, where shadcn's is `rounded-full`,
   and the button's focus ring on its viewport, 2 px where shadcn's is 3 px. A

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import type { ComponentProps } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 
@@ -12,6 +13,12 @@ import {
   PaginationPrevious,
 } from '../../../src/ui/pagination';
 import { themeColor } from '../theme-color';
+
+// A button for a link's render prop, which gets its label from the link's
+// children or aria-label.
+function PageButton(props: ComponentProps<'button'>) {
+  return <button type='button' {...props} />;
+}
 
 function Pages() {
   return (
@@ -84,7 +91,7 @@ describe('pagination', () => {
         const screen = await render(<Pages />);
         const active = screen.getByRole('link', { name: '2' });
         await expect.element(active).toHaveAttribute('aria-current', 'page');
-        await expect.element(active).toHaveAttribute('data-active', 'true');
+        await expect.element(active).toHaveAttribute('data-active');
         expect(getComputedStyle(active.element()).borderTopColor).toBe(themeColor('--border'));
         const other = screen.getByRole('link', { name: '1' });
         await expect.element(other).not.toHaveAttribute('aria-current');
@@ -109,6 +116,35 @@ describe('pagination', () => {
         );
         const link = screen.getByRole('link', { name: '1' });
         expect(link.element().getBoundingClientRect().height).toBe(40);
+      });
+
+      it('renders as the element of render, which keeps its classes and state', async () => {
+        const screen = await render(
+          <PaginationLink render={<PageButton />} isActive>
+            2
+          </PaginationLink>,
+        );
+        const page = screen.getByRole('button', { name: '2' });
+        await expect.element(page).toHaveAttribute('aria-current', 'page');
+        await expect.element(page).toHaveAttribute('data-slot', 'pagination-link');
+        await expect.element(page).toHaveAttribute('data-active');
+        const rect = page.element().getBoundingClientRect();
+        expect([rect.width, rect.height]).toEqual([28, 28]);
+        expect(getComputedStyle(page.element()).borderTopColor).toBe(themeColor('--border'));
+      });
+
+      it('is reached by the keyboard and pressed with Enter as a button without an href', async () => {
+        const onClick = vi.fn<() => void>();
+        const screen = await render(
+          <PaginationLink render={<PageButton />} onClick={onClick}>
+            3
+          </PaginationLink>,
+        );
+        await userEvent.tab();
+        const page = screen.getByRole('button', { name: '3' });
+        await expect.element(page).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        expect(onClick).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -138,6 +174,15 @@ describe('pagination', () => {
       expect(previous.element().querySelector('.lucide-chevron-left')).not.toBeNull();
     });
 
+    it('renders as the element of render, with its name and its arrow', async () => {
+      const onClick = vi.fn<() => void>();
+      const screen = await render(<PaginationPrevious render={<PageButton />} onClick={onClick} />);
+      const previous = screen.getByRole('button', { name: 'Go to previous page' });
+      expect(previous.element().querySelector('.lucide-chevron-left')).not.toBeNull();
+      await userEvent.click(previous);
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
     it('has the text that text says, and a padding of 6 px beside its arrow', async () => {
       const screen = await render(<PaginationPrevious href='?page=1' text='Back' />);
       const previous = screen.getByRole('link', { name: 'Go to previous page' });
@@ -155,6 +200,12 @@ describe('pagination', () => {
       await expect.element(next).toHaveTextContent('Next');
       expect(next.element().querySelector('.lucide-chevron-right')).not.toBeNull();
       expect(getComputedStyle(next.element()).paddingRight).toBe('6px');
+    });
+
+    it('renders as the element of render', async () => {
+      const screen = await render(<PaginationNext render={<PageButton />} />);
+      const next = screen.getByRole('button', { name: 'Go to next page' });
+      expect(next.element().querySelector('.lucide-chevron-right')).not.toBeNull();
     });
   });
 
