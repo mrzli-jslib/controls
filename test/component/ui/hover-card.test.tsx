@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../../../src/ui/hover-card';
+import { movePointerAway } from '../move-pointer-away';
 
 interface SymbolCardProps {
   readonly side?: 'top' | 'bottom';
@@ -28,6 +29,7 @@ function SymbolCard({ side, className }: SymbolCardProps) {
 describe('hover-card', () => {
   describe('HoverCard()', () => {
     it('shows its content while the pointer rests on its trigger', async () => {
+      await movePointerAway();
       const screen = await render(<SymbolCard />);
       await expect.element(screen.getByText('Apple Inc., on the Nasdaq.')).not.toBeInTheDocument();
       await userEvent.hover(screen.getByRole('link', { name: 'AAPL' }));
