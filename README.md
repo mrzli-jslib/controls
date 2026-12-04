@@ -157,8 +157,8 @@ over its own of the same kind. The roots `AlertDialog`, `Combobox`,
 `ContextMenu`, `Dialog`, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`,
 `Select`, `Sheet`, `Toaster`, `ToastProvider`, `Tooltip` and
 `TooltipProvider` render none, and neither do `ComboboxValue`,
-`ComboboxCollection`, `CommandCollection`, `ContextMenuSub` and
-`DropdownMenuSub`.
+`ComboboxCollection`, `CommandCollection`, `ContextMenuSub`,
+`DropdownMenuSub`, `MenubarMenu` and `MenubarSub`.
 
 ### `cn`
 
@@ -720,6 +720,38 @@ props of the parts are `ContextMenuContentProps`, `ContextMenuItemProps`,
     </ContextMenuItem>
   </ContextMenuContent>
 </ContextMenu>
+```
+
+### Menubar: `Menubar`, `MenubarMenu`, `MenubarTrigger`, `MenubarContent`, `MenubarItem`, `MenubarCheckboxItem`, `MenubarRadioGroup`, `MenubarRadioItem`, `MenubarGroup`, `MenubarLabel`, `MenubarSeparator`, `MenubarShortcut`, `MenubarSub`, `MenubarSubTrigger`, `MenubarSubContent`, `MenubarPortal`
+
+Base UI's menubar: a row of menus, as an application's are, each a
+`MenubarMenu` with a `MenubarTrigger` in the bar and a `MenubarContent` below
+it, as wide as its items and at least 128 px. The left and right arrow keys
+move between the triggers. The menus are the dropdown menu's, under the
+menubar's names, with the same props, except that a `MenubarCheckboxItem` and
+a `MenubarRadioItem` have their check mark at their start and take no
+`inset`.
+
+```tsx
+<Menubar>
+  <MenubarMenu>
+    <MenubarTrigger>File</MenubarTrigger>
+    <MenubarContent>
+      <MenubarItem onClick={save}>
+        Save
+        <MenubarShortcut>⌘S</MenubarShortcut>
+      </MenubarItem>
+    </MenubarContent>
+  </MenubarMenu>
+  <MenubarMenu>
+    <MenubarTrigger>View</MenubarTrigger>
+    <MenubarContent>
+      <MenubarCheckboxItem checked={showGrid} onCheckedChange={setShowGrid}>
+        Show the grid
+      </MenubarCheckboxItem>
+    </MenubarContent>
+  </MenubarMenu>
+</Menubar>
 ```
 
 ### `Separator`

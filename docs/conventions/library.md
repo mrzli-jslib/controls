@@ -392,6 +392,24 @@ and `:disabled`.
   stands with its first item beside its trigger, as the dropdown menu's
   submenu does, where shadcn's takes the offset of the context menu's popup,
   which stands 4 px below the pointer.
+- `Menubar`'s menus are built on the dropdown menu's parts, as shadcn's are,
+  so their items' looks are `MENU_ITEM_VARIANTS` too, and its parts that only
+  pass them on add none of their classes again, which shadcn's repeat.
+  `MenubarMenu` and `MenubarTrigger` are generic in the payload, as the
+  dropdown menu's are. The bar has the theme's border color and a padding of
+  2 px, where shadcn's is 4 px, and a trigger is 24 px tall, so that the bar
+  is 30 px tall, where shadcn's is 36 px; a menu stands 3 px below the bar, as
+  shadcn's does. A trigger's corner follows the theme's radius, where
+  shadcn's is `calc(var(--radius-md)-2px)`. A trigger shows its open menu
+  through Base UI's `data-popup-open`, where shadcn's matches
+  `aria-expanded`, has the muted background while it has the keyboard's
+  focus, which shadcn's lacks, and dims while disabled. A `MenubarContent` is
+  as wide as its items, at least 128 px, where shadcn's, the dropdown menu's
+  content, is as wide as its trigger, so that its items wrap.
+  `MenubarCheckboxItem` and `MenubarRadioItem` have their check mark at their
+  start, as shadcn's do, 16 px for both, show other icons at 14 px, as
+  shadcn's radio item does, where shadcn's checkbox item leaves them at
+  Lucide's 24 px, and take no `inset`, which in shadcn's changes nothing.
 
 ## The command
 

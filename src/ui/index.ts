@@ -184,6 +184,24 @@ export { ITEM_MEDIA_VARIANTS, ITEM_SIZES, ITEM_VARIANTS } from './item-variants'
 export { Kbd, KbdGroup } from './kbd';
 export { Label } from './label';
 export { MENU_ITEM_VARIANTS } from './menu-item-variants';
+export {
+  Menubar,
+  MenubarCheckboxItem,
+  MenubarContent,
+  MenubarGroup,
+  MenubarItem,
+  MenubarLabel,
+  MenubarMenu,
+  MenubarPortal,
+  MenubarRadioGroup,
+  MenubarRadioItem,
+  MenubarSeparator,
+  MenubarShortcut,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
+} from './menubar';
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
 export { NATIVE_SELECT_SIZES } from './native-select-sizes';
 export {
