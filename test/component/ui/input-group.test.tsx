@@ -11,6 +11,7 @@ import {
   InputGroupTextarea,
 } from '../../../src/ui/input-group';
 import { effectiveOpacity } from '../effective-opacity';
+import { movePointerAway } from '../move-pointer-away';
 
 // No box shadow, as the box has while its input has no focus.
 const NO_SHADOW = 'none';
@@ -306,6 +307,7 @@ describe('input-group', () => {
 
   describe('InputGroupButton()', () => {
     it('is a small square ghost button with the icon-xs size', async () => {
+      await movePointerAway();
       const screen = await render(
         <InputGroupButton size='icon-xs' aria-label='Clear'>
           <Search />
