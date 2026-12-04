@@ -20,7 +20,9 @@ Stories and Storybook's `preview.ts` run in the browser, but Storybook's
 declarations give `tsconfig.stories.json` Node's types. So Oxlint forbids
 Node's globals there, such as `process`, `Buffer` and `__dirname`, with
 `no-restricted-globals`, and Node's built-in modules, such as `node:fs`, with
-`import/no-nodejs-modules`.
+`import/no-nodejs-modules`. Node's `import.meta.dirname`, `filename` and
+`main` are not checked, because Oxlint documents no rule for properties of
+`import.meta`.
 
 - Unit tests cover code that needs no browser, such as a pure function, as
   the shared rules say.

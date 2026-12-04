@@ -46,7 +46,8 @@
           "__dirname",
           "__filename",
           "setImmediate",
-          "clearImmediate"
+          "clearImmediate",
+          "gc"
         ]
       }
     }
