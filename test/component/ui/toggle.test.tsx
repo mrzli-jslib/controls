@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 
 import { Toggle } from '../../../src/ui/toggle';
+import { movePointerAway } from '../move-pointer-away';
+import { themeColor } from '../theme-color';
 
 describe('toggle', () => {
   describe('Toggle()', () => {
@@ -17,6 +19,7 @@ describe('toggle', () => {
       });
 
       it('has the muted background while pressed', async () => {
+        await movePointerAway();
         const screen = await render(
           <>
             <Toggle data-testid='off'>A</Toggle>
@@ -25,9 +28,12 @@ describe('toggle', () => {
             </Toggle>
           </>,
         );
-        const off = getComputedStyle(screen.getByTestId('off').element()).backgroundColor;
-        const on = getComputedStyle(screen.getByTestId('on').element()).backgroundColor;
-        expect(on).not.toBe(off);
+        await expect
+          .element(screen.getByTestId('off'))
+          .toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' });
+        await expect
+          .element(screen.getByTestId('on'))
+          .toHaveStyle({ backgroundColor: themeColor('--muted') });
       });
 
       it('does not change while disabled', async () => {
