@@ -99,14 +99,21 @@ looks), 5 minor, 3 nits; the second round: 3 nits.
 
 Select, dropdown menu, context menu, menubar, navigation menu.
 
-Model: Opus; review on Opus. Depends on item 4. Status: in progress
-(started 01:12; stopped by the usage limit from about 01:25 to 02:20).
+Model: Opus; review on Opus. Depends on item 4. Status: in `master` and
+pushed (up to `9b2b96f`): select, dropdown menu, context menu, menubar,
+navigation menu (without shadcn's indicator, whose Base UI variant uses
+Radix's attributes), and the spaced story titles. Times: started 01:12;
+stopped by the usage limit from about 01:25 to 02:20; merged 03:13.
+Measurements: Opus, resumed once after the limit; its Opus review: 0
+blocking, 0 major, 4 minor, 6 nits; the fixes' review: 1 minor, 4 nits;
+the flaky tests cost three reruns.
 
 ## 6. Navigation and scrolling
 
 Tabs, breadcrumb, pagination, scroll area.
 
-Model: Sonnet; review on Opus. Depends on item 5. Status: agreed.
+Model: Sonnet; review on Opus. Depends on item 5. Status: in progress
+(started 03:14).
 
 ## 7. Sidebar and direction
 
@@ -275,4 +282,4 @@ control, with later fixes folded in. Check what `library.md` already says,
 and merge rather than repeat.
 
 Model: Sonnet (decided documentation); review on Opus. Depends on item 5
-(both change `library.md`). Status: agreed.
+(both change `library.md`). Status: in progress (started 03:14).
