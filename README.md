@@ -838,6 +838,43 @@ stands between two items and shows a chevron, or its children.
 </Breadcrumb>
 ```
 
+### Pagination: `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis`
+
+A bar of links to pages: a `<nav>` named `pagination` (an `aria-label` of your
+own replaces the name), centered in its box, with a `PaginationContent` of
+`PaginationItem`s. Each holds a `PaginationLink`, a link that looks like a
+button, a 28 px square unless `size` says another of `BUTTON_SIZES`, outlined
+and with `aria-current='page'` while `isActive` is `true`. `PaginationPrevious`
+and `PaginationNext` are links with an arrow, named `Go to previous page` and
+`Go to next page`, whose `text` shows on a screen at least 640 px wide; a
+`PaginationEllipsis` marks pages left out. The links are plain `<a>`s, so a
+page in a router needs its own link beside them. The props of the links are
+`PaginationLinkProps` and `PaginationStepProps`.
+
+```tsx
+<Pagination>
+  <PaginationContent>
+    <PaginationItem>
+      <PaginationPrevious href='?page=1' />
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationLink href='?page=1'>1</PaginationLink>
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationLink href='?page=2' isActive>
+        2
+      </PaginationLink>
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationEllipsis />
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationNext href='?page=3' />
+    </PaginationItem>
+  </PaginationContent>
+</Pagination>
+```
+
 ### `Separator`
 
 Base UI's separator, a line 1 px thick in the border color: horizontal and as

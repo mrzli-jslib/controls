@@ -463,6 +463,19 @@ These controls differ from shadcn's in these ways:
   the current page, which no tag gives. `BreadcrumbSeparator` and
   `BreadcrumbEllipsis` have shadcn's `role='presentation'`, which only mark. Its link's `data-slot` is set through `useRender`'s `state`, as the
   badge's is.
+- `PaginationLink` is an `<a>` with the classes of `buttonVariants`, `'outline'`
+  while it is the current page and `'ghost'` otherwise, as `Button`'s docs say
+  a link that looks like a button is, where shadcn's renders the library's
+  `Button` as an `<a>`, which Base UI's button gives the role `button`. It
+  throws for a `size` that is not one of `BUTTON_SIZES`, as `buttonVariants`
+  does, and sets `data-active` only while it is active. `PaginationPrevious`
+  and `PaginationNext` take the button's own padding beside their arrow, 6 px,
+  where shadcn's forces 8 px with an important class. `Pagination` has no
+  `role='navigation'`, which shadcn's sets on a `<nav>` that has it already,
+  and `PaginationLink`'s `<a>` has a comment that turns off Oxlint's rule that
+  an anchor has content, since its children come through the props. The icons
+  are Lucide's `ChevronLeft`, `ChevronRight` and `Ellipsis`, as the
+  breadcrumb's.
 
 ## The command
 

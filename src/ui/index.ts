@@ -223,6 +223,15 @@ export {
 } from './navigation-menu';
 export { navigationMenuTriggerStyle } from './navigation-menu-trigger-style';
 export {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from './pagination';
+export {
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -349,6 +358,7 @@ export type { MenuItemVariant } from './menu-item-variants';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
 export type { NavigationMenuProps } from './navigation-menu';
+export type { PaginationLinkProps, PaginationStepProps } from './pagination';
 export type { PopoverContentProps } from './popover';
 export type { SelectContentProps, SelectTriggerProps } from './select';
 export type { SelectSize } from './select-sizes';
