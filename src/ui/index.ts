@@ -101,6 +101,23 @@ export {
   DrawerTrigger,
 } from './drawer';
 export {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from './dropdown-menu';
+export {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -149,6 +166,7 @@ export {
 export { ITEM_MEDIA_VARIANTS, ITEM_SIZES, ITEM_VARIANTS } from './item-variants';
 export { Kbd, KbdGroup } from './kbd';
 export { Label } from './label';
+export { MENU_ITEM_VARIANTS } from './menu-item-variants';
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
 export { NATIVE_SELECT_SIZES } from './native-select-sizes';
 export {
@@ -245,6 +263,14 @@ export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type { DialogContentProps, DialogFooterProps } from './dialog';
 export type { DrawerProps } from './drawer';
+export type {
+  DropdownMenuCheckboxItemProps,
+  DropdownMenuContentProps,
+  DropdownMenuItemProps,
+  DropdownMenuLabelProps,
+  DropdownMenuRadioItemProps,
+  DropdownMenuSubTriggerProps,
+} from './dropdown-menu';
 export type { EmptyMediaProps } from './empty';
 export type { EmptyMediaVariant } from './empty-media-variants';
 export type { FieldErrorItem, FieldErrorProps, FieldLegendProps, FieldProps } from './field';
@@ -255,6 +281,7 @@ export type { InputGroupAlign } from './input-group-addon-aligns';
 export type { InputGroupButtonSize } from './input-group-button-sizes';
 export type { ItemMediaProps, ItemProps } from './item';
 export type { ItemMediaVariant, ItemSize, ItemVariant } from './item-variants';
+export type { MenuItemVariant } from './menu-item-variants';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
 export type { PopoverContentProps } from './popover';

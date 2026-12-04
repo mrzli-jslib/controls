@@ -370,6 +370,20 @@ and `:disabled`.
   label of a group is `SelectGroupLabel`, as the combobox's is, where shadcn
   names it `SelectLabel`, because Base UI's `Select.Label` is another part,
   the label of the trigger.
+- `DropdownMenu` and `DropdownMenuTrigger` are generic in the payload that a
+  trigger gives the menu, as Base UI's are. Its classes are in
+  `src/ui/menu-classes.ts`, and the looks of an item are the list
+  `MENU_ITEM_VARIANTS`. An item takes its colors from its `variant` prop, and
+  an item, a label or a submenu trigger its inset padding from its `inset`
+  prop, so that a caller's classes win, where shadcn's match `data-variant`
+  and `data-inset`, which win over a caller's class, and `data-inset` also
+  matches `inset={false}`, which React renders as `"false"`; `data-inset` is
+  there only with `inset`. A submenu trigger shows its open submenu through
+  Base UI's `data-popup-open` alone, where shadcn's also matches a `data-open`
+  that Base UI doesn't document on it, and dims while disabled, which shadcn's
+  doesn't. A `DropdownMenuSubContent` is as wide as its items, at least 128
+  px, as shadcn's is, through `w-auto` alone, where shadcn's repeats the
+  content's classes.
 
 ## The command
 

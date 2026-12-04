@@ -154,9 +154,10 @@ Radix uses `asChild`.
 
 Every component that renders an element takes a `className`, whose classes win
 over its own of the same kind. The roots `AlertDialog`, `Combobox`, `Dialog`,
-`Drawer`, `HoverCard`, `Popover`, `Select`, `Sheet`, `Toaster`,
-`ToastProvider`, `Tooltip` and `TooltipProvider` render none, and neither do `ComboboxValue`,
-`ComboboxCollection` and `CommandCollection`.
+`Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `Select`, `Sheet`,
+`Toaster`, `ToastProvider`, `Tooltip` and `TooltipProvider` render none, and
+neither do `ComboboxValue`, `ComboboxCollection`, `CommandCollection` and
+`DropdownMenuSub`.
 
 ### `cn`
 
@@ -646,6 +647,49 @@ export function FrameworkPicker() {
     </Combobox>
   );
 }
+```
+
+### Dropdown menu: `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`, `DropdownMenuPortal`, `MENU_ITEM_VARIANTS`
+
+Base UI's menu: a button, `DropdownMenuTrigger`, that opens a popup of
+actions and settings, `DropdownMenuContent`, below it and as wide as it, at
+least 128 px. `DropdownMenu` takes the props of Base UI's menu root as they
+are. The arrow keys move between the items, and typing jumps to an item by
+its text.
+
+A `DropdownMenuItem` runs its `onClick` and closes the menu. Its look is one
+of `MENU_ITEM_VARIANTS` (`'default'` and `'destructive'`, typed
+`MenuItemVariant`), and an icon before its text and a `DropdownMenuShortcut`
+after it line up. A `DropdownMenuCheckboxItem` is ticked or not, and a
+`DropdownMenuRadioItem` is one choice of its `DropdownMenuRadioGroup`, each
+with a check mark while on, and each leaves the menu open. Items go in a
+`DropdownMenuGroup` under a `DropdownMenuLabel`, with a
+`DropdownMenuSeparator` between groups. An item or a label with `inset` lines
+its text up with that of the items that start with an icon. A
+`DropdownMenuSub` is a submenu, opened by its `DropdownMenuSubTrigger` into its
+`DropdownMenuSubContent`. The props of the parts are
+`DropdownMenuContentProps`, `DropdownMenuItemProps`,
+`DropdownMenuCheckboxItemProps`, `DropdownMenuRadioItemProps`,
+`DropdownMenuLabelProps` and `DropdownMenuSubTriggerProps`.
+
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger render={<Button variant='outline' />}>Actions</DropdownMenuTrigger>
+  <DropdownMenuContent className='w-48'>
+    <DropdownMenuItem onClick={rename}>
+      <Pencil />
+      Rename
+      <DropdownMenuShortcut>F2</DropdownMenuShortcut>
+    </DropdownMenuItem>
+    <DropdownMenuCheckboxItem checked={showVolume} onCheckedChange={setShowVolume}>
+      Show volume
+    </DropdownMenuCheckboxItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem variant='destructive' onClick={remove}>
+      Delete
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
 ```
 
 ### `Separator`
