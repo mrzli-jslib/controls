@@ -112,15 +112,20 @@ the flaky tests cost three reruns.
 
 Tabs, breadcrumb, pagination, scroll area.
 
-Model: Sonnet; review on Opus. Depends on item 5. Status: in progress
-(started 03:14).
+Model: Sonnet; review on Opus. Depends on item 5. Status: in `master` and
+pushed (up to `27625f9`): tabs, breadcrumb, pagination, scroll area. Times:
+started 03:14; implementer 18.4 min with its own review; merged 03:33, 19
+min in all. Measurements: Sonnet, no restarts; first `verify` passed; its
+Opus review: 0 blocking, 0 major, 6 minor, 5 nits; one fix round.
+Follow-up in item 7: `PaginationLink` takes `render`, as `BreadcrumbLink`
+does (client-side routing; a pager without `href` reachable by keyboard).
 
 ## 7. Sidebar and direction
 
 Sidebar (with its mobile hook) and direction.
 
 Model: Opus (a large composite); review on Opus. Depends on item 6.
-Status: agreed.
+Status: in progress (started 03:34); also `PaginationLink`'s `render`.
 
 ## 8. Chat pieces without extra packages
 
