@@ -22,7 +22,8 @@ interface HarnessProps {
 
 // The field with its committed day and its text kept as a page keeps them. A
 // commit of a day sets the day, and a commit of other text keeps the text, so
-// that the user sees what was rejected. Esc puts the day's text back.
+// that the user sees what was rejected. The page does nothing on a cancel but
+// note it: the field puts the day's text back through `onTextChange`.
 function Harness({ start, events }: HarnessProps): ReactNode {
   const [value, setValue] = useState(start);
   const [text, setText] = useState(dayText(start));
@@ -40,7 +41,6 @@ function Harness({ start, events }: HarnessProps): ReactNode {
       }}
       onCancel={() => {
         events.cancelled.push(text);
-        setText(dayText(value));
       }}
       min={Temporal.PlainDate.from('2017-05-01')}
       max={Temporal.PlainDate.from('2017-06-20')}
@@ -121,6 +121,45 @@ describe('date-field', () => {
       expect(events.committed).toEqual([]);
       await expect.element(input).toHaveValue('2017-06-09');
       await expect.element(input).not.toHaveFocus();
+    });
+
+    it("puts the day's text back through onTextChange on Esc, with no reset in onCancel", async () => {
+      const texts: string[] = [];
+      function Page(): ReactNode {
+        const [text, setText] = useState('2017-06-09');
+        return (
+          <DateField
+            value={plainDate('2017-06-09')}
+            text={text}
+            onTextChange={(next) => {
+              texts.push(next);
+              setText(next);
+            }}
+            onCommit={() => {}}
+            min={Temporal.PlainDate.from('2017-05-01')}
+            max={Temporal.PlainDate.from('2017-06-20')}
+            onPick={() => {}}
+            title='Go to a date'
+          />
+        );
+      }
+      const screen = await render(<Page />);
+      const input = screen.getByTitle('Go to a date');
+      await userEvent.fill(input, '2017-0');
+      texts.length = 0;
+      await userEvent.keyboard('{Escape}');
+      expect(texts).toEqual(['2017-06-09']);
+      await expect.element(input).toHaveValue('2017-06-09');
+    });
+
+    it('puts back an empty text for no day on Esc', async () => {
+      const events = noEvents();
+      const screen = await render(<Harness start={undefined} events={events} />);
+      const input = screen.getByTitle('Go to a date');
+      await userEvent.fill(input, '2017-0');
+      await userEvent.keyboard('{Escape}');
+      await expect.element(input).toHaveValue('');
+      expect(events.cancelled).toEqual(['2017-0']);
     });
 
     it('commits again after an Esc', async () => {

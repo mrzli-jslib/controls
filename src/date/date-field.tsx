@@ -18,7 +18,6 @@ import { checkDayRange, checkOptionalDay, clampDay } from './days';
  *   text,
  *   onTextChange: setText,
  *   onCommit: () => { go(parseDayOrUndefined(text.trim())); },
- *   onCancel: () => { setText(day.toString()); },
  *   min: Temporal.PlainDate.from('2020-01-01'),
  *   max: Temporal.PlainDate.from('2024-12-31'),
  *   onPick: (picked) => { setText(picked.toString()); go(picked); },
@@ -42,8 +41,14 @@ export interface DateFieldProps {
   readonly onTextChange: (text: string) => void;
   /** Called on Enter, or when the field loses the focus: the text typed applies. */
   readonly onCommit: () => void;
-  /** Called on Esc while the calendar is closed: the page drops the text typed and puts back `value`'s `YYYY-MM-DD`, or `''` for none, and the field loses the focus without `onCommit`. */
-  readonly onCancel: () => void;
+  /**
+   * Called on Esc that drops the typed text, after the field has put back
+   * `value`'s `YYYY-MM-DD`, or `''` for none, through `onTextChange`, for
+   * anything else the page wants to do on a cancel, such as moving the focus.
+   * The field loses the focus without `onCommit`. Left out, the page does
+   * nothing more.
+   */
+  readonly onCancel?: () => void;
   /** The first day that the calendar offers. */
   readonly min: Temporal.PlainDate;
   /** The last day that the calendar offers, `min` or later. */
@@ -79,8 +84,11 @@ function escapeAction(calendarOpen: boolean, text: string, valueText: string): E
  * the committed day, `value`, or on `max` while there is none, with its months
  * and years in dropdowns, the days before `min` and after `max` disabled. The
  * field keeps neither its day nor its text: the page holds them, as `value`
- * and `text`, and decides what a commit or a cancel does with them. Esc closes
- * the calendar when it is open, and cancels otherwise. It reaches an enclosing
+ * and `text`, and decides what a commit does with them. Esc closes the calendar
+ * when it is open. Otherwise, when the text differs from the committed day's,
+ * it drops the typing: it calls `onTextChange` with the committed day's text,
+ * as for any edit, then `onCancel` when given, and the input loses the focus
+ * without a commit. It reaches an enclosing
  * popup, such as a dialog, only when it has nothing to undo: the calendar is
  * closed and the text is the committed day's.
  *
@@ -96,7 +104,6 @@ function escapeAction(calendarOpen: boolean, text: string, valueText: string): E
  *   text={text}
  *   onTextChange={setText}
  *   onCommit={() => { go(parseDayOrUndefined(text.trim())); }}
- *   onCancel={() => { setText(day.toString()); }}
  *   min={first}
  *   max={last}
  *   onPick={(picked) => { setText(picked.toString()); go(picked); }}
@@ -200,7 +207,8 @@ export function DateField({
                 return;
               }
               cancelling.current = true;
-              onCancel();
+              onTextChange(valueText);
+              onCancel?.();
               event.currentTarget.blur();
             }}
           />

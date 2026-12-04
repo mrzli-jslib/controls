@@ -29,7 +29,8 @@ type Story = StoryObj<typeof meta>;
 
 // The day and the text kept as a page keeps them: typing changes the text, a
 // commit of a day or a day picked in the calendar sets the day, a commit of
-// other text keeps that text, and Esc puts the day's text back.
+// other text keeps that text, and Esc puts the day's text back through
+// `onTextChange`, so the page does nothing for it.
 function Typing(args: DateFieldProps) {
   const [value, setValue] = useState(args.value);
   const [text, setText] = useState(args.text);
@@ -48,10 +49,6 @@ function Typing(args: DateFieldProps) {
           setValue(day);
         }
         args.onCommit();
-      }}
-      onCancel={() => {
-        setText(value === undefined ? '' : value.toString());
-        args.onCancel();
       }}
       onPick={(day) => {
         setValue(day);
@@ -80,3 +77,15 @@ export const Empty: Story = { args: { value: undefined, text: '' } };
 // A text that is no day, kept beside the day: the calendar opens on the day,
 // and Esc puts the day's text back.
 export const NotADay: Story = { args: { value: DAY, text: '2024-13-45' } };
+
+export const PutsTheDayBackOnEscape: Story = {
+  args: { value: DAY },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByTitle('Go to a date');
+    await userEvent.clear(input);
+    await userEvent.type(input, '2024-0');
+    await userEvent.keyboard('{Escape}');
+    await expect(args.onCancel).toHaveBeenCalledOnce();
+    await expect(input).toHaveValue('2024-02-14');
+  },
+};

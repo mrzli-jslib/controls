@@ -1022,18 +1022,21 @@ day, for a calendar whose `components` give a day button of its own.
 `DateField` is a day typed as `YYYY-MM-DD`, with a button that opens a
 calendar of the days from `min` to `max`. The page keeps the field's day, the
 one it last committed, as `value` (`undefined` for none), and its text, as
-`text`. It decides what Enter or leaving the field (`onCommit`) and Esc
-(`onCancel`) do with the text, such as setting the day from a text that is a
-day, and keeping a text that is not, so that the user sees it. A day picked in
-the calendar comes as `onPick`. The calendar opens on `value`, or on `max`
+`text`. It decides what Enter or leaving the field (`onCommit`) does with the
+text, such as setting the day from a text that is a day, and keeping a text
+that is not, so that the user sees it. A day picked in the calendar comes as
+`onPick`. The calendar opens on `value`, or on `max`
 while there is none, and a `value` outside `min` and `max` shows as the nearer
 of the two. It throws when `value` is neither a `Temporal.PlainDate` nor
 `undefined`, `text` is not a string or `max` is before `min`. Its props are
 `DateFieldProps`.
 
-Esc closes the field's calendar when it is open. Otherwise it calls `onCancel`,
-where the page puts back `value`'s `YYYY-MM-DD`, or `''` while there is no
-day, and leaves the field. The field has typed text to drop while its text
+Esc closes the field's calendar when it is open. Otherwise it calls
+`onTextChange` with `value`'s `YYYY-MM-DD`, or `''` while there is no day, as
+for any edit, so the page stays the owner of the text and does not repeat the
+reset. The field then leaves the input without `onCommit`. `onCancel` is
+optional: it says that Esc cancelled, for what else the page wants then, such as
+moving the focus. The field has typed text to drop while its text
 differs from that text, also after the user leaves the field and comes back to
 it. An Esc that closes the calendar or drops typed text doesn't reach an
 enclosing dialog, or another Base UI popup, so the dialog stays open. The next
@@ -1051,9 +1054,6 @@ a range of days.
   onTextChange={setText}
   onCommit={() => {
     go(parseDayOrUndefined(text.trim()));
-  }}
-  onCancel={() => {
-    setText(day.toString());
   }}
   min={first}
   max={last}
