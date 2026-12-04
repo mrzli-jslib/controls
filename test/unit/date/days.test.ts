@@ -1,7 +1,12 @@
 import { Temporal } from '@js-temporal/polyfill';
 import { describe, expect, it } from 'vitest';
 
-import { checkDayRange, clampDay, parseDayOrUndefined } from '../../../src/date/days';
+import {
+  checkDayRange,
+  checkOptionalDay,
+  clampDay,
+  parseDayOrUndefined,
+} from '../../../src/date/days';
 
 describe('days', () => {
   describe('parseDayOrUndefined()', () => {
@@ -148,6 +153,34 @@ describe('days', () => {
       expect(call).toThrow(
         new Error(
           `'max' must be a Temporal.PlainDate of @js-temporal/polyfill, got "1970-01-01T00:00:00.000Z"`,
+        ),
+      );
+    });
+  });
+
+  describe('checkOptionalDay()', () => {
+    it('takes a day', () => {
+      const call = () => {
+        checkOptionalDay(Temporal.PlainDate.from('2020-01-02'), 'value');
+      };
+      expect(call).not.toThrow();
+    });
+
+    it('takes undefined', () => {
+      const call = () => {
+        checkOptionalDay(undefined, 'value');
+      };
+      expect(call).not.toThrow();
+    });
+
+    it('rejects a value that is neither', () => {
+      const call = () => {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+        checkOptionalDay('2020-01-02' as unknown as Temporal.PlainDate, 'value');
+      };
+      expect(call).toThrow(
+        new Error(
+          `'value' must be a Temporal.PlainDate of @js-temporal/polyfill or undefined, got "2020-01-02"`,
         ),
       );
     });

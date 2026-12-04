@@ -3,6 +3,10 @@ import { formatValue } from '@mrzli-jslib/inspect';
 
 // A day typed as YYYY-MM-DD, its year with four digits.
 const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/u;
+// What a day must be. The messages name the polyfill, since a PlainDate of
+// another copy of it, or of the platform's Temporal, fails the check too, and
+// prints like a string.
+const DAY_REQUIREMENT = 'a Temporal.PlainDate of @js-temporal/polyfill';
 
 /**
  * Reads a day typed as `YYYY-MM-DD`, such as `2024-02-29`, with exactly four
@@ -79,12 +83,22 @@ export function checkDayRange(min: Temporal.PlainDate, max: Temporal.PlainDate):
   }
 }
 
-// The message names the polyfill, since a PlainDate of another copy of it, or
-// of the platform's Temporal, fails the check too, and prints like a string.
+/**
+ * Checks that a value is a day or `undefined`.
+ *
+ * @param value The value to check.
+ * @param name The name of the value, used in the error message.
+ * @throws {Error} When `value` is neither a `Temporal.PlainDate` nor
+ * `undefined`.
+ */
+export function checkOptionalDay(value: Temporal.PlainDate | undefined, name: string): void {
+  if (value !== undefined && !(value instanceof Temporal.PlainDate)) {
+    throw new Error(`'${name}' must be ${DAY_REQUIREMENT} or undefined, got ${formatValue(value)}`);
+  }
+}
+
 function checkDay(value: Temporal.PlainDate, name: string): void {
   if (!(value instanceof Temporal.PlainDate)) {
-    throw new Error(
-      `'${name}' must be a Temporal.PlainDate of @js-temporal/polyfill, got ${formatValue(value)}`,
-    );
+    throw new Error(`'${name}' must be ${DAY_REQUIREMENT}, got ${formatValue(value)}`);
   }
 }

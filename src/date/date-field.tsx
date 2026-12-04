@@ -7,20 +7,21 @@ import { cn } from '../cn';
 import { IconButton } from '../icon-button';
 import { Calendar, Input, Popover, PopoverContent, PopoverTrigger } from '../ui';
 import { dateOfDay, dayOfDate } from './date-adapter';
-import { checkDayRange, clampDay, parseDayOrUndefined } from './days';
+import { checkDayRange, checkOptionalDay, clampDay } from './days';
 
 /**
  * The props of `DateField`.
  *
  * @example
  * const props: DateFieldProps = {
+ *   value: day,
  *   text,
  *   onTextChange: setText,
  *   onCommit: go,
- *   onCancel: reset,
+ *   onCancel: () => { setText(day.toString()); },
  *   min: Temporal.PlainDate.from('2020-01-01'),
  *   max: Temporal.PlainDate.from('2024-12-31'),
- *   onPick: (day) => { setText(day.toString()); },
+ *   onPick: (picked) => { setText(picked.toString()); go(picked); },
  *   title: 'Go to a date',
  * };
  */
@@ -29,6 +30,12 @@ export interface DateFieldProps {
   readonly id?: string;
   /** The field's place in the page's layout, such as a margin. */
   readonly className?: string;
+  /**
+   * The day that applies, as the page last committed it, or `undefined` for
+   * none. The calendar opens on it, and Esc has typing to drop while `text`
+   * differs from its `YYYY-MM-DD`, or from `''` for none.
+   */
+  readonly value: Temporal.PlainDate | undefined;
   /** The field's text: a day as `YYYY-MM-DD`, or what is being typed. */
   readonly text: string;
   /** Called with the text as it is typed. */
@@ -57,36 +64,38 @@ const PLACEHOLDER = 'YYYY-MM-DD';
 const DAY_TEXT_LENGTH = 10;
 
 // What an Esc in the input undoes: the open calendar, which closes first, the
-// text typed since the input got the focus, or nothing.
+// text typed that differs from the committed day's, or nothing.
 type EscapeAction = 'close-calendar' | 'drop-typing' | 'nothing-to-undo';
 
-function escapeAction(calendarOpen: boolean, text: string, textAtFocus: string): EscapeAction {
+function escapeAction(calendarOpen: boolean, text: string, valueText: string): EscapeAction {
   if (calendarOpen) {
     return 'close-calendar';
   }
-  return text === textAtFocus ? 'nothing-to-undo' : 'drop-typing';
+  return text === valueText ? 'nothing-to-undo' : 'drop-typing';
 }
 
 /**
  * A day typed as `YYYY-MM-DD`, with a button beside it that opens a calendar on
- * the field's day, or on `max` while the field holds no day, with its months
+ * the committed day, `value`, or on `max` while there is none, with its months
  * and years in dropdowns, the days before `min` and after `max` disabled. The
- * field keeps no text of its own: the page holds it, as `text`, and decides
- * what a commit or a cancel does with it. Esc closes the calendar when it is
- * open, and cancels otherwise. It reaches an enclosing popup, such as a
- * dialog, only when it has nothing to undo: the calendar is closed and the
- * text is the one the field had when it got the focus.
+ * field keeps neither its day nor its text: the page holds them, as `value`
+ * and `text`, and decides what a commit or a cancel does with them. Esc closes
+ * the calendar when it is open, and cancels otherwise. It reaches an enclosing
+ * popup, such as a dialog, only when it has nothing to undo: the calendar is
+ * closed and the text is the committed day's.
  *
  * @param props The field's props.
  * @returns The field.
- * @throws {Error} When `text` is not a string, `min` or `max` is not a
+ * @throws {Error} When `value` is neither a `Temporal.PlainDate` nor
+ * `undefined`, `text` is not a string, `min` or `max` is not a
  * `Temporal.PlainDate`, or `max` is before `min`.
  *
  * @example
  * <DateField
+ *   value={day}
  *   text={text}
  *   onTextChange={setText}
- *   onCommit={() => { go(parseDayOrUndefined(text)); }}
+ *   onCommit={() => { go(parseDayOrUndefined(text.trim())); }}
  *   onCancel={() => { setText(day.toString()); }}
  *   min={first}
  *   max={last}
@@ -97,6 +106,7 @@ function escapeAction(calendarOpen: boolean, text: string, textAtFocus: string):
 export function DateField({
   id,
   className,
+  value,
   text,
   onTextChange,
   onCommit,
@@ -107,6 +117,7 @@ export function DateField({
   title,
   inputRef,
 }: DateFieldProps): ReactNode {
+  checkOptionalDay(value, 'value');
   if (typeof text !== 'string') {
     throw new Error(`'text' must be a string, got ${formatValue(text)}`);
   }
@@ -116,12 +127,11 @@ export function DateField({
   // Esc drops the text and takes the focus away, and the blur that follows is
   // no commit.
   const cancelling = useRef(false);
-  // The text when the input got the focus. While the text differs from it, an
-  // Esc has typing to drop.
-  const textAtFocus = useRef(text);
 
-  const typed = parseDayOrUndefined(text.trim());
-  const selected = typed === undefined ? undefined : dateOfDay(clampDay(typed, min, max));
+  const valueText = value === undefined ? '' : value.toString();
+  // A committed day outside the range shows as its nearest bound, which the
+  // calendar offers.
+  const selected = value === undefined ? undefined : dateOfDay(clampDay(value, min, max));
   const minDate = dateOfDay(min);
   const maxDate = dateOfDay(max);
 
@@ -153,9 +163,6 @@ export function DateField({
             onChange={(event) => {
               onTextChange(event.target.value);
             }}
-            onFocus={() => {
-              textAtFocus.current = text;
-            }}
             onBlur={() => {
               if (cancelling.current) {
                 cancelling.current = false;
@@ -176,7 +183,7 @@ export function DateField({
               if (event.key !== 'Escape') {
                 return;
               }
-              const action = escapeAction(open, text, textAtFocus.current);
+              const action = escapeAction(open, text, valueText);
               // An Esc that undoes something in the field stops at the input,
               // so that an enclosing popup, such as a dialog, doesn't close on
               // it too. Base UI's popups stop the propagation of an Esc for the

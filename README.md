@@ -1020,14 +1020,21 @@ day, for a calendar whose `components` give a day button of its own.
 ### Date field: `DateField`, `parseDayOrUndefined`, `clampDay`
 
 `DateField` is a day typed as `YYYY-MM-DD`, with a button that opens a
-calendar of the days from `min` to `max`. The page keeps its text and decides
-what Enter or leaving the field (`onCommit`) and Esc (`onCancel`) do with it;
-a day picked in the calendar comes as `onPick`. It throws when `text` is not a
-string or `max` is before `min`. Its props are `DateFieldProps`.
+calendar of the days from `min` to `max`. The page keeps the field's day, the
+one it last committed, as `value` (`undefined` for none), and its text, as
+`text`. It decides what Enter or leaving the field (`onCommit`) and Esc
+(`onCancel`) do with the text, such as setting the day from a text that is a
+day, and keeping a text that is not, so that the user sees it. A day picked in
+the calendar comes as `onPick`. The calendar opens on `value`, or on `max`
+while there is none, and a `value` outside `min` and `max` shows as the nearer
+of the two. It throws when `value` is neither a `Temporal.PlainDate` nor
+`undefined`, `text` is not a string or `max` is before `min`. Its props are
+`DateFieldProps`.
 
 Esc closes the field's calendar when it is open. Otherwise it calls `onCancel`
 and leaves the field. The field has typed text to drop while its text differs
-from the text it had when it got the focus. An Esc that closes the calendar or
+from `value`'s `YYYY-MM-DD`, or from `''` while there is no day, also after the
+user leaves the field and comes back to it. An Esc that closes the calendar or
 drops typed text doesn't reach an enclosing dialog, or another Base UI popup,
 so the dialog stays open. The next Esc, with nothing left to undo, closes the
 dialog. The app needs nothing around the field for this.
@@ -1038,6 +1045,7 @@ a range of days.
 
 ```tsx
 <DateField
+  value={day}
   text={text}
   onTextChange={setText}
   onCommit={() => {

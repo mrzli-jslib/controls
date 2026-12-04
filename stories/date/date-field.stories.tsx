@@ -3,13 +3,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, screen } from 'storybook/test';
 
-import { DateField, type DateFieldProps } from '../../src';
+import { DateField, type DateFieldProps, parseDayOrUndefined } from '../../src';
+
+const DAY = Temporal.PlainDate.from('2024-02-14');
 
 const meta: Meta<typeof DateField> = {
   title: 'Inputs/Date field',
   component: DateField,
   args: {
-    text: '2024-02-14',
+    text: DAY.toString(),
     min: Temporal.PlainDate.from('2023-03-15'),
     max: Temporal.PlainDate.from('2024-06-20'),
     title: 'Go to a date',
@@ -25,23 +27,34 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// The text kept as a page keeps it: typing changes it, a day picked in the
-// calendar sets it, and Esc brings back the start.
+// The day and the text kept as a page keeps them: typing changes the text, a
+// commit of a day or a day picked in the calendar sets the day, a commit of
+// other text keeps that text, and Esc puts the day's text back.
 function Typing(args: DateFieldProps) {
+  const [value, setValue] = useState(args.value);
   const [text, setText] = useState(args.text);
   return (
     <DateField
       {...args}
+      value={value}
       text={text}
       onTextChange={(next) => {
         setText(next);
         args.onTextChange(next);
       }}
+      onCommit={() => {
+        const day = parseDayOrUndefined(text.trim());
+        if (day !== undefined) {
+          setValue(day);
+        }
+        args.onCommit();
+      }}
       onCancel={() => {
-        setText(args.text);
+        setText(value === undefined ? '' : value.toString());
         args.onCancel();
       }}
       onPick={(day) => {
+        setValue(day);
         setText(day.toString());
         args.onPick(day);
       }}
@@ -49,9 +62,10 @@ function Typing(args: DateFieldProps) {
   );
 }
 
-export const Default: Story = {};
+export const Default: Story = { args: { value: DAY } };
 
 export const PicksADayInTheCalendar: Story = {
+  args: { value: DAY },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Pick a day in the calendar' }));
     await userEvent.click(await screen.findByRole('button', { name: /February 20th, 2024/ }));
@@ -60,8 +74,9 @@ export const PicksADayInTheCalendar: Story = {
   },
 };
 
-export const Empty: Story = { args: { text: '' } };
+// No day: the calendar opens on the last day, with none selected.
+export const Empty: Story = { args: { value: undefined, text: '' } };
 
-// A text that is no day: the calendar opens on the last day, with none
-// selected.
-export const NotADay: Story = { args: { text: '2024-13-45' } };
+// A text that is no day, kept beside the day: the calendar opens on the day,
+// and Esc puts the day's text back.
+export const NotADay: Story = { args: { value: DAY, text: '2024-13-45' } };

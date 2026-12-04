@@ -457,14 +457,15 @@ because a component passes most of its props on to Base UI,
 react-day-picker or the DOM, which check them or show them as they are, and
 checking each again would repeat their work. A component checks the props that
 its own computation depends on, and throws with the shared rule's message, such
-as a list's `count`, `rowHeight` and `selected`, a date field's `text`, `min`
-and `max`, or a command's `items`, `value` and `defaultValue`, and each item's
-text when `itemToStringValue` is left out. It does not check props that only
-pick a look, nor children, callbacks or the props it passes on. A function
-that `src/index.ts` exports, such as `buttonVariants` or `clampDay`, checks
-each argument as the shared rule says, and a component that passes a prop to
-it, as `Button` passes its look, throws as the function does. A helper that
-only the library's own code calls takes input that its caller has checked.
+as a list's `count`, `rowHeight` and `selected`, a date field's `value`,
+`text`, `min` and `max`, or a command's `items`, `value` and `defaultValue`,
+and each item's text when `itemToStringValue` is left out. It does not check
+props that only pick a look, nor children, callbacks or the props it passes
+on. A function that `src/index.ts` exports, such as `buttonVariants` or
+`clampDay`, checks each argument as the shared rule says, and a component that
+passes a prop to it, as `Button` passes its look, throws as the function does.
+A helper that only the library's own code calls takes input that its caller
+has checked.
 
 ## README examples
 

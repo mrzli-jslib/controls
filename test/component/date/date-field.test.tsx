@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 
 import { DateField } from '../../../src/date/date-field';
+import { parseDayOrUndefined } from '../../../src/date/days';
 import { Dialog, DialogContent, DialogTitle } from '../../../src/ui/dialog';
 
 interface Events {
@@ -14,33 +15,51 @@ interface Events {
 }
 
 interface HarnessProps {
-  readonly start: string;
+  // The committed day at the start, whose text the field starts with.
+  readonly start: Temporal.PlainDate | undefined;
   readonly events: Events;
 }
 
-// The field with its text kept as a page keeps it.
+// The field with its committed day and its text kept as a page keeps them. A
+// commit of a day sets the day, and a commit of other text keeps the text, so
+// that the user sees what was rejected. Esc puts the day's text back.
 function Harness({ start, events }: HarnessProps): ReactNode {
-  const [text, setText] = useState(start);
+  const [value, setValue] = useState(start);
+  const [text, setText] = useState(dayText(start));
   return (
     <DateField
+      value={value}
       text={text}
       onTextChange={setText}
       onCommit={() => {
         events.committed.push(text);
+        const day = parseDayOrUndefined(text.trim());
+        if (day !== undefined) {
+          setValue(day);
+        }
       }}
       onCancel={() => {
         events.cancelled.push(text);
-        setText(start);
+        setText(dayText(value));
       }}
       min={Temporal.PlainDate.from('2017-05-01')}
       max={Temporal.PlainDate.from('2017-06-20')}
       onPick={(day) => {
         events.picked.push(day.toString());
+        setValue(day);
         setText(day.toString());
       }}
       title='Go to a date'
     />
   );
+}
+
+function dayText(day: Temporal.PlainDate | undefined): string {
+  return day === undefined ? '' : day.toString();
+}
+
+function plainDate(text: string): Temporal.PlainDate {
+  return Temporal.PlainDate.from(text);
 }
 
 interface DialogHarnessProps extends HarnessProps {
@@ -76,7 +95,7 @@ describe('date-field', () => {
   describe('DateField()', () => {
     it('commits a typed date on Enter', async () => {
       const events = noEvents();
-      const screen = await render(<Harness start='2017-06-09' events={events} />);
+      const screen = await render(<Harness start={plainDate('2017-06-09')} events={events} />);
       const input = screen.getByTitle('Go to a date');
       await userEvent.fill(input, '2017-05-15');
       await userEvent.keyboard('{Enter}');
@@ -86,7 +105,7 @@ describe('date-field', () => {
 
     it('commits a typed date when it loses the focus', async () => {
       const events = noEvents();
-      const screen = await render(<Harness start='2017-06-09' events={events} />);
+      const screen = await render(<Harness start={plainDate('2017-06-09')} events={events} />);
       await userEvent.fill(screen.getByTitle('Go to a date'), '2017-05-15');
       await userEvent.tab();
       expect(events.committed).toEqual(['2017-05-15']);
@@ -94,7 +113,7 @@ describe('date-field', () => {
 
     it('drops a typed date on Esc, without a commit', async () => {
       const events = noEvents();
-      const screen = await render(<Harness start='2017-06-09' events={events} />);
+      const screen = await render(<Harness start={plainDate('2017-06-09')} events={events} />);
       const input = screen.getByTitle('Go to a date');
       await userEvent.fill(input, '2017-0');
       await userEvent.keyboard('{Escape}');
@@ -106,7 +125,7 @@ describe('date-field', () => {
 
     it('commits again after an Esc', async () => {
       const events = noEvents();
-      const screen = await render(<Harness start='2017-06-09' events={events} />);
+      const screen = await render(<Harness start={plainDate('2017-06-09')} events={events} />);
       const input = screen.getByTitle('Go to a date');
       await userEvent.fill(input, '2017-0');
       await userEvent.keyboard('{Escape}');
@@ -117,7 +136,7 @@ describe('date-field', () => {
 
     it("picks a day in the calendar, on the field's month, within the range", async () => {
       const events = noEvents();
-      const screen = await render(<Harness start='2017-06-09' events={events} />);
+      const screen = await render(<Harness start={plainDate('2017-06-09')} events={events} />);
       await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
       await expect.element(screen.getByRole('grid', { name: /June 2017/ })).toBeVisible();
       // The 21st is after the last day.
@@ -130,7 +149,7 @@ describe('date-field', () => {
 
     it("picks the field's own day again, which stays selected", async () => {
       const events = noEvents();
-      const screen = await render(<Harness start='2017-06-09' events={events} />);
+      const screen = await render(<Harness start={plainDate('2017-06-09')} events={events} />);
       await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
       await screen.getByRole('button', { name: /June 9th, 2017/ }).click();
       expect(events.picked).toEqual(['2017-06-09']);
@@ -140,14 +159,26 @@ describe('date-field', () => {
 
     it('opens the calendar on the last day while the field holds no day', async () => {
       const events = noEvents();
-      const screen = await render(<Harness start='' events={events} />);
+      const screen = await render(<Harness start={undefined} events={events} />);
       await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
       await expect.element(screen.getByRole('grid', { name: /June 2017/ })).toBeVisible();
     });
 
+    it('opens the calendar on its day while its text is no day', async () => {
+      const screen = await render(<Harness start={plainDate('2017-05-15')} events={noEvents()} />);
+      // The press on the calendar's button commits the text, which the page
+      // rejects and keeps.
+      await userEvent.fill(screen.getByTitle('Go to a date'), '2017-13');
+      await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
+      await expect.element(screen.getByRole('grid', { name: /May 2017/ })).toBeVisible();
+      await expect
+        .element(screen.getByRole('button', { name: /May 15th, 2017/ }))
+        .toHaveAttribute('data-selected-single', 'true');
+    });
+
     it('opens the calendar on the first day for a day before the range', async () => {
       const events = noEvents();
-      const screen = await render(<Harness start='2016-01-01' events={events} />);
+      const screen = await render(<Harness start={plainDate('2016-01-01')} events={events} />);
       await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
       await expect.element(screen.getByRole('grid', { name: /May 2017/ })).toBeVisible();
     });
@@ -156,7 +187,7 @@ describe('date-field', () => {
       const events = noEvents();
       const openChanges: boolean[] = [];
       const screen = await render(
-        <DialogHarness start='2017-06-09' events={events} openChanges={openChanges} />,
+        <DialogHarness start={plainDate('2017-06-09')} events={events} openChanges={openChanges} />,
       );
       const input = screen.getByTitle('Go to a date');
       await userEvent.fill(input, '2017-0');
@@ -177,7 +208,7 @@ describe('date-field', () => {
       const events = noEvents();
       const openChanges: boolean[] = [];
       const screen = await render(
-        <DialogHarness start='2017-06-09' events={events} openChanges={openChanges} />,
+        <DialogHarness start={plainDate('2017-06-09')} events={events} openChanges={openChanges} />,
       );
       await screen.getByTitle('Go to a date').click();
       await userEvent.keyboard('{Escape}');
@@ -187,10 +218,14 @@ describe('date-field', () => {
       expect(events.committed).toEqual([]);
     });
 
-    it('lets an Esc close an enclosing dialog when the text typed is the text it had', async () => {
+    it("lets an Esc close an enclosing dialog when the text typed is its day's", async () => {
       const openChanges: boolean[] = [];
       const screen = await render(
-        <DialogHarness start='2017-06-09' events={noEvents()} openChanges={openChanges} />,
+        <DialogHarness
+          start={plainDate('2017-06-09')}
+          events={noEvents()}
+          openChanges={openChanges}
+        />,
       );
       const input = screen.getByTitle('Go to a date');
       await userEvent.fill(input, '2017-0');
@@ -199,11 +234,42 @@ describe('date-field', () => {
       expect(openChanges).toEqual([false]);
     });
 
+    it('lets an Esc with no day and no text close an enclosing dialog', async () => {
+      const openChanges: boolean[] = [];
+      const screen = await render(
+        <DialogHarness start={undefined} events={noEvents()} openChanges={openChanges} />,
+      );
+      await screen.getByTitle('Go to a date').click();
+      await userEvent.keyboard('{Escape}');
+      expect(openChanges).toEqual([false]);
+    });
+
+    it('keeps an enclosing dialog open on an Esc that drops rejected text it comes back to', async () => {
+      const events = noEvents();
+      const openChanges: boolean[] = [];
+      const screen = await render(
+        <DialogHarness start={plainDate('2017-06-09')} events={events} openChanges={openChanges} />,
+      );
+      const input = screen.getByTitle('Go to a date');
+      await userEvent.fill(input, '2017-13');
+      // The commit rejects the text, which the page keeps.
+      await userEvent.tab();
+      expect(events.committed).toEqual(['2017-13']);
+      await expect.element(input).not.toHaveFocus();
+      await input.click();
+      await userEvent.keyboard('{Escape}');
+      expect(events.cancelled).toEqual(['2017-13']);
+      expect(openChanges).toEqual([]);
+      await expect.element(input).toHaveValue('2017-06-09');
+      await expect.element(screen.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+      expect(openChanges).toEqual([]);
+    });
+
     it('closes its calendar on an Esc, and keeps an enclosing dialog open', async () => {
       const events = noEvents();
       const openChanges: boolean[] = [];
       const screen = await render(
-        <DialogHarness start='2017-06-09' events={events} openChanges={openChanges} />,
+        <DialogHarness start={plainDate('2017-06-09')} events={events} openChanges={openChanges} />,
       );
       await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
       await expect.element(screen.getByRole('grid', { name: /June 2017/ })).toBeVisible();
@@ -219,7 +285,7 @@ describe('date-field', () => {
       const events = noEvents();
       const openChanges: boolean[] = [];
       const screen = await render(
-        <DialogHarness start='2017-06-09' events={events} openChanges={openChanges} />,
+        <DialogHarness start={plainDate('2017-06-09')} events={events} openChanges={openChanges} />,
       );
       await screen.getByRole('button', { name: 'Pick a day in the calendar' }).click();
       await expect.element(screen.getByRole('grid', { name: /June 2017/ })).toBeVisible();
@@ -240,7 +306,7 @@ describe('date-field', () => {
 
     it('leaves an Enter or an Esc during an IME composition to the composition', async () => {
       const events = noEvents();
-      const screen = await render(<Harness start='2017-06-09' events={events} />);
+      const screen = await render(<Harness start={plainDate('2017-06-09')} events={events} />);
       const input = screen.getByTitle('Go to a date');
       await userEvent.fill(input, '2017-0');
       for (const key of ['Enter', 'Escape']) {
@@ -255,14 +321,39 @@ describe('date-field', () => {
     });
 
     it('shows its placeholder while empty', async () => {
-      const screen = await render(<Harness start='' events={noEvents()} />);
+      const screen = await render(<Harness start={undefined} events={noEvents()} />);
       await expect.element(screen.getByPlaceholder('YYYY-MM-DD')).toBeVisible();
+    });
+
+    it('throws for a value that is not a day', async () => {
+      const call = async () => {
+        await render(
+          <DateField
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+            value={'2017-06-09' as unknown as Temporal.PlainDate}
+            text='2017-06-09'
+            onTextChange={() => {}}
+            onCommit={() => {}}
+            onCancel={() => {}}
+            min={Temporal.PlainDate.from('2017-05-01')}
+            max={Temporal.PlainDate.from('2017-06-20')}
+            onPick={() => {}}
+            title='Go to a date'
+          />,
+        );
+      };
+      await expect(call()).rejects.toThrow(
+        new Error(
+          `'value' must be a Temporal.PlainDate of @js-temporal/polyfill or undefined, got "2017-06-09"`,
+        ),
+      );
     });
 
     it('throws for a text that is not a string', async () => {
       const call = async () => {
         await render(
           <DateField
+            value={undefined}
             // oxlint-disable-next-line typescript/no-unsafe-type-assertion
             text={20_170_609 as unknown as string}
             onTextChange={() => {}}
@@ -282,6 +373,7 @@ describe('date-field', () => {
       const call = async () => {
         await render(
           <DateField
+            value={undefined}
             text=''
             onTextChange={() => {}}
             onCommit={() => {}}
