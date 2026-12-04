@@ -259,3 +259,20 @@ test fail now and then (the icon button's in about half of the full runs),
 fixing the cause rather than timeouts or retries, with flake rates before
 and after. Model: Opus (bugs with unknown causes); review on Opus. Status:
 in progress (started 02:55).
+
+## 16. The adaptation lessons in the library's docs
+
+Decision (owner, 2026-12-04, CS3): the lessons each batch's brief repeats
+go into `docs/conventions/library.md` (most belong in "Adapting a shadcn
+control"), so a batch's brief just points there: Base UI roots that aren't
+native elements take `data-disabled:` and `peer-data-disabled:`, not
+`disabled:`; a size class keyed on a data attribute beats a caller's
+`className`, so such classes are chosen in code from the prop; keep a
+`role` shadcn has, with an `oxlint-disable-next-line` reason; no
+module-level singletons; tighten roomy spacing for the dense look; each
+story's name stays true of what it shows after `play`; one commit per
+control, with later fixes folded in. Check what `library.md` already says,
+and merge rather than repeat.
+
+Model: Sonnet (decided documentation); review on Opus. Depends on item 5
+(both change `library.md`). Status: agreed.
