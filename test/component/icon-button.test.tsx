@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 
 import { IconButton } from '../../src/icon-button';
+import { movePointerAway } from './move-pointer-away';
 import { themeColor } from './theme-color';
 
 describe('icon-button', () => {
@@ -50,6 +51,7 @@ describe('icon-button', () => {
     });
 
     it('turns the destructive color under the pointer when it is a danger', async () => {
+      await movePointerAway();
       const screen = await render(
         <>
           <IconButton title='Delete' icon={<Trash2 />} danger />
@@ -58,6 +60,7 @@ describe('icon-button', () => {
       );
       const danger = screen.getByRole('button', { name: 'Delete' });
       const plain = screen.getByRole('button', { name: 'Rename' });
+      await expect.element(danger).not.toHaveStyle({ color: themeColor('--destructive') });
       // The color eases in, so it is the hover color once the transition ends.
       await danger.hover();
       await expect.element(danger).toHaveStyle({ color: themeColor('--destructive') });
