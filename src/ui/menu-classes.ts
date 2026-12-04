@@ -1,10 +1,12 @@
 import type { MenuItemVariant } from './menu-item-variants';
 
-// The classes of a menu's parts, adapted from shadcn's dropdown menu
-// (base-mira). Base UI marks a highlighted item with data-highlighted, where
-// shadcn's classes match :focus. An item, a submenu trigger and a checkbox or
-// radio item are a group named menu-item, so that a shortcut in them takes the
-// accent color while they are highlighted.
+// The classes of the parts that the dropdown menu and the context menu share,
+// adapted from shadcn's (base-mira), whose two menus repeat them. Base UI's
+// context menu has the menu's parts under names of its own, so each menu
+// renders its own parts, with these classes. Base UI marks a highlighted item
+// with data-highlighted, where shadcn's classes match :focus. An item, a
+// submenu trigger and a checkbox or radio item are a group named menu-item, so
+// that a shortcut in them takes the accent color while they are highlighted.
 
 // The box of an open menu, below its trigger unless it stands elsewhere, which
 // scrolls when it is taller than the room it has.

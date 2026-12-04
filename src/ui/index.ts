@@ -76,6 +76,23 @@ export {
   CommandShortcut,
 } from './command';
 export {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuPortal,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from './context-menu';
+export {
   Dialog,
   DialogClose,
   DialogContent,
@@ -261,6 +278,14 @@ export type { CardProps } from './card';
 export type { CardSize } from './card-sizes';
 export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
+export type {
+  ContextMenuCheckboxItemProps,
+  ContextMenuContentProps,
+  ContextMenuItemProps,
+  ContextMenuLabelProps,
+  ContextMenuRadioItemProps,
+  ContextMenuSubTriggerProps,
+} from './context-menu';
 export type { DialogContentProps, DialogFooterProps } from './dialog';
 export type { DrawerProps } from './drawer';
 export type {

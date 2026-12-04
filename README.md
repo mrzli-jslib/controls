@@ -153,10 +153,11 @@ Radix uses `asChild`.
 ## API
 
 Every component that renders an element takes a `className`, whose classes win
-over its own of the same kind. The roots `AlertDialog`, `Combobox`, `Dialog`,
-`Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `Select`, `Sheet`,
-`Toaster`, `ToastProvider`, `Tooltip` and `TooltipProvider` render none, and
-neither do `ComboboxValue`, `ComboboxCollection`, `CommandCollection` and
+over its own of the same kind. The roots `AlertDialog`, `Combobox`,
+`ContextMenu`, `Dialog`, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`,
+`Select`, `Sheet`, `Toaster`, `ToastProvider`, `Tooltip` and
+`TooltipProvider` render none, and neither do `ComboboxValue`,
+`ComboboxCollection`, `CommandCollection`, `ContextMenuSub` and
 `DropdownMenuSub`.
 
 ### `cn`
@@ -690,6 +691,35 @@ its text up with that of the items that start with an icon. A
     </DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
+```
+
+### Context menu: `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent`, `ContextMenuItem`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuSeparator`, `ContextMenuShortcut`, `ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent`, `ContextMenuPortal`
+
+Base UI's context menu: an area, `ContextMenuTrigger`, that opens a popup of
+actions and settings, `ContextMenuContent`, at the pointer on a right click or
+a long press, as wide as its items and at least 128 px. `ContextMenu` takes
+the props of Base UI's context menu root as they are. Its items and other
+parts are those of the dropdown menu, under the context menu's names, with
+the same props, and an item's look is one of `MENU_ITEM_VARIANTS`. Users may
+not find a context menu, so its actions are also elsewhere on the page. The
+props of the parts are `ContextMenuContentProps`, `ContextMenuItemProps`,
+`ContextMenuCheckboxItemProps`, `ContextMenuRadioItemProps`,
+`ContextMenuLabelProps` and `ContextMenuSubTriggerProps`.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className='h-32 border border-dashed'>The chart</ContextMenuTrigger>
+  <ContextMenuContent className='w-48'>
+    <ContextMenuItem onClick={copy}>
+      Copy image
+      <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+    </ContextMenuItem>
+    <ContextMenuSeparator />
+    <ContextMenuItem variant='destructive' onClick={remove}>
+      Remove
+    </ContextMenuItem>
+  </ContextMenuContent>
+</ContextMenu>
 ```
 
 ### `Separator`

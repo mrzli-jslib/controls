@@ -384,6 +384,14 @@ and `:disabled`.
   doesn't. A `DropdownMenuSubContent` is as wide as its items, at least 128
   px, as shadcn's is, through `w-auto` alone, where shadcn's repeats the
   content's classes.
+- `ContextMenu` renders Base UI's context menu parts, since Base UI's context
+  menu has the menu's parts under names of its own. They take the dropdown
+  menu's classes, from `src/ui/menu-classes.ts`, which shadcn's two menus
+  each repeat, and its items' looks are `MENU_ITEM_VARIANTS` too. Its parts
+  differ from shadcn's as the dropdown menu's do. Its `ContextMenuSubContent`
+  stands with its first item beside its trigger, as the dropdown menu's
+  submenu does, where shadcn's takes the offset of the context menu's popup,
+  which stands 4 px below the pointer.
 
 ## The command
 
