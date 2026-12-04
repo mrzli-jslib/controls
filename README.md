@@ -154,8 +154,8 @@ Radix uses `asChild`.
 
 Every component that renders an element takes a `className`, whose classes win
 over its own of the same kind. The roots `AlertDialog`, `Combobox`, `Dialog`,
-`Drawer`, `HoverCard`, `Popover`, `Sheet`, `Toaster`, `ToastProvider`,
-`Tooltip` and `TooltipProvider` render none, and neither do `ComboboxValue`,
+`Drawer`, `HoverCard`, `Popover`, `Select`, `Sheet`, `Toaster`,
+`ToastProvider`, `Tooltip` and `TooltipProvider` render none, and neither do `ComboboxValue`,
 `ComboboxCollection` and `CommandCollection`.
 
 ### `cn`
@@ -267,6 +267,54 @@ options that stay readable in the dark theme. Its props are
     <NativeSelectOption value='week'>Week</NativeSelectOption>
   </NativeSelectOptGroup>
 </NativeSelect>
+```
+
+### Select: `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectGroup`, `SelectGroupLabel`, `SelectItem`, `SelectSeparator`, `SelectScrollUpButton`, `SelectScrollDownButton`, `SELECT_SIZES`
+
+Base UI's select: a button that shows the picked item and opens a popup list
+of items to pick from. `Select` takes the props of Base UI's root as they are.
+The picked item is its `value`, or with `multiple` its values, kept by the
+select unless the caller keeps it, with `onValueChange`. With `items`, a list
+of `{ value, label }` or a record of labels by value, its `SelectValue` shows
+the picked item's label rather than its value, or its `placeholder` while none
+is picked. With `name`, it sends its value with a form.
+
+`SelectTrigger` is the button, in the look of an input, its size one of
+`SELECT_SIZES` (`'default'` and `'sm'`, typed `SelectSize`), named by
+`aria-label` or by a `<label>` whose `htmlFor` is its `id`. `SelectContent` is
+the popup, as wide as the trigger and at least 128 px, whose list scrolls
+with an arrow at the end it scrolls toward. It overlaps the trigger so that
+the picked item stands over the trigger's value, unless `alignItemWithTrigger`
+is `false`, and then stands below it. Its items go in `SelectGroup`s, each
+under a `SelectGroupLabel` when it has one, with `SelectSeparator`s between
+them. A `SelectItem` shows a check mark while it is picked. The props of the
+parts are `SelectTriggerProps` and `SelectContentProps`.
+
+```tsx
+const UNITS = [
+  { value: 'day', label: 'Day' },
+  { value: 'week', label: 'Week' },
+];
+
+export function UnitPicker() {
+  const [unit, setUnit] = useState<string | null>('day');
+  return (
+    <Select items={UNITS} value={unit} onValueChange={setUnit}>
+      <SelectTrigger aria-label='Unit' className='w-32'>
+        <SelectValue placeholder='Pick a unit' />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {UNITS.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}
 ```
 
 ### `Checkbox`

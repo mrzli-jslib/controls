@@ -347,6 +347,30 @@ These controls differ from shadcn's in these ways:
   their own, and generic in the toasts' `data`, whose type is `object` when
   left out, where Base UI's is `any`.
 
+## The select and the menus
+
+These controls differ from shadcn's in these ways. Base UI marks a
+highlighted item with `data-highlighted`, and a disabled trigger with
+`data-disabled`, so their classes match those, where shadcn's match `:focus`
+and `:disabled`.
+
+- `Select` is generic in its value's type and in `multiple`, as Base UI's is.
+  Its trigger's sizes are the list `SELECT_SIZES`, and the trigger takes its
+  height class from its `size` prop, so that a caller's height wins, where
+  shadcn's classes match `data-size`, which wins over a caller's class. The
+  trigger's padding is 2 px above and below, as the input's, where shadcn's
+  is 6 px, more than its height holds. Its list scrolls inside the popup, as
+  Base UI's examples have it, so that the scroll arrows, which scroll the
+  list, work, where shadcn's popup scrolls itself. The popup doesn't animate
+  while it overlaps the trigger, which Base UI marks with `data-side='none'`,
+  where shadcn's matches an attribute of its own set from
+  `alignItemWithTrigger`, which stays set when Base UI falls back to standing
+  below the trigger. An item has a padding of 28 px at its end, where
+  shadcn's is 8 px, so that its check mark doesn't cover a long text. The
+  label of a group is `SelectGroupLabel`, as the combobox's is, where shadcn
+  names it `SelectLabel`, because Base UI's `Select.Label` is another part,
+  the label of the trigger.
+
 ## The command
 
 shadcn's command is built on cmdk. The library's `Command` is built on Base

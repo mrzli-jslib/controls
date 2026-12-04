@@ -167,6 +167,19 @@ export {
   ProgressValue,
 } from './progress';
 export { RadioGroup, RadioGroupItem } from './radio-group';
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectScrollDownButton,
+  SelectScrollUpButton,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from './select';
+export { SELECT_SIZES } from './select-sizes';
 export { Separator } from './separator';
 export {
   Sheet,
@@ -245,6 +258,8 @@ export type { ItemMediaVariant, ItemSize, ItemVariant } from './item-variants';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
 export type { PopoverContentProps } from './popover';
+export type { SelectContentProps, SelectTriggerProps } from './select';
+export type { SelectSize } from './select-sizes';
 export type { SheetContentProps } from './sheet';
 export type { SheetSide } from './sheet-sides';
 export type { SliderProps } from './slider';
