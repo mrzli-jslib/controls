@@ -181,7 +181,8 @@ shadcn control" says.
   its effect can focus the button when the calendar moves the focus to its
   day, where shadcn's makes the ref but never gives it to the button.
 - `Checkbox` dims and shows the not-allowed cursor while disabled through
-  `data-disabled:` classes beside shadcn's `disabled:` ones.
+  `data-disabled:` classes, in place of shadcn's `disabled:` ones, which never
+  match its `<span>`.
 - `Progress` has a gap of 8 px between its label, value and track, where
   shadcn's is 12 px.
 - `RadioGroup` and `RadioGroupItem` are generic in the value's type, as Base
