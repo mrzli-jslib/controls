@@ -30,6 +30,25 @@
       "rules": {
         "import/no-default-export": "off"
       }
+    },
+    {
+      "files": ["stories/**", ".storybook/preview.ts"],
+      "rules": {
+        "import/no-nodejs-modules": "error",
+        "no-restricted-globals": [
+          "error",
+          "process",
+          "Buffer",
+          "global",
+          "require",
+          "module",
+          "exports",
+          "__dirname",
+          "__filename",
+          "setImmediate",
+          "clearImmediate"
+        ]
+      }
     }
   ]
 }

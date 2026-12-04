@@ -16,6 +16,12 @@ configuration, as the code style's
 | Component | `test/component/**/*.test.tsx` | `component`    | Chromium, by Playwright | `tsconfig.component.json` |
 | Story     | `stories/**/*.stories.tsx`     | `stories`      | Chromium, by Playwright | `tsconfig.stories.json`   |
 
+Stories and Storybook's `preview.ts` run in the browser, but Storybook's
+declarations give `tsconfig.stories.json` Node's types. So Oxlint forbids
+Node's globals there, such as `process`, `Buffer` and `__dirname`, with
+`no-restricted-globals`, and Node's built-in modules, such as `node:fs`, with
+`import/no-nodejs-modules`.
+
 - Unit tests cover code that needs no browser, such as a pure function, as
   the shared rules say.
 - Component tests render a component with `render` from
