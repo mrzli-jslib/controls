@@ -188,6 +188,12 @@ export {
 export { FIELD_LEGEND_VARIANTS, FIELD_ORIENTATIONS } from './field-variants';
 export { HoverCard, HoverCardContent, HoverCardTrigger } from './hover-card';
 export { Input } from './input';
+export { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from './input-otp';
+export {
+  REGEXP_ONLY_CHARS,
+  REGEXP_ONLY_DIGITS,
+  REGEXP_ONLY_DIGITS_AND_CHARS,
+} from './input-otp-patterns';
 export {
   InputGroup,
   InputGroupAddon,
@@ -444,6 +450,7 @@ export type { HoverCardContentProps } from './hover-card';
 export type { InputGroupAddonProps, InputGroupButtonProps, InputGroupProps } from './input-group';
 export type { InputGroupAlign } from './input-group-addon-aligns';
 export type { InputGroupButtonSize } from './input-group-button-sizes';
+export type { InputOTPProps, InputOTPSlotProps } from './input-otp';
 export type { ItemMediaProps, ItemProps } from './item';
 export type { ItemMediaVariant, ItemSize, ItemVariant } from './item-variants';
 export type { MarkerProps } from './marker';

@@ -11,7 +11,8 @@ they say so.
 - Lucide, `lucide-react`, for the library's own icons. An app chooses its own.
 - For a control that shadcn builds on a package beyond Base UI, that package,
   pinned exactly as the library's other dependencies are:
-  `react-resizable-panels` for the resizable panels. Every app that installs
+  `react-resizable-panels` for the resizable panels and `input-otp` for the
+  input OTP. Every app that installs
   the library installs these packages, and an app's bundler leaves out those
   of the controls it doesn't import.
 
@@ -897,6 +898,21 @@ ways:
   button's focus ring, 2 px where shadcn's is 1 px. `ResizablePanel` takes the
   package's props as they are, whose `className` goes to the element inside
   the panel.
+- `InputOTP` composes its slots through `input-otp`'s `OTPInputContext`, as
+  that package documents. It takes no `cn-input-otp`, the shadcn CLI's style
+  hook. An `InputOTPSlot`'s outer corners, and the border at the start of a
+  group's first slot, go through variables that `first:` and `last:` set and
+  plain classes read, so that a caller's class replaces them, as
+  `ToggleGroupItem`'s do, where shadcn's `first:` and `last:` classes win over
+  it. A slot throws for an `index` that is not an integer below the field's
+  `maxLength`, where shadcn's shows an empty box, and outside an `InputOTP`,
+  which it tells from a context of the library's, where shadcn's fails with a
+  `TypeError`. `InputOTPSeparator` merges a
+  caller's `className` with its own, which shadcn's replaces, and its icon is
+  Lucide's `Minus`. The library re-exports `input-otp`'s patterns
+  `REGEXP_ONLY_DIGITS`, `REGEXP_ONLY_CHARS` and
+  `REGEXP_ONLY_DIGITS_AND_CHARS`, so that an app takes them from the library
+  rather than from a package it doesn't install itself.
 
 ## The theme's import
 

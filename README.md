@@ -252,6 +252,34 @@ a button, so text beside a button goes in an `InputGroupText`. Its types are
 </InputGroup>
 ```
 
+### Input OTP: `InputOTP`, `InputOTPGroup`, `InputOTPSlot`, `InputOTPSeparator`, `REGEXP_ONLY_DIGITS`, `REGEXP_ONLY_CHARS`, `REGEXP_ONLY_DIGITS_AND_CHARS`
+
+A field for a one-time code, built on `input-otp`: one hidden `<input>`, which
+takes the code with the browser's autofill, pasting and keyboard, under boxes
+that show its characters. `InputOTP` takes the number of characters in
+`maxLength`, the code as a string in `value` and `onChange`, and a `pattern`,
+such as `REGEXP_ONLY_DIGITS`, which it applies to each change. Its
+`className` goes to the hidden input, and `containerClassName` to the box
+around the slots, which dims while it is disabled. Each `InputOTPSlot` shows
+the character at its `index`, and throws for an index that names no slot and
+outside an `InputOTP`.
+`InputOTPGroup` joins its slots' boxes, and `InputOTPSeparator` is a dash
+between groups. Its props are `InputOTPProps` and `InputOTPSlotProps`.
+
+```tsx
+<InputOTP maxLength={4} pattern={REGEXP_ONLY_DIGITS} value={code} onChange={setCode}>
+  <InputOTPGroup>
+    <InputOTPSlot index={0} />
+    <InputOTPSlot index={1} />
+  </InputOTPGroup>
+  <InputOTPSeparator />
+  <InputOTPGroup>
+    <InputOTPSlot index={2} />
+    <InputOTPSlot index={3} />
+  </InputOTPGroup>
+</InputOTP>
+```
+
 ### Native select: `NativeSelect`, `NativeSelectOption`, `NativeSelectOptGroup`, `NATIVE_SELECT_SIZES`
 
 The browser's `<select>` in the look of an input, its size one of

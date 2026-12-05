@@ -49,6 +49,7 @@
     "@mrzli-jslib/inspect": "link:.links/mrzli-jslib/inspect",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "input-otp": "1.5.0",
     "lucide-react": "1.84.0",
     "react-day-picker": "10.0.2",
     "react-resizable-panels": "4.27.0",
