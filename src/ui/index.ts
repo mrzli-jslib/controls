@@ -375,6 +375,17 @@ export { Toggle } from './toggle';
 export { ToggleGroup, ToggleGroupItem } from './toggle-group';
 export { TOGGLE_SIZES, TOGGLE_VARIANTS, toggleVariants } from './toggle-variants';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
+export {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from './trace';
+export { TRACE_STATUSES } from './trace-statuses';
 export { useDirection } from './use-direction';
 export { useIsMobile } from './use-mobile';
 export type { AlertProps } from './alert';
@@ -481,3 +492,5 @@ export type { ToggleGroupItemProps, ToggleGroupProps } from './toggle-group';
 export type { ToggleProps } from './toggle';
 export type { ToggleSize, ToggleVariant, ToggleVariantsOptions } from './toggle-variants';
 export type { TooltipContentProps } from './tooltip';
+export type { TraceLineProps } from './trace';
+export type { TraceStatus } from './trace-statuses';

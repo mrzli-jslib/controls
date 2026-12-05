@@ -852,6 +852,28 @@ These controls differ from shadcn's in these ways:
   in its content, and a marker that is a link, is underlined through classes
   in `:where()`, so that the link's own class wins. The border look has a
   padding of 6 px below its line, where shadcn's is 8 px.
+- `Trace`'s statuses are the list `TRACE_STATUSES`. A line's classes for its
+  status are chosen in code from the `status` prop, and its title pulses while
+  the line is running through a context, so that a caller's class wins, where
+  shadcn's match `data-status`, which wins over a caller's class. A
+  trigger's color while its line has failed is a variable that a `has-`
+  variant sets and a plain class reads, and the classes of a link or a button
+  that holds a line are in `:where()`, so that a caller's class wins. A
+  failed trigger stays in the destructive color on hover, as shadcn's does,
+  through the same variable. An icon after a title moves 4 px closer to it
+  through a variable too, so that a caller's margin wins. A running
+  title pulses (`animate-pulse`), where shadcn's shimmers through the `shimmer`
+  utility of `shadcn/tailwind.css`, which the library does not have. The gaps
+  are smaller than shadcn's: 4 px between lines, where shadcn's is 6 px, 4 px
+  above the content of a collapsible, where shadcn's is 6 px, and 12 px
+  between its line and its text, where shadcn's is 15 px. Its content's line
+  has the theme's border color. `TraceCollapsible` takes the props of the
+  library's `Collapsible`, where shadcn's types force an `onOpenChange` when
+  `open` is given. `TraceCollapsibleTrigger`'s chevron is Lucide's
+  `ChevronRight`, the icon that shadcn's registry names `ChevronRightIcon`,
+  and turns while Base UI's `data-panel-open` is on the trigger, where
+  shadcn's matches `aria-expanded`. A trigger, a content and a collapsible
+  take `StyledProps`, so a function in `className` is not allowed.
 
 ## The theme's import
 

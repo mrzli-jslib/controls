@@ -367,6 +367,15 @@ export {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  TRACE_STATUSES,
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
   useDirection,
   useIsMobile,
   useSidebar,
@@ -501,5 +510,7 @@ export type {
   ToggleVariant,
   ToggleVariantsOptions,
   TooltipContentProps,
+  TraceLineProps,
+  TraceStatus,
 } from './ui';
 export type { VirtualListProps } from './virtual-list';

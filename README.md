@@ -1487,6 +1487,34 @@ an element that should look like a marker. Its types are `MarkerProps`,
 </Marker>
 ```
 
+### Trace: `Trace`, `TraceLine`, `TraceIcon`, `TraceTitle`, `TraceDescription`, `TraceCollapsible`, `TraceCollapsibleTrigger`, `TraceCollapsibleContent`, `TRACE_STATUSES`
+
+A list of the steps that something took, such as what an assistant did before it
+answered. Each `TraceLine` has a `TraceIcon`, a `TraceTitle` and a
+`TraceDescription` in a row of muted text, and a `status`, one of
+`TRACE_STATUSES`: `'running'` pulses the title, `'error'` is in the destructive
+color and `'pending'` is dimmed. A `TraceCollapsible` is the library's
+`Collapsible`: its `TraceCollapsibleTrigger` around a line opens its
+`TraceCollapsibleContent` and turns a chevron. Its types are `TraceLineProps`
+and `TraceStatus`.
+
+```tsx
+<Trace>
+  <TraceLine status='running'>
+    <TraceTitle>Looking up the plums</TraceTitle>
+  </TraceLine>
+  <TraceCollapsible>
+    <TraceCollapsibleTrigger>
+      <TraceLine>
+        <TraceTitle>Looked up the pears</TraceTitle>
+        <TraceDescription>1.2 s</TraceDescription>
+      </TraceLine>
+    </TraceCollapsibleTrigger>
+    <TraceCollapsibleContent>Found three kinds.</TraceCollapsibleContent>
+  </TraceCollapsible>
+</Trace>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
