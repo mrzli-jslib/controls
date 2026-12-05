@@ -22,7 +22,12 @@ they say so.
   `RechartsThemeProvider`) for the chart, whose charts the app builds with it.
   The library pins `react-is` 19, a peer of `recharts`, as a development
   dependency, so that its tests resolve the one that matches React, and
-  declares no peer of it, since `recharts`' own peer asks the app for it.
+  declares no peer of it, since `recharts`' own peer asks the app for it. The
+  code block takes its highlighter as a `CodeHighlighter`, a type of the
+  library's own that Shiki's highlighter fits, so `shiki` is neither a
+  dependency nor a peer: an app that highlights code with it installs it
+  itself, and the library pins it as a development dependency for its own
+  tests and stories.
 
 The library doesn't use Radix (`radix-ui` or `@radix-ui/*`), directly or
 through a dependency that brings it in, such as `cmdk`. shadcn's components in
@@ -1006,6 +1011,29 @@ ways:
   which no class reads, and take no `render` prop, since `@shadcn/react`'s
   docs don't say how their `className`, which carries `buttonVariants`'
   classes, merges with the classes of the element in it.
+- `CodeBlock` sets its paddings and the colors of its header and title as
+  variables, from its `size` and `variant`, and from whether it has a
+  `CodeBlockHeader` or a `CodeBlockFooter`, through `:where()`, and its parts
+  read them with plain classes. Where a `CodeBlockActions` stands, and how a
+  `CodeBlockLine` lays out its number, are chosen in code from context, so
+  that a caller's class wins, where shadcn's match the attributes of the parts
+  around them. Its thin scrollbar is an explicit class, where shadcn's is a
+  utility of `shadcn/tailwind.css`, and it has no fades at its edges
+  (`scroll-fade-x` and `scroll-fade-y`), utilities of that stylesheet too.
+  `CodeBlockCopyButton` shows a check from its `copied` prop and copies
+  nothing itself, where shadcn's writes to the clipboard and resets itself
+  after two seconds, as a control reads no clock and no global such as
+  `navigator.clipboard`. `useHighlightedCode` takes the caller's highlighter,
+  language and themes, where shadcn's makes one highlighter for its module,
+  with the GitHub themes and the languages that it lists, as a control uses no
+  module-level singleton. The highlighter's type is the library's own
+  `CodeHighlighter`, which covers only the members that the hook calls and
+  which a Shiki highlighter fits, as its type test checks, so that nothing
+  the library publishes imports from `shiki`. A token's colors are the
+  `--shiki-light` and `--shiki-dark` variables that Shiki's dual themes give
+  with `defaultColor: false`, which a class of the token's reads, and the
+  grammar state that lets it continue from the lines before is the one that
+  `codeToTokens` returns.
 
 ## The theme's import
 

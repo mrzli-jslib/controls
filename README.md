@@ -1644,6 +1644,72 @@ and `TraceStatus`.
 </Trace>
 ```
 
+### Code block: `CodeBlock`, `CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockActions`, `CodeBlockCopyButton`, `CodeBlockContent`, `CodeBlockLine`, `CodeBlockFooter`, `useHighlightedCode`, `CODE_BLOCK_VARIANTS`, `CODE_BLOCK_SIZES`, `CODE_BLOCK_LINE_VARIANTS`
+
+A box of code, such as a file or a command's output. `CodeBlock`, outlined
+or in the destructive color (`variant`, one of `CODE_BLOCK_VARIANTS`), in one
+of `CODE_BLOCK_SIZES`, holds a `CodeBlockContent`, which scrolls, with a
+`CodeBlockHeader` and its `CodeBlockTitle` above it and a `CodeBlockFooter`
+below it when it has them. The content's children are the code, or its
+`CodeBlockLine`s, each with a look of `CODE_BLOCK_LINE_VARIANTS`, such as a
+line added in a diff. With `lineNumbers` it numbers its lines from
+`startLine`, and with `wrap` long lines wrap. A `CodeBlockActions` ends the
+header or the footer, or, as a child of the block, stands over the code and
+shows on hover. `CodeBlockCopyButton` shows a check while `copied` is `true`,
+and copies nothing itself: its `onClick` writes the code to the clipboard.
+
+`useHighlightedCode` highlights code with a highlighter, one node for each
+line. The app creates the highlighter, with the languages and the light and
+dark themes that it needs, and passes it, `undefined` while it loads, when
+the lines are the plain text, as they are for a language that the highlighter
+didn't load. The highlighter is a `CodeHighlighter`, which a Shiki
+highlighter fits, as does anything else with its members that also tokenizes
+`'ansi'`, so the library doesn't need `shiki`: an app that highlights code
+with it installs it itself.
+While the code streams in, only its new lines are highlighted. Its props are
+`CodeBlockProps`, `CodeBlockContentProps`, `CodeBlockLineProps` and
+`CodeBlockCopyButtonProps`, and its types `CodeHighlighting`,
+`CodeHighlightingThemes`, `CodeHighlighter`, `CodeHighlighterTokensOptions`,
+`CodeHighlighterTokens`, `CodeHighlighterToken`, `CodeBlockVariant`,
+`CodeBlockSize` and `CodeBlockLineVariant`.
+
+```tsx
+const highlighter = await createHighlighterCore({
+  themes: [import('shiki/themes/github-light.mjs'), import('shiki/themes/github-dark.mjs')],
+  langs: [import('shiki/langs/typescript.mjs')],
+  engine: createJavaScriptRegexEngine(),
+});
+
+function FruitsFile({ code }: { readonly code: string }) {
+  const [copied, setCopied] = useState(false);
+  const lines = useHighlightedCode(code, {
+    highlighter,
+    language: 'typescript',
+    themes: { light: 'github-light', dark: 'github-dark' },
+  });
+  return (
+    <CodeBlock>
+      <CodeBlockHeader>
+        <CodeBlockTitle>fruits.ts</CodeBlockTitle>
+        <CodeBlockActions>
+          <CodeBlockCopyButton
+            copied={copied}
+            onClick={() => {
+              void navigator.clipboard.writeText(code).then(() => setCopied(true));
+            }}
+          />
+        </CodeBlockActions>
+      </CodeBlockHeader>
+      <CodeBlockContent lineNumbers>
+        {lines.map((line, index) => (
+          <CodeBlockLine key={index}>{line}</CodeBlockLine>
+        ))}
+      </CodeBlockContent>
+    </CodeBlock>
+  );
+}
+```
+
 ### Message scroller: `MessageScrollerProvider`, `MessageScroller`, `MessageScrollerViewport`, `MessageScrollerContent`, `MessageScrollerItem`, `MessageScrollerButton`, `useMessageScroller`, `useMessageScrollerScrollable`, `useMessageScrollerVisibility`, `MESSAGE_SCROLLER_BUTTON_DIRECTIONS`
 
 A conversation that scrolls, built on `@shadcn/react`'s message scroller.

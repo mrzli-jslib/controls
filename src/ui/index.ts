@@ -90,6 +90,21 @@ export {
 } from './chart';
 export { CHART_TOOLTIP_INDICATORS } from './chart-indicators';
 export { Checkbox } from './checkbox';
+export {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockFooter,
+  CodeBlockHeader,
+  CodeBlockLine,
+  CodeBlockTitle,
+} from './code-block';
+export {
+  CODE_BLOCK_LINE_VARIANTS,
+  CODE_BLOCK_SIZES,
+  CODE_BLOCK_VARIANTS,
+} from './code-block-variants';
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
 export {
   Combobox,
@@ -437,6 +452,7 @@ export {
 } from './trace';
 export { TRACE_STATUSES } from './trace-statuses';
 export { useDirection } from './use-direction';
+export { useHighlightedCode } from './use-highlighted-code';
 export { useIsMobile } from './use-mobile';
 export {
   useMessageScroller,
@@ -485,6 +501,19 @@ export type {
 } from './chart';
 export type { ChartConfig, ChartConfigEntry } from './chart-config';
 export type { ChartTooltipIndicator } from './chart-indicators';
+export type {
+  CodeBlockContentProps,
+  CodeBlockCopyButtonProps,
+  CodeBlockLineProps,
+  CodeBlockProps,
+} from './code-block';
+export type { CodeBlockLineVariant, CodeBlockSize, CodeBlockVariant } from './code-block-variants';
+export type {
+  CodeHighlighter,
+  CodeHighlighterToken,
+  CodeHighlighterTokens,
+  CodeHighlighterTokensOptions,
+} from './code-highlighter';
 export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type {
@@ -569,6 +598,7 @@ export type { ToggleSize, ToggleVariant, ToggleVariantsOptions } from './toggle-
 export type { TooltipContentProps } from './tooltip';
 export type { TraceLineProps } from './trace';
 export type { TraceStatus } from './trace-statuses';
+export type { CodeHighlighting, CodeHighlightingThemes } from './use-highlighted-code';
 export type {
   MessageScrollerCommands,
   MessageScrollerScrollable,
