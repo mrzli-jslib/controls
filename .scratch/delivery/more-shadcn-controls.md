@@ -24,6 +24,8 @@ Branch: each batch works in its own worktree of `controls`, from the tip of
 since batches go into `master` right away). Merging
 (owner, 2026-12-03): each batch goes into `master` and is pushed as soon as
 it is finalized (reviewed, fixed, `verify` passing), without asking again.
+Pushing (owner, 2026-12-05): the main session pushes `controls`' and
+`.meta`'s `master` whenever it fits, after `libs check`, without asking.
 
 Review: a fresh agent on Opus reviews each batch; blocking and major
 findings are fixed on Opus before the batch joins `more-controls`.
