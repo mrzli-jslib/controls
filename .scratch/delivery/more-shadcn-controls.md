@@ -411,7 +411,8 @@ examples use generic data, so later work keeps to it. The remaining batches
 control, as fits.
 
 Model: Sonnet (a decided sweep); review on Opus. Depends on items 8, 9 and
-20 (the last step, as the owner suggested). Status: agreed.
+20 (the last step, as the owner suggested). Status: in progress, started
+2026-12-05 06:24.
 
 ## 20. A grouped child takes a caller's class
 
@@ -444,13 +445,24 @@ Model: Opus (a new contract whose details are open); review on Opus.
 Branch `grouped-class` in both `.meta` (the `styling.md` change) and
 `controls`; merge `.meta` first, with `libs check` matching. Depends on
 item 9 (the main session's order: overlapping `library.md`, README and
-controls; item 18 then sweeps its tests too). Status: paused 2026-12-05
-05:51 for the owner's system update, 4 min after it started at 05:47; its
-Opus agent was stopped. Worktrees `.claude/worktrees/grouped-class` in
-`.meta` (one commit on `9b29833`: `faa7678`, the template's `styling.md`
-lets `theme.css` register custom properties, unreviewed) and in
-`controls` (on `577a490`, nothing yet). Resumed 05:59 with a fresh Opus
-agent, keeping `faa7678`.
+controls; item 18 then sweeps its tests too). Status: in `master` of `.meta`
+(`faa7678`, `styling.md` lets `theme.css` register custom properties) and of
+`controls` (`633f538` the synced rule, `b13323c` the group contract,
+`b6f93ba` Card, `52f739b` Spinner), pushed; `libs check` passes. `ButtonGroup`
+sets per-corner variables (`--button-group-radius-tl/tr/br/bl`,
+`--button-group-border-l/t`), registered with `inherits: false`; `Button`,
+`Toggle`, `Input`, `Textarea`, `SelectTrigger`, `NativeSelect`, `InputGroup`
+and `ButtonGroupText` read them, falling back to the theme's radius formula
+written out (`var(--radius-md)` resolves at the root); another element in a
+group no longer joins it. `Card`'s caller-owned `<img>` takes its corners
+through `:where()`, and its padding above an image through a variable;
+`Spinner` reads `--spinner-size`. Open for the owner: whether the README
+publishes the variables so an app's own elements can join (CN N1); whether
+`ToggleGroup`, `InputOTP` and `Calendar` move off `var(--radius-md)` now or
+later (CN N5). Times: started 05:47; paused 05:51 to 05:59; merged 06:23,
+28 min of work. Measurements: Opus, stopped once for the pause and
+restarted fresh; first `verify` passed; its Opus review: 0 blocking, 0
+major, 3 minor, 2 nits, two fix rounds.
 
 ## 22. `libs check` flags a dev pin outside its peer range
 
