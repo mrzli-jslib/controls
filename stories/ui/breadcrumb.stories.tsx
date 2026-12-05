@@ -22,11 +22,11 @@ const meta: Meta<typeof Breadcrumb> = {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href='#markets'>Markets</BreadcrumbLink>
+          <BreadcrumbLink href='#fruits'>Fruits</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Stocks</BreadcrumbPage>
+          <BreadcrumbPage>Citrus</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -39,7 +39,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: 'Stocks' })).toHaveAttribute(
+    await expect(canvas.getByRole('link', { name: 'Citrus' })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -59,7 +59,7 @@ export const WithEllipsis: Story = {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Stocks</BreadcrumbPage>
+          <BreadcrumbPage>Citrus</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -75,7 +75,7 @@ export const CustomSeparator: Story = {
         </BreadcrumbItem>
         <BreadcrumbSeparator>/</BreadcrumbSeparator>
         <BreadcrumbItem>
-          <BreadcrumbPage>Stocks</BreadcrumbPage>
+          <BreadcrumbPage>Citrus</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

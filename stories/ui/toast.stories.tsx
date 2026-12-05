@@ -66,7 +66,7 @@ function WithActionToaster() {
   useEffect(() => {
     toasts.add({
       title: 'Deleted the list',
-      description: 'Its symbols stay in the other lists.',
+      description: 'Its fruits stay in the other lists.',
       timeout: 0,
       actionProps: { children: 'Undo' },
     });

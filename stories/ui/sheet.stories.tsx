@@ -37,7 +37,7 @@ export const WithTrigger: Story = {
         </SheetHeader>
         <div className='flex flex-col gap-1.5 px-3'>
           <Label htmlFor='sheet-name'>Name</Label>
-          <Input id='sheet-name' autoComplete='off' defaultValue='Breakouts' />
+          <Input id='sheet-name' autoComplete='off' defaultValue='Summer' />
         </div>
         <SheetFooter>
           <Button>Save</Button>
@@ -67,7 +67,7 @@ export const OpenAtLeft: Story = {
       <SheetContent side='left' showCloseButton={false}>
         <SheetHeader>
           <SheetTitle>Lists</SheetTitle>
-          <SheetDescription>The lists of symbols.</SheetDescription>
+          <SheetDescription>The lists of fruits.</SheetDescription>
         </SheetHeader>
         <SheetFooter>
           <SheetClose render={<Button variant='outline' />}>Close</SheetClose>

@@ -10,19 +10,19 @@ const meta: Meta<typeof Accordion<string>> = {
     <Accordion {...args} className='w-72'>
       <AccordionItem value='fees'>
         <AccordionTrigger>What are the fees?</AccordionTrigger>
-        <AccordionContent>None for a limit order, and 0.1% for a market order.</AccordionContent>
+        <AccordionContent>None for a day pass, and a small one for a guided tour.</AccordionContent>
       </AccordionItem>
       <AccordionItem value='hours'>
-        <AccordionTrigger>When does it trade?</AccordionTrigger>
+        <AccordionTrigger>When is it open?</AccordionTrigger>
         <AccordionContent>
-          <p>From 9:30 to 16:00 on the days the exchange is open.</p>
+          <p>From 9:30 to 16:00 on the days the museum is open.</p>
           <p>
             See the <a href='#calendar'>calendar</a> for the holidays.
           </p>
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value='closed' disabled>
-        <AccordionTrigger>Can I trade at night?</AccordionTrigger>
+        <AccordionTrigger>Can I visit at night?</AccordionTrigger>
         <AccordionContent>Not yet.</AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -43,7 +43,7 @@ export const OpensWhenClicked: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'What are the fees?' }));
     await expect(
-      canvas.getByText('None for a limit order, and 0.1% for a market order.'),
+      canvas.getByText('None for a day pass, and a small one for a guided tour.'),
     ).toBeVisible();
   },
 };

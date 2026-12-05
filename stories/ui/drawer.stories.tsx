@@ -79,12 +79,12 @@ export const OpenWithSnapPoints: Story = {
     <Drawer defaultOpen snapPoints={[0.33, 1]} showSwipeHandle>
       <DrawerContent>
         <DrawerHeader>
-          <DrawerTitle>Watch list</DrawerTitle>
+          <DrawerTitle>Favorites</DrawerTitle>
           <DrawerDescription>Swipe up to see all of it.</DrawerDescription>
         </DrawerHeader>
         <ul className='m-0 flex flex-col gap-1 p-3'>
-          {['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOG', 'META', 'TSLA'].map((symbol) => (
-            <li key={symbol}>{symbol}</li>
+          {['Apple', 'Cherry', 'Banana', 'Apricot', 'Grape', 'Melon', 'Lemon'].map((fruit) => (
+            <li key={fruit}>{fruit}</li>
           ))}
         </ul>
       </DrawerContent>

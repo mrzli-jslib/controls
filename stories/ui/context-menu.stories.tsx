@@ -56,15 +56,15 @@ function ChartActions() {
       <ContextMenuGroup>
         <ContextMenuLabel inset>Show</ContextMenuLabel>
         <ContextMenuCheckboxItem defaultChecked inset>
-          Volume
+          Labels
         </ContextMenuCheckboxItem>
         <ContextMenuCheckboxItem inset>Grid</ContextMenuCheckboxItem>
       </ContextMenuGroup>
       <ContextMenuSeparator />
-      <ContextMenuRadioGroup defaultValue='candles'>
+      <ContextMenuRadioGroup defaultValue='bars'>
         <ContextMenuLabel inset>Style</ContextMenuLabel>
-        <ContextMenuRadioItem value='candles' inset>
-          Candles
+        <ContextMenuRadioItem value='bars' inset>
+          Bars
         </ContextMenuRadioItem>
         <ContextMenuRadioItem value='line' inset>
           Line

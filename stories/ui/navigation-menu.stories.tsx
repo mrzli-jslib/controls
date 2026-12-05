@@ -21,11 +21,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const MARKETS = [
-  { href: '#stocks', title: 'Stocks', description: 'Shares listed in the United States.' },
-  { href: '#etfs', title: 'ETFs', description: 'Funds that trade as shares do.' },
-  { href: '#futures', title: 'Futures', description: 'Contracts on indexes and goods.' },
-  { href: '#crypto', title: 'Crypto', description: 'Coins, traded around the clock.' },
+const GROUPS = [
+  { href: '#citrus', title: 'Citrus', description: 'Oranges, lemons and limes.' },
+  { href: '#berries', title: 'Berries', description: 'Small fruits that grow on bushes.' },
+  { href: '#melons', title: 'Melons', description: 'Large fruits with a thick rind.' },
+  { href: '#tropical', title: 'Tropical', description: 'Fruits from warm climates.' },
 ] as const;
 
 function SiteNavigation() {
@@ -34,14 +34,14 @@ function SiteNavigation() {
       <NavigationMenu>
         <NavigationMenuList>
           <NavigationMenuItem>
-            <NavigationMenuTrigger>Markets</NavigationMenuTrigger>
+            <NavigationMenuTrigger>Fruits</NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul className='grid w-96 grid-cols-2 gap-1'>
-                {MARKETS.map((market) => (
-                  <li key={market.href}>
-                    <NavigationMenuLink href={market.href} className='flex-col items-start gap-0.5'>
-                      <span className='font-medium'>{market.title}</span>
-                      <span className='text-muted-foreground'>{market.description}</span>
+                {GROUPS.map((group) => (
+                  <li key={group.href}>
+                    <NavigationMenuLink href={group.href} className='flex-col items-start gap-0.5'>
+                      <span className='font-medium'>{group.title}</span>
+                      <span className='text-muted-foreground'>{group.description}</span>
                     </NavigationMenuLink>
                   </li>
                 ))}
@@ -53,7 +53,7 @@ function SiteNavigation() {
             <NavigationMenuContent>
               <ul className='flex w-48 flex-col gap-1'>
                 <li>
-                  <NavigationMenuLink href='#screener'>Screener</NavigationMenuLink>
+                  <NavigationMenuLink href='#guides'>Guides</NavigationMenuLink>
                 </li>
                 <li>
                   <NavigationMenuLink href='#alerts' active>
@@ -83,12 +83,12 @@ export const Closed: Story = {
 export const OpensOnHover: Story = {
   render: () => <SiteNavigation />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.hover(canvas.getByRole('button', { name: 'Markets' }));
-    const stocks = await screen.findByRole('link', { name: /Stocks/ });
+    await userEvent.hover(canvas.getByRole('button', { name: 'Fruits' }));
+    const citrus = await screen.findByRole('link', { name: /Citrus/ });
     // The popup fades in, so the link is visible once the transition has
     // started to show it.
     await waitFor(async () => {
-      await expect(stocks).toBeVisible();
+      await expect(citrus).toBeVisible();
     });
   },
 };

@@ -18,14 +18,14 @@ const meta: Meta<typeof Card> = {
   render: (args) => (
     <Card {...args} className='w-72'>
       <CardHeader>
-        <CardTitle>Watchlist</CardTitle>
-        <CardDescription>The symbols you follow.</CardDescription>
+        <CardTitle>Favorites</CardTitle>
+        <CardDescription>The fruits you like.</CardDescription>
         <CardAction>
           <Button size='xs'>Add</Button>
         </CardAction>
       </CardHeader>
-      <CardContent>AAPL, MSFT</CardContent>
-      <CardFooter>12 symbols</CardFooter>
+      <CardContent>Apple, Cherry</CardContent>
+      <CardFooter>12 fruits</CardFooter>
     </Card>
   ),
 };
@@ -36,7 +36,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Watchlist')).toBeVisible();
+    await expect(canvas.getByText('Favorites')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Add' })).toBeVisible();
   },
 };

@@ -13,7 +13,7 @@ const meta: Meta<typeof Switch> = {
     // oxlint-disable-next-line jsx-a11y/label-has-associated-control
     <label className='flex items-center gap-1.5 text-xs'>
       <Switch {...args} />
-      Live prices
+      Live updates
     </label>
   ),
 };
@@ -26,7 +26,7 @@ export const Off: Story = {};
 
 export const TurnsOnWhenClicked: Story = {
   play: async ({ args, canvas, userEvent }) => {
-    const control = canvas.getByRole('switch', { name: 'Live prices' });
+    const control = canvas.getByRole('switch', { name: 'Live updates' });
     await userEvent.click(control);
     await expect(control).toBeChecked();
     await expect(args.onCheckedChange).toHaveBeenCalled();

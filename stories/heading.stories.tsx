@@ -15,4 +15,6 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 // A short heading with the rest under the pointer, such as a list's count.
-export const WithTitle: Story = { args: { children: '12/40', title: '12 undecided of 40 stocks' } };
+export const WithTitle: Story = {
+  args: { children: '12/40', title: '12 of 40 fruits not picked yet' },
+};

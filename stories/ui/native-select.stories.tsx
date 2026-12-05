@@ -13,17 +13,17 @@ const meta: Meta<typeof NativeSelect> = {
   component: NativeSelect,
   args: {
     'aria-label': 'Measure',
-    defaultValue: 'adr',
+    defaultValue: 'weight',
     onChange: fn(),
     children: [
-      <NativeSelectOption key='price' value='price'>
-        Price
+      <NativeSelectOption key='height' value='height'>
+        Height
       </NativeSelectOption>,
-      <NativeSelectOption key='adr' value='adr'>
-        ADR %
+      <NativeSelectOption key='weight' value='weight'>
+        Weight
       </NativeSelectOption>,
-      <NativeSelectOption key='volume' value='volume'>
-        Dollar volume
+      <NativeSelectOption key='count' value='count'>
+        Total count
       </NativeSelectOption>,
     ],
   },
@@ -53,8 +53,8 @@ export const Groups: Story = {
         <NativeSelectOption value='day'>Day</NativeSelectOption>
         <NativeSelectOption value='week'>Week</NativeSelectOption>
       </NativeSelectOptGroup>,
-      <NativeSelectOptGroup key='trading' label='Trading'>
-        <NativeSelectOption value='session'>Session</NativeSelectOption>
+      <NativeSelectOptGroup key='clock' label='Clock'>
+        <NativeSelectOption value='hour'>Hour</NativeSelectOption>
       </NativeSelectOptGroup>,
     ],
   },

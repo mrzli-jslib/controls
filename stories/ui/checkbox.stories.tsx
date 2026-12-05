@@ -13,7 +13,7 @@ const meta: Meta<typeof Checkbox> = {
     // oxlint-disable-next-line jsx-a11y/label-has-associated-control
     <label className='flex items-center gap-1.5 text-xs'>
       <Checkbox {...args} />
-      Opening range
+      Remember me
     </label>
   ),
 };
@@ -26,7 +26,7 @@ export const Unchecked: Story = {};
 
 export const ChecksWhenClicked: Story = {
   play: async ({ args, canvas, userEvent }) => {
-    const checkbox = canvas.getByRole('checkbox', { name: 'Opening range' });
+    const checkbox = canvas.getByRole('checkbox', { name: 'Remember me' });
     await userEvent.click(checkbox);
     await expect(checkbox).toBeChecked();
     await expect(args.onCheckedChange).toHaveBeenCalled();

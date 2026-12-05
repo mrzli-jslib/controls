@@ -70,7 +70,7 @@ export const WithTextarea: Story = {
 export const Invalid: Story = {
   render: (args) => (
     <InputGroup {...args}>
-      <InputGroupInput aria-label='Symbol' aria-invalid defaultValue='$$$' />
+      <InputGroupInput aria-label='Name' aria-invalid defaultValue='???' />
     </InputGroup>
   ),
 };

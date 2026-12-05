@@ -27,23 +27,23 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: (args) => (
     <Field {...args} className='w-64'>
-      <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
-      <Input id='symbol' placeholder='AAPL' />
-      <FieldDescription>The ticker, such as AAPL.</FieldDescription>
+      <FieldLabel htmlFor='fruit'>Fruit</FieldLabel>
+      <Input id='fruit' placeholder='Apple' />
+      <FieldDescription>The fruit, such as Apple.</FieldDescription>
     </Field>
   ),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByText('Symbol'));
-    await expect(canvas.getByRole('textbox', { name: 'Symbol' })).toHaveFocus();
+    await userEvent.click(canvas.getByText('Fruit'));
+    await expect(canvas.getByRole('textbox', { name: 'Fruit' })).toHaveFocus();
   },
 };
 
 export const WithError: Story = {
   render: (args) => (
     <Field {...args} data-invalid='true' className='w-64'>
-      <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
-      <Input id='symbol' aria-invalid />
-      <FieldError errors={[{ message: 'Enter a symbol' }]} />
+      <FieldLabel htmlFor='fruit'>Fruit</FieldLabel>
+      <Input id='fruit' aria-invalid />
+      <FieldError errors={[{ message: 'Enter a fruit' }]} />
     </Field>
   ),
 };

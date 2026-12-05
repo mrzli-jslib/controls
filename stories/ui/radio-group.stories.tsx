@@ -6,20 +6,20 @@ import { RadioGroup, RadioGroupItem } from '../../src';
 const meta: Meta<typeof RadioGroup<string>> = {
   title: 'Inputs/Radio group',
   component: RadioGroup,
-  args: { 'aria-label': 'Order type', defaultValue: 'limit', onValueChange: fn() },
+  args: { 'aria-label': 'Size', defaultValue: 'small', onValueChange: fn() },
   // Named by the label around each, as Base UI documents. The rule does not
   // know that a RadioGroupItem is a control.
   render: (args) => (
     <RadioGroup {...args}>
       {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control */}
       <label className='flex items-center gap-1.5 text-xs'>
-        <RadioGroupItem value='limit' />
-        Limit
+        <RadioGroupItem value='small' />
+        Small
       </label>
       {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control */}
       <label className='flex items-center gap-1.5 text-xs'>
-        <RadioGroupItem value='market' />
-        Market
+        <RadioGroupItem value='large' />
+        Large
       </label>
     </RadioGroup>
   ),
@@ -33,9 +33,9 @@ export const Default: Story = {};
 
 export const PicksAnotherWhenClicked: Story = {
   play: async ({ args, canvas, userEvent }) => {
-    const market = canvas.getByRole('radio', { name: 'Market' });
-    await userEvent.click(market);
-    await expect(market).toBeChecked();
+    const large = canvas.getByRole('radio', { name: 'Large' });
+    await userEvent.click(large);
+    await expect(large).toBeChecked();
     await expect(args.onValueChange).toHaveBeenCalled();
   },
 };

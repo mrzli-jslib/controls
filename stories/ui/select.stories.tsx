@@ -115,7 +115,7 @@ export const Disabled: Story = {
 };
 
 // The labels of the periods, by their values.
-const PERIODS = { day: 'Day', week: 'Week', session: 'Session', expiry: 'Expiry' };
+const PERIODS = { day: 'Day', week: 'Week', hour: 'Hour', minute: 'Minute' };
 
 // Open from the start below its trigger, with its items in two groups under
 // their labels and a line between them.
@@ -134,10 +134,10 @@ export const OpenWithGroups: Story = {
           </SelectGroup>
           <SelectSeparator />
           <SelectGroup>
-            <SelectGroupLabel>Trading</SelectGroupLabel>
-            <SelectItem value='session'>Session</SelectItem>
-            <SelectItem value='expiry' disabled>
-              Expiry
+            <SelectGroupLabel>Clock</SelectGroupLabel>
+            <SelectItem value='hour'>Hour</SelectItem>
+            <SelectItem value='minute' disabled>
+              Minute
             </SelectItem>
           </SelectGroup>
         </SelectContent>

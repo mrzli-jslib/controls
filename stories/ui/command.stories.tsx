@@ -26,14 +26,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const SYMBOLS = ['AAPL', 'AMZN', 'GOOG', 'META', 'MSFT', 'NVDA', 'SPY', 'TSLA'] as const;
+const FRUITS = ['Apple', 'Apricot', 'Grape', 'Melon', 'Cherry', 'Banana', 'Plum', 'Lemon'] as const;
 
-function SymbolList() {
+function FruitList() {
   return (
     <CommandList>
-      {(symbol: string) => (
-        <CommandItem key={symbol} value={symbol}>
-          {symbol}
+      {(fruit: string) => (
+        <CommandItem key={fruit} value={fruit}>
+          {fruit}
         </CommandItem>
       )}
     </CommandList>
@@ -43,25 +43,25 @@ function SymbolList() {
 // A searchable list: typing filters it, the arrows move the highlighted item.
 export const Searchable: Story = {
   render: () => (
-    <Command items={SYMBOLS} className='w-48 border border-border'>
-      <CommandInput placeholder='Symbol' />
-      <CommandEmpty>No such stock</CommandEmpty>
-      <SymbolList />
+    <Command items={FRUITS} className='w-48 border border-border'>
+      <CommandInput placeholder='Fruit' />
+      <CommandEmpty>No such fruit</CommandEmpty>
+      <FruitList />
     </Command>
   ),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByPlaceholderText('Symbol'), 'ms');
-    await expect(canvas.getByRole('option', { name: 'MSFT' })).toBeVisible();
-    await expect(canvas.queryByRole('option', { name: 'AAPL' })).toBeNull();
+    await userEvent.type(canvas.getByPlaceholderText('Fruit'), 'ch');
+    await expect(canvas.getByRole('option', { name: 'Cherry' })).toBeVisible();
+    await expect(canvas.queryByRole('option', { name: 'Apple' })).toBeNull();
   },
 };
 
 export const Empty: Story = {
   render: () => (
-    <Command items={SYMBOLS} defaultValue='zzz' className='w-48 border border-border'>
-      <CommandInput placeholder='Symbol' />
-      <CommandEmpty>No such stock</CommandEmpty>
-      <SymbolList />
+    <Command items={FRUITS} defaultValue='zzz' className='w-48 border border-border'>
+      <CommandInput placeholder='Fruit' />
+      <CommandEmpty>No such fruit</CommandEmpty>
+      <FruitList />
     </Command>
   ),
 };
@@ -81,17 +81,17 @@ interface EntryGroup {
 
 const GROUPS: readonly EntryGroup[] = [
   {
-    label: 'Large',
+    label: 'Fruits',
     items: [
-      { value: 'aapl', label: 'AAPL' },
-      { value: 'msft', label: 'MSFT', checked: true },
+      { value: 'apple', label: 'Apple' },
+      { value: 'cherry', label: 'Cherry', checked: true },
     ],
   },
   {
     label: 'Others',
     items: [
-      { value: 'spy', label: 'SPY' },
-      { value: 'tsla', label: 'TSLA (disabled)', disabled: true },
+      { value: 'plum', label: 'Plum' },
+      { value: 'lemon', label: 'Lemon (disabled)', disabled: true },
       { value: 'settings', label: 'Settings', shortcut: '⌘S' },
     ],
   },
@@ -102,7 +102,7 @@ const GROUPS: readonly EntryGroup[] = [
 export const GroupsAndStates: Story = {
   render: () => (
     <Command items={GROUPS} className='w-56 border border-border'>
-      <CommandInput placeholder='Symbol' />
+      <CommandInput placeholder='Fruit' />
       <CommandList>
         {(group: EntryGroup, index: number) => (
           <Fragment key={group.label}>
@@ -132,7 +132,7 @@ export const GroupsAndStates: Story = {
   ),
 };
 
-const PAGES = ['Settings', 'Watch list'] as const;
+const PAGES = ['Settings', 'Favorites'] as const;
 
 function Palette() {
   const [open, setOpen] = useState(true);

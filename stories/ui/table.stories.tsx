@@ -21,43 +21,43 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 interface Row {
-  readonly symbol: string;
-  readonly close: string;
-  readonly change: string;
+  readonly fruit: string;
+  readonly weight: string;
+  readonly crates: string;
 }
 
 const ROWS: readonly Row[] = [
-  { symbol: 'AAPL', close: '189.84', change: '+1.2%' },
-  { symbol: 'MSFT', close: '411.22', change: '−0.4%' },
-  { symbol: 'NVDA', close: '1,204.10', change: '+3.8%' },
-  { symbol: 'SPY', close: '512.30', change: '+0.1%' },
+  { fruit: 'Apple', weight: '120.5', crates: '14' },
+  { fruit: 'Cherry', weight: '42.3', crates: '6' },
+  { fruit: 'Banana', weight: '310.8', crates: '31' },
+  { fruit: 'Plum', weight: '64.2', crates: '8' },
 ];
 
 export const Default: Story = {
   render: () => (
     <Table className='w-auto'>
-      <TableCaption>The closes of the last trading day.</TableCaption>
+      <TableCaption>The fruit of the last harvest.</TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead>Symbol</TableHead>
-          <TableHead className='text-right'>Close</TableHead>
-          <TableHead className='text-right'>Change</TableHead>
+          <TableHead>Fruit</TableHead>
+          <TableHead className='text-right'>Weight (kg)</TableHead>
+          <TableHead className='text-right'>Crates</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {ROWS.map((row) => (
-          <TableRow key={row.symbol}>
-            <TableCell>{row.symbol}</TableCell>
-            <TableCell className='text-right'>{row.close}</TableCell>
-            <TableCell className='text-right'>{row.change}</TableCell>
+          <TableRow key={row.fruit}>
+            <TableCell>{row.fruit}</TableCell>
+            <TableCell className='text-right'>{row.weight}</TableCell>
+            <TableCell className='text-right'>{row.crates}</TableCell>
           </TableRow>
         ))}
       </TableBody>
       <TableFooter>
         <TableRow>
           <TableCell>Total</TableCell>
-          <TableCell className='text-right'>2,317.46</TableCell>
-          <TableCell />
+          <TableCell className='text-right'>537.8</TableCell>
+          <TableCell className='text-right'>59</TableCell>
         </TableRow>
       </TableFooter>
     </Table>
@@ -70,12 +70,12 @@ export const SelectedRow: Story = {
       <TableBody>
         {ROWS.map((row, index) => (
           <TableRow
-            key={row.symbol}
+            key={row.fruit}
             data-state={index === 1 ? 'selected' : undefined}
             className='cursor-pointer'
           >
-            <TableCell>{row.symbol}</TableCell>
-            <TableCell>{row.close}</TableCell>
+            <TableCell>{row.fruit}</TableCell>
+            <TableCell>{row.weight}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -91,14 +91,14 @@ export const StickyHead: Story = {
         <TableHeader>
           <TableRow>
             <TableHead className='sticky top-0 bg-background'>Day</TableHead>
-            <TableHead className='sticky top-0 bg-background text-right'>Close</TableHead>
+            <TableHead className='sticky top-0 bg-background text-right'>Visitors</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {Array.from({ length: 30 }, (_item, index) => (
             <TableRow key={index}>
               <TableCell>2024-01-{String(index + 1).padStart(2, '0')}</TableCell>
-              <TableCell className='text-right'>{(100 + index * 1.37).toFixed(2)}</TableCell>
+              <TableCell className='text-right'>{100 + index * 7}</TableCell>
             </TableRow>
           ))}
         </TableBody>

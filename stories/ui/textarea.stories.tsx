@@ -6,7 +6,7 @@ import { Textarea } from '../../src';
 const meta: Meta<typeof Textarea> = {
   title: 'Inputs/Textarea',
   component: Textarea,
-  args: { placeholder: 'What the strategy does', className: 'w-96', onChange: fn() },
+  args: { placeholder: 'What the menu holds', className: 'w-96', onChange: fn() },
 };
 
 export default meta;
@@ -19,7 +19,7 @@ export const Empty: Story = {};
 export const Filled: Story = {
   args: {
     defaultValue:
-      "Breakouts composed from blocks: the scan's candidates, the strongest gain first, bought by a stop order at the 10-day high.\n\nThe fill day's low looks ahead.",
+      'A summer menu composed from courses: the starters, the lightest first, then the mains and a dessert.\n\nThe last course is served cold.',
   },
 };
 

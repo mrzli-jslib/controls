@@ -53,8 +53,8 @@ function ListActions() {
       <DropdownMenuSub>
         <DropdownMenuSubTrigger inset>Move to</DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
-          <DropdownMenuItem>Watchlist</DropdownMenuItem>
-          <DropdownMenuItem>Portfolio</DropdownMenuItem>
+          <DropdownMenuItem>Favorites</DropdownMenuItem>
+          <DropdownMenuItem>Collection</DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuSub>
       <DropdownMenuSeparator />
@@ -113,9 +113,9 @@ export const OpensASubmenu: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Actions' }));
     await userEvent.hover(await screen.findByRole('menuitem', { name: 'Move to' }));
-    const watchlist = await screen.findByRole('menuitem', { name: 'Watchlist' });
+    const favorites = await screen.findByRole('menuitem', { name: 'Favorites' });
     await waitFor(async () => {
-      await expect(watchlist).toBeVisible();
+      await expect(favorites).toBeVisible();
     });
   },
 };
@@ -130,14 +130,14 @@ export const OpenWithChecksAndRadios: Story = {
         <DropdownMenuContent className='w-44'>
           <DropdownMenuGroup>
             <DropdownMenuLabel>Columns</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem defaultChecked>Price</DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem>Volume</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem defaultChecked>Name</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem>Labels</DropdownMenuCheckboxItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuRadioGroup defaultValue='name'>
             <DropdownMenuLabel>Sort by</DropdownMenuLabel>
             <DropdownMenuRadioItem value='name'>Name</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value='price'>Price</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value='size'>Size</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>

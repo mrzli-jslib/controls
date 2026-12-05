@@ -40,7 +40,7 @@ function DeleteDialog() {
         <AlertDialogHeader>
           <AlertDialogTitle>Delete the list?</AlertDialogTitle>
           <AlertDialogDescription>
-            The list is removed. Its symbols stay in the other lists.
+            The list is removed. Its fruits stay in the other lists.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -82,7 +82,7 @@ export const OpenWithMedia: Story = {
           </AlertDialogMedia>
           <AlertDialogTitle>Delete the list?</AlertDialogTitle>
           <AlertDialogDescription>
-            The list is removed. Its symbols stay in the other lists.
+            The list is removed. Its fruits stay in the other lists.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -104,7 +104,7 @@ export const OpenSmall: Story = {
             <Trash2 />
           </AlertDialogMedia>
           <AlertDialogTitle>Delete the list?</AlertDialogTitle>
-          <AlertDialogDescription>Its symbols stay in the other lists.</AlertDialogDescription>
+          <AlertDialogDescription>Its fruits stay in the other lists.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>

@@ -15,12 +15,12 @@ type Story = StoryObj<typeof meta>;
 export const WithInput: Story = {
   render: () => (
     <div className='flex w-48 flex-col gap-1.5'>
-      <Label htmlFor='symbol'>Symbol</Label>
-      <Input id='symbol' />
+      <Label htmlFor='fruit'>Fruit</Label>
+      <Input id='fruit' />
     </div>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('textbox', { name: 'Symbol' })).toBeVisible();
+    await expect(canvas.getByRole('textbox', { name: 'Fruit' })).toBeVisible();
   },
 };
 

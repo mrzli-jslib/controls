@@ -68,7 +68,7 @@ export const Open: Story = {
         </DialogHeader>
         <div className='flex items-center gap-2 text-xs'>
           <label htmlFor='set-name'>Name</label>
-          <Input id='set-name' autoComplete='off' defaultValue='Breakouts' />
+          <Input id='set-name' autoComplete='off' defaultValue='Summer' />
         </div>
         <DialogFooter showCloseButton>
           <Button>Start the set</Button>

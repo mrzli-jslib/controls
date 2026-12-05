@@ -6,7 +6,7 @@ import { FadingScroll } from '../src';
 function rows(count: number): ReactNode {
   return Array.from({ length: count }, (_item, row) => (
     <div key={row} className='border-b border-border py-1 text-xs'>
-      {`Stock ${row + 1}`}
+      {`Row ${row + 1}`}
     </div>
   ));
 }

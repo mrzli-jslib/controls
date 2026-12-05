@@ -19,13 +19,13 @@ export const OnHover: Story = {
     <p className='m-4 text-xs'>
       The list holds{' '}
       <HoverCard>
-        <HoverCardTrigger href='#aapl' delay={300} className='underline'>
-          AAPL
+        <HoverCardTrigger href='#apple' delay={300} className='underline'>
+          Apple
         </HoverCardTrigger>
         <HoverCardContent>
           <div className='flex flex-col gap-1'>
-            <span className='font-medium'>Apple Inc.</span>
-            <span className='text-muted-foreground'>On the Nasdaq since 1980.</span>
+            <span className='font-medium'>A round fruit</span>
+            <span className='text-muted-foreground'>It grows on trees.</span>
           </div>
         </HoverCardContent>
       </HoverCard>{' '}
@@ -33,8 +33,8 @@ export const OnHover: Story = {
     </p>
   ),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.hover(canvas.getByRole('link', { name: 'AAPL' }));
-    const content = await screen.findByText('Apple Inc.');
+    await userEvent.hover(canvas.getByRole('link', { name: 'Apple' }));
+    const content = await screen.findByText('A round fruit');
     // It fades in, so it is visible once the animation has started to show it.
     await waitFor(async () => {
       await expect(content).toBeVisible();
@@ -47,11 +47,11 @@ export const OpenAtRight: Story = {
   render: () => (
     <div className='m-4 text-xs'>
       <HoverCard defaultOpen>
-        <HoverCardTrigger href='#msft' className='underline'>
-          MSFT
+        <HoverCardTrigger href='#cherry' className='underline'>
+          Cherry
         </HoverCardTrigger>
         <HoverCardContent side='right' align='start' className='w-56'>
-          Microsoft Corporation, on the Nasdaq.
+          A sweet fruit with a dark red skin.
         </HoverCardContent>
       </HoverCard>
     </div>

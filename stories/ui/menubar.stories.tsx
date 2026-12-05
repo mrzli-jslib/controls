@@ -60,12 +60,12 @@ function AppMenus() {
       <MenubarMenu>
         <MenubarTrigger>View</MenubarTrigger>
         <MenubarContent>
-          <MenubarCheckboxItem defaultChecked>Show volume</MenubarCheckboxItem>
+          <MenubarCheckboxItem defaultChecked>Show labels</MenubarCheckboxItem>
           <MenubarCheckboxItem>Show grid</MenubarCheckboxItem>
           <MenubarSeparator />
-          <MenubarRadioGroup defaultValue='candles'>
+          <MenubarRadioGroup defaultValue='bars'>
             <MenubarLabel inset>Style</MenubarLabel>
-            <MenubarRadioItem value='candles'>Candles</MenubarRadioItem>
+            <MenubarRadioItem value='bars'>Bars</MenubarRadioItem>
             <MenubarRadioItem value='line'>Line</MenubarRadioItem>
           </MenubarRadioGroup>
         </MenubarContent>
@@ -87,11 +87,11 @@ export const OpensOnClick: Story = {
   render: () => <AppMenus />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('menuitem', { name: 'View' }));
-    const volume = await screen.findByRole('menuitemcheckbox', { name: 'Show volume' });
+    const labels = await screen.findByRole('menuitemcheckbox', { name: 'Show labels' });
     // The menu fades in, so the item is visible once the animation has
     // started to show it.
     await waitFor(async () => {
-      await expect(volume).toBeVisible();
+      await expect(labels).toBeVisible();
     });
   },
 };

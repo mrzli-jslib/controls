@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {};
 
-export const Filled: Story = { args: { defaultValue: 'Breakouts' } };
+export const Filled: Story = { args: { defaultValue: 'Summer' } };
 
 export const NumberField: Story = {
   args: { type: 'number', min: 1, defaultValue: '5', className: 'w-14' },
@@ -35,7 +35,7 @@ export const Invalid: Story = { args: { defaultValue: '2024-13-45', 'aria-invali
 export const InAToolbar: Story = {
   render: () => (
     <div className='flex items-center gap-1'>
-      <Input aria-label='Symbol' className='w-[90px] uppercase' defaultValue='OMER' />
+      <Input aria-label='Fruit' className='w-[90px]' defaultValue='Plum' />
       <Button variant='outline' size='icon' aria-label='The day before'>
         <ChevronLeft />
       </Button>
@@ -43,9 +43,9 @@ export const InAToolbar: Story = {
       <Button variant='outline' size='icon' aria-label='The day after'>
         <ChevronRight />
       </Button>
-      <NativeSelect aria-label='Measure' defaultValue='adr'>
-        <NativeSelectOption value='price'>Price</NativeSelectOption>
-        <NativeSelectOption value='adr'>ADR %</NativeSelectOption>
+      <NativeSelect aria-label='Measure' defaultValue='weight'>
+        <NativeSelectOption value='height'>Height</NativeSelectOption>
+        <NativeSelectOption value='weight'>Weight</NativeSelectOption>
       </NativeSelect>
       <Button variant='outline'>Add condition</Button>
       <Button>New set</Button>
