@@ -159,10 +159,10 @@ Radix uses `asChild`.
 Every component that renders an element takes a `className`, whose classes win
 over its own of the same kind. The roots `AlertDialog`, `Combobox`,
 `ContextMenu`, `Dialog`, `DirectionProvider`, `Drawer`, `DropdownMenu`,
-`HoverCard`, `Popover`, `Select`, `Sheet`, `Toaster`, `ToastProvider`,
-`Tooltip` and `TooltipProvider` render none, and neither do `ComboboxValue`,
-`ComboboxCollection`, `CommandCollection`, `ContextMenuSub`,
-`DropdownMenuSub`, `MenubarMenu` and `MenubarSub`.
+`HoverCard`, `MessageScrollerProvider`, `Popover`, `Select`, `Sheet`,
+`Toaster`, `ToastProvider`, `Tooltip` and `TooltipProvider` render none, and
+neither do `ComboboxValue`, `ComboboxCollection`, `CommandCollection`,
+`ContextMenuSub`, `DropdownMenuSub`, `MenubarMenu` and `MenubarSub`.
 
 ### `cn`
 
@@ -1642,6 +1642,50 @@ and `TraceStatus`.
     <TraceCollapsibleContent>Found three kinds.</TraceCollapsibleContent>
   </TraceCollapsible>
 </Trace>
+```
+
+### Message scroller: `MessageScrollerProvider`, `MessageScroller`, `MessageScrollerViewport`, `MessageScrollerContent`, `MessageScrollerItem`, `MessageScrollerButton`, `useMessageScroller`, `useMessageScrollerScrollable`, `useMessageScrollerVisibility`, `MESSAGE_SCROLLER_BUTTON_DIRECTIONS`
+
+A conversation that scrolls, built on `@shadcn/react`'s message scroller.
+`MessageScrollerProvider` holds its state: it starts at the latest message,
+or where `defaultScrollPosition` says (`'start'`, `'end'` or
+`'last-anchor'`), and follows new messages with `autoScroll`.
+`MessageScroller` fills its box, which needs a height of its own, and holds a
+`MessageScrollerViewport`, a region that the keyboard scrolls, with a
+`MessageScrollerContent`, a log of `MessageScrollerItem`s 12 px apart. An
+item's `messageId` lets `useMessageScroller` scroll to it and
+`useMessageScrollerVisibility` report it, and `scrollAnchor` marks the start
+of a turn. A `MessageScrollerButton` scrolls to the latest message, or to the
+first with `direction='start'`, and shows only while there is something to
+scroll toward. `useMessageScrollerScrollable` tells the edges that the
+viewport can scroll toward. Its props are `MessageScrollerButtonProps`, and
+its types `MessageScrollerCommands`, `MessageScrollerScrollOptions`,
+`MessageScrollerScrollable`, `MessageScrollerVisibilityState` and
+`MessageScrollerButtonDirection`.
+
+```tsx
+<div className='h-80'>
+  <MessageScrollerProvider autoScroll>
+    <MessageScroller>
+      <MessageScrollerViewport>
+        <MessageScrollerContent>
+          {messages.map((message) => (
+            <MessageScrollerItem key={message.id} messageId={message.id}>
+              <Message>
+                <MessageContent>
+                  <Bubble>
+                    <BubbleContent>{message.text}</BubbleContent>
+                  </Bubble>
+                </MessageContent>
+              </Message>
+            </MessageScrollerItem>
+          ))}
+        </MessageScrollerContent>
+      </MessageScrollerViewport>
+      <MessageScrollerButton />
+    </MessageScroller>
+  </MessageScrollerProvider>
+</div>
 ```
 
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`

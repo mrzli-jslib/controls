@@ -266,6 +266,15 @@ export {
   MessageHeader,
 } from './message';
 export { MESSAGE_ALIGNS } from './message-aligns';
+export {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from './message-scroller';
+export { MESSAGE_SCROLLER_BUTTON_DIRECTIONS } from './message-scroller-directions';
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
 export { NATIVE_SELECT_SIZES } from './native-select-sizes';
 export {
@@ -412,6 +421,11 @@ export {
 export { TRACE_STATUSES } from './trace-statuses';
 export { useDirection } from './use-direction';
 export { useIsMobile } from './use-mobile';
+export {
+  useMessageScroller,
+  useMessageScrollerScrollable,
+  useMessageScrollerVisibility,
+} from './use-message-scroller';
 export type { AlertProps } from './alert';
 export type { AlertDialogCancelProps, AlertDialogContentProps } from './alert-dialog';
 export type { AlertDialogSize } from './alert-dialog-sizes';
@@ -490,6 +504,8 @@ export type { MarkerVariant, MarkerVariantsOptions } from './marker-variants';
 export type { MenuItemVariant } from './menu-item-variants';
 export type { MessageProps } from './message';
 export type { MessageAlign } from './message-aligns';
+export type { MessageScrollerButtonProps } from './message-scroller';
+export type { MessageScrollerButtonDirection } from './message-scroller-directions';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
 export type { NavigationMenuProps } from './navigation-menu';
@@ -535,3 +551,9 @@ export type { ToggleSize, ToggleVariant, ToggleVariantsOptions } from './toggle-
 export type { TooltipContentProps } from './tooltip';
 export type { TraceLineProps } from './trace';
 export type { TraceStatus } from './trace-statuses';
+export type {
+  MessageScrollerCommands,
+  MessageScrollerScrollable,
+  MessageScrollerScrollOptions,
+  MessageScrollerVisibilityState,
+} from './use-message-scroller';

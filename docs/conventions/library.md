@@ -12,16 +12,17 @@ they say so.
 - For a control that shadcn builds on a package beyond Base UI, that package.
   A package used only inside its controls is a dependency, pinned exactly as
   the library's other dependencies are: `react-resizable-panels` for the
-  resizable panels, `input-otp` for the input OTP, and `embla-carousel-react`
-  for the carousel. Every app that installs the library installs these
-  packages, and an app's bundler leaves out those of the controls it doesn't
-  import. A package that the app uses too is a peer dependency, which every
-  app installs itself, with an exact development pin for the library's own
-  tests, as `@js-temporal/polyfill` is: `recharts` (`^3.11.0`, for its
-  `RechartsThemeProvider`) for the chart, whose charts the app builds with it.
-  The library pins `react-is` 19, a peer of `recharts`, as a development
-  dependency, so that its tests resolve the one that matches React, and
-  declares no peer of it, since `recharts`' own peer asks the app for it.
+  resizable panels, `input-otp` for the input OTP, `embla-carousel-react` for
+  the carousel, and `@shadcn/react` for the message scroller. Every app that
+  installs the library installs these packages, and an app's bundler leaves
+  out those of the controls it doesn't import. A package that the app uses too
+  is a peer dependency, which every app installs itself, with an exact
+  development pin for the library's own tests, as `@js-temporal/polyfill` is:
+  `recharts` (`^3.11.0`, for its `RechartsThemeProvider`) for the chart, whose
+  charts the app builds with it. The library pins `react-is` 19, a peer of
+  `recharts`, as a development dependency, so that its tests resolve the one
+  that matches React, and declares no peer of it, since `recharts`' own peer
+  asks the app for it.
 
 The library doesn't use Radix (`radix-ui` or `@radix-ui/*`), directly or
 through a dependency that brings it in, such as `cmdk`. shadcn's components in
@@ -968,6 +969,26 @@ ways:
   shadcn's passes the item's data row. The library takes `recharts` from
   3.11 (`^3.11.0`), newer than shadcn's 3.8, as its theme became public in
   3.11.
+- `MessageScroller` and its parts rest on the data attributes that
+  `@shadcn/react` documents for its message scroller, such as
+  `data-pending-scroll`, `data-autoscrolling` and a button's `data-active`.
+  Its hooks are in `src/ui/use-message-scroller.ts`, each in a function of the
+  library's, and its button's directions are the list
+  `MESSAGE_SCROLLER_BUTTON_DIRECTIONS`. The viewport's thin scrollbar, its
+  stable gutter and the scrollbar hidden while it scrolls itself are explicit
+  classes, where shadcn's are utilities of `shadcn/tailwind.css`, and it has no
+  fade at its bottom (`scroll-fade-b`), a utility of that stylesheet too. The
+  gap between messages is 12 px, where shadcn's is 24 px. A
+  `MessageScrollerButton`'s place, and its icon, an `ArrowUp` toward the start
+  and an `ArrowDown` toward the end, are chosen in code from its `direction`,
+  so that a caller's class wins, where shadcn's match `data-direction`, which
+  wins over a caller's class, and turn the icon with a child selector. It
+  stands 8 px from the edge, where shadcn's stands 16 px from it. It is
+  always the library's `Button`, which takes a caller's `className`, as
+  `AlertDialogCancel` does, so it takes no `render` prop, where shadcn's gives
+  the `className` to the part, whose docs don't say how it merges with the
+  classes of the element in its `render` prop. It leaves out shadcn's
+  `data-variant` and `data-size`, which no class reads.
 
 ## The theme's import
 
