@@ -195,8 +195,24 @@ exactly, as the library's dependencies are; none may bring in Radix or
 `cmdk` (`bun pm ls --all`); one that does is left out and reported.
 
 Model: Opus (several outside packages, each to fit the library's rules);
-review on Opus. Depends on item 8. Status: in progress, started
-2026-12-05 03:52.
+review on Opus. Depends on item 8. Status: in `master` and pushed
+(`a2e485e` resizable, `061d1f3` input OTP, `766554d` carousel, `d7af415`
+chart, `ef94a4e` message scroller, `af7f977` questionnaire, `0aa69ed` code
+block, `ebc7f24` Sonner left out). Owner's decisions on 2026-12-05: Sonner
+left out for now (H1a; a global store and runtime CSS; backlog item 5);
+`recharts` a required peer (`^3.11.0`, J1a: an optional peer can't work
+while the main entry imports the chart, and a second entry point was
+declined, K1); the code block takes a highlighter type of the library's
+own, so nothing published imports `shiki`, a dev dependency only (backlog
+item 4, done here); `recharts` 3.11 for its documented theme API, with
+five chart colors in the theme. Times: started 03:52; implementer 64.4
+min; three rounds of the owner's decisions with a review each (11.5, 4.4,
+14.5 min); merged 05:46, 114 min in all. Measurements: Opus, no restarts;
+first `verify` passed; its Opus reviews: first 0 blocking, 2 major (peer
+questions, to the owner), 5 minor, 3 nits, then 0 blocking, 1 major (a test
+that couldn't fail), 7 minor, 2 nits; after H2a: 1 blocking (the optional
+`recharts` peer still loaded by the main entry), 3 minor, 3 nits; after
+J1a: 2 minor, 2 nits; after backlog item 4: 4 minor, 3 nits.
 
 ## 10. Storybook groups
 
@@ -428,7 +444,8 @@ Model: Opus (a new contract whose details are open); review on Opus.
 Branch `grouped-class` in both `.meta` (the `styling.md` change) and
 `controls`; merge `.meta` first, with `libs check` matching. Depends on
 item 9 (the main session's order: overlapping `library.md`, README and
-controls; item 18 then sweeps its tests too). Status: agreed.
+controls; item 18 then sweeps its tests too). Status: in progress, started
+2026-12-05 05:47.
 
 ## 22. `libs check` flags a dev pin outside its peer range
 

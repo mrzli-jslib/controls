@@ -3,15 +3,16 @@
 Potential work, found by comparing the code with `docs/conventions/shared/`,
 and work planned for the library.
 
-## 4. The code block takes a highlighter type of its own (highest priority)
+## 5. Sonner, left out for now
 
-Agreed by the owner on 2026-12-05, to do later, from the review of queue item
-9 (`.scratch/delivery/more-shadcn-controls.md`). The code block imports only `shiki`'s types, but its published declarations then
-import `shiki/core`, so an app without `shiki` gets a type error when
-`skipLibCheck` is off. The code block describes the highlighter it uses with
-a type of its own, covering only the methods it calls, which `shiki`'s
-highlighter satisfies; `shiki` becomes a dev dependency for the library's
-own tests and stories, and no longer a peer.
+Decided by the owner on 2026-12-05 (queue item 9 of
+`.scratch/delivery/more-shadcn-controls.md`), for now: shadcn's Sonner is
+not part of the library. Its documented API is a module-level global store
+(`toast()` from anywhere; `Toaster` takes no store) and it injects its own
+CSS at runtime, which break the library's rules on module-level state and
+on styles through the theme. The library's Base UI toast, with
+`useToastManager`, covers what it does. Revisit if an app needs Sonner's
+API.
 
 ## 1. More controls
 
