@@ -335,9 +335,8 @@ so a caller's plain class wins; the corners use `var(--radius-md)`.
 `ButtonGroup`'s child selectors (such as
 `[&>[data-slot]~[data-slot]]:rounded-l-none`) have the same cause but no
 fix inside the group, since only the child's tailwind-merge tells its own
-default from a caller's class; left for the owner (CN D: children read
-position variables, or record an exception); `Card`'s
-`*:[img:first-child]:rounded-t-lg` is the same case. Times: paused
+default from a caller's class; item 20 fixes it, with `Card`'s
+`*:[img:first-child]:rounded-t-lg`, the same case. Times: paused
 2026-12-05 02:01 for a session restart; resumed 02:53; merged 03:04.
 Measurements: Sonnet, then Opus fixers (the first review's blocking
 finding; after the restart, 9.5 min); the second Opus review: 0 blocking,
@@ -358,8 +357,38 @@ examples use generic data, so later work keeps to it. The remaining batches
 (8, 9) already use generic data. Its own commit per kind of file or per
 control, as fits.
 
-Model: Sonnet (a decided sweep); review on Opus. Depends on items 8 and 9
-(the last step, as the owner suggested). Status: agreed.
+Model: Sonnet (a decided sweep); review on Opus. Depends on items 8, 9 and
+20 (the last step, as the owner suggested). Status: agreed.
+
+## 20. A grouped child takes a caller's class
+
+Decision (owner, 2026-12-05, D1, from item 17's review): `ButtonGroup`
+squares its children's inner corners and shares their borders through
+child selectors on the group (such as
+`[&>[data-slot]~[data-slot]]:rounded-l-none`), which beat a caller's class
+on a child, against `styling.md`'s rule that a caller's class wins. No fix
+fits inside the group, since only the child's tailwind-merge tells its own
+default from a caller's class. So the group sets position variables on its
+direct children (such as the start and end radius and the start border),
+and each control that can sit in a group (`Button`, `Input`,
+`SelectTrigger`, `InputGroup`, `ButtonGroupText` and the like; find them
+all) reads them in its own plain classes, with its normal value as the
+fallback, so a caller's class goes through the child's own merge and wins.
+The variables must not reach elements nested inside a child: register them
+with `@property` and `inherits: false` in `theme.css`. The owner accepts
+the rule change this needs: `styling.md` (the `react` template's, in
+`.meta`, synced to every `react` library) lets `theme.css` also register
+such properties, beside its variables. `Card`'s
+`*:[img:first-child]:rounded-t-lg` has the same cause and gets the same
+treatment. The contract (which variables, which controls read them) goes in
+`library.md`; tests per grouped control and for `Card`'s image that a
+caller's plain class wins, failing without the fix.
+
+Model: Opus (a new contract whose details are open); review on Opus.
+Branch `grouped-class` in both `.meta` (the `styling.md` change) and
+`controls`; merge `.meta` first, with `libs check` matching. Depends on
+item 9 (the main session's order: overlapping `library.md`, README and
+controls; item 18 then sweeps its tests too). Status: agreed.
 
 ## 19. Every component test starts with the pointer moved away
 
