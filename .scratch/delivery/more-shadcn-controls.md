@@ -1,5 +1,13 @@
 # Queue: the rest of shadcn's controls built only on Base UI
 
+**Paused on 2026-12-05 at 05:51** for the owner's system update. To
+resume: item 20 (paused, its state in its entry), then item 18. Every other
+item is done, merged and pushed, in `controls` and in `.meta`. Run the
+queue with the `queue-work` skill; agents in the libraries make their own
+worktrees, without Claude Code's worktree isolation, and integrate with
+`.meta/bin/dev libs integrate` (`.meta/bin/dev integrate` for `.meta`).
+Nothing waits on the owner.
+
 Agreed by the owner on 2026-12-03 ("start with CN11a"): add shadcn's
 remaining controls that need no package beyond Base UI, in batches, one
 after another, since each batch changes the shared index, README and docs.
