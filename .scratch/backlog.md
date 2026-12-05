@@ -5,8 +5,8 @@ and work planned for the library.
 
 ## 5. Sonner, left out for now
 
-Decided by the owner on 2026-12-05 (queue item 9 of
-`.scratch/delivery/more-shadcn-controls.md`), for now: shadcn's Sonner is
+Decided by the owner on 2026-12-05 (item 9 of the finished queue
+`.scratch/delivery/more-shadcn-controls.md`, in Git history), for now: shadcn's Sonner is
 not part of the library. Its documented API is a module-level global store
 (`toast()` from anywhere; `Toaster` takes no store) and it injects its own
 CSS at runtime, which break the library's rules on module-level state and
@@ -14,13 +14,38 @@ on styles through the theme. The library's Base UI toast, with
 `useToastManager`, covers what it does. Revisit if an app needs Sonner's
 API.
 
+## 6. Whether an app's own element can join a button group
+
+Open for the owner, from item 20 of the finished queue
+`.scratch/delivery/more-shadcn-controls.md` (in Git history). `ButtonGroup`
+now passes each child its position through per-corner variables
+(`--button-group-radius-tl/tr/br/bl`, `--button-group-border-l/t`), which
+the library's controls read, so a caller's class on a child wins. An app's
+own element in a group no longer joins it (its corners stay round), and the
+README lists only the library's controls that join. Recommended: publish
+the variables in the README, so an app's own elements can join by reading
+them; they then become part of the public interface. The other option keeps
+them internal.
+
+## 7. Controls that ignore a radius set below the page root
+
+From the same queue's item 20. `var(--radius-md)` resolves at the page root,
+so `ToggleGroup`, `InputOTP` and `Calendar` ignore a `--radius` that an app
+sets on an element further down. Item 20's grouped controls use the theme's
+formula written out (such as `calc(var(--radius)*0.8)`) instead, as
+`library.md` now says; these three would follow, which also drops the
+root-radius workaround in the toggle group's test. Open for the owner: do it
+now or later.
+
 ## 1. More controls
 
 Copied from the meta repository's backlog (its item 28), agreed by the owner on
 2026-12-03 for after the first slice:
 
 - Eventually every shadcn control, added in batches, each adapted to the theme
-  and with stories.
+  and with stories. Done on 2026-12-05 through the queue
+  `.scratch/delivery/more-shadcn-controls.md` (finished, in Git history),
+  except Sonner (item 5).
 - General controls that shadcn lacks: an undecided idea.
 
 ## 2. Group the controls' source into folders
