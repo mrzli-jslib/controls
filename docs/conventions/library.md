@@ -809,6 +809,40 @@ These controls differ from shadcn's in these ways:
   wins. `BubbleReactions` stands 8 px from the corner, where
   shadcn's stands 12 px. shadcn's `border-none` on the ghost look's bubble is
   left out, since a bubble has no border.
+- `Attachment`'s states, sizes, orientations and the looks of its media are the
+  lists `ATTACHMENT_STATES`, `ATTACHMENT_SIZES`, `ATTACHMENT_ORIENTATIONS` and
+  `ATTACHMENT_MEDIA_VARIANTS`. The classes that depend on them are chosen in
+  code from its props, and in its parts from a context, so that a caller's
+  class wins, where shadcn's match `data-state`, `data-size` and
+  `data-orientation`, which win over a caller's class. Its padding, which
+  depends on whether it has a media and a content, and a vertical card's
+  width, which depends on whether it has a content, are variables that the
+  `has-` variants set and plain classes read, so that a caller's class wins.
+  With both a media and a content, the media's padding applies, as in
+  shadcn's. Its hover background while it holds a trigger and the classes of
+  an image in its media are in `:where()`, as "Adapting a shadcn control"
+  says. An attachment in an `AttachmentGroup` snaps to its start through a
+  context, where shadcn's group sets `snap-start` and `flex-none` on its
+  children; `flex-none` is left out, since an attachment does not shrink
+  anyway. It is denser than
+  shadcn's: the paddings above and below, and those beside a media, are 2 px
+  smaller, the gap of the sm size is 8 px, where
+  shadcn's is 10 px, a media is 32, 28 and 24 px, where
+  shadcn's are 40, 32 and 28 px, a horizontal card is at least 128 px wide,
+  where shadcn's is 160 px, a vertical one 80 px, 96 px with text, where
+  shadcn's are 96 and 120 px, the gap of a group is 8 px, where shadcn's is
+  12 px, and the actions of a vertical card stand 8 px from its corner, where
+  shadcn's stand 12 px. Its corners follow the theme's radius, its border has
+  the theme's color, and its focus ring is 2 px, where shadcn's is 1 px. A
+  title that is being uploaded or processed pulses (`animate-pulse`), where
+  shadcn's shimmers through the `shimmer` utility of `shadcn/tailwind.css`,
+  which the library does not have. An `AttachmentGroup` has no fade at its ends
+  (`scroll-fade-x`) and hides its scrollbar with explicit classes
+  (`scrollbar-none`), also utilities of that stylesheet. An `AttachmentAction`
+  gives a caller's `className` to its `Button` as it is, where shadcn's wraps
+  it in `cn` again. The media of an `AttachmentMedia` that is an image is
+  dimmed unless the attachment is idle or done, through the state of the
+  context.
 
 ## The theme's import
 

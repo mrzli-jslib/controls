@@ -18,6 +18,23 @@ export { ALERT_DIALOG_SIZES } from './alert-dialog-sizes';
 export { ALERT_VARIANTS } from './alert-variants';
 export { AspectRatio } from './aspect-ratio';
 export {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentGroup,
+  AttachmentMedia,
+  AttachmentTitle,
+  AttachmentTrigger,
+} from './attachment';
+export {
+  ATTACHMENT_MEDIA_VARIANTS,
+  ATTACHMENT_ORIENTATIONS,
+  ATTACHMENT_SIZES,
+  ATTACHMENT_STATES,
+} from './attachment-variants';
+export {
   Avatar,
   AvatarBadge,
   AvatarFallback,
@@ -363,6 +380,13 @@ export type { AlertDialogCancelProps, AlertDialogContentProps } from './alert-di
 export type { AlertDialogSize } from './alert-dialog-sizes';
 export type { AlertVariant } from './alert-variants';
 export type { AspectRatioProps } from './aspect-ratio';
+export type { AttachmentMediaProps, AttachmentProps } from './attachment';
+export type {
+  AttachmentMediaVariant,
+  AttachmentOrientation,
+  AttachmentSize,
+  AttachmentState,
+} from './attachment-variants';
 export type { AvatarProps } from './avatar';
 export type { AvatarSize } from './avatar-sizes';
 export type { BadgeProps } from './badge';

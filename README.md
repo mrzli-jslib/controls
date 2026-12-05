@@ -1439,6 +1439,37 @@ and `BubbleReactionsAlign`.
 </Bubble>
 ```
 
+### Attachment: `Attachment`, `AttachmentMedia`, `AttachmentContent`, `AttachmentTitle`, `AttachmentDescription`, `AttachmentActions`, `AttachmentAction`, `AttachmentTrigger`, `AttachmentGroup`, `ATTACHMENT_STATES`, `ATTACHMENT_SIZES`, `ATTACHMENT_ORIENTATIONS`, `ATTACHMENT_MEDIA_VARIANTS`
+
+A file that goes with a message, or is about to: a card with an
+`AttachmentMedia` (an icon or an image), an `AttachmentContent` with its
+`AttachmentTitle` and `AttachmentDescription`, and `AttachmentActions`, whose
+`AttachmentAction`s are ghost `Button`s. Its `state` is one of
+`ATTACHMENT_STATES` (`'idle'`, `'uploading'`, `'processing'`, `'error'` and
+`'done'`), its `size` one of `ATTACHMENT_SIZES`, its `orientation` one of
+`ATTACHMENT_ORIENTATIONS`, and the media's `variant` one of
+`ATTACHMENT_MEDIA_VARIANTS`. An `AttachmentTrigger` covers the card, so that
+pressing it does something, and an `AttachmentGroup` scrolls several sideways.
+Its types are `AttachmentProps`, `AttachmentMediaProps`, `AttachmentState`,
+`AttachmentSize`, `AttachmentOrientation` and `AttachmentMediaVariant`.
+
+```tsx
+<Attachment>
+  <AttachmentMedia>
+    <FileText />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>fruit-list.txt</AttachmentTitle>
+    <AttachmentDescription>2 KB</AttachmentDescription>
+  </AttachmentContent>
+  <AttachmentActions>
+    <AttachmentAction aria-label='Remove fruit-list.txt'>
+      <X />
+    </AttachmentAction>
+  </AttachmentActions>
+</Attachment>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
