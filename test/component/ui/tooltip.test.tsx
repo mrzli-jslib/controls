@@ -59,6 +59,7 @@ describe('tooltip', () => {
 
   describe('TooltipProvider()', () => {
     it('shows the tooltips inside it at once, with no delay by default', async () => {
+      await movePointerAway();
       const screen = await render(<Info />);
       await screen.getByRole('button', { name: 'Info' }).hover();
       await expect.element(screen.getByText('What the list shows'), { timeout: 200 }).toBeVisible();
