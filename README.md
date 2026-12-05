@@ -12,7 +12,8 @@ them, such as a date field and a list of 100,000 rows. Their icons are
 The library is a set of React components for React 19, which it takes as a
 peer dependency (`react` and `react-dom`). The date field's days are
 `Temporal.PlainDate`s of `@js-temporal/polyfill`, which is a peer dependency
-too, so that the app and the library share one `Temporal`.
+too, so that the app and the library share one `Temporal`. Every app also
+installs `recharts` (`^3.11.0`), which the chart takes as a peer dependency.
 
 An app that links the library, rather than installing it, gets the library's
 own copies of its peer dependencies, which the library's source finds in the
@@ -93,7 +94,8 @@ The theme holds the library's CSS variables, light in `:root` and dark in
   `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`,
   `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`,
   `--accent-foreground`, `--destructive`, `--border`, `--input`, `--ring`,
-  and the sidebar's `--sidebar`, `--sidebar-foreground`, `--sidebar-accent`,
+  a chart's `--chart-1` to `--chart-5`, the same in the dark theme, and the
+  sidebar's `--sidebar`, `--sidebar-foreground`, `--sidebar-accent`,
   `--sidebar-accent-foreground`, `--sidebar-border` and `--sidebar-ring`,
   which are also Tailwind colors of the same names, such as `bg-muted`;
 - the corners' radius, `--radius`, which is `0rem`, so that every control is
@@ -1191,6 +1193,51 @@ props are `CardProps`, and its size's type is `CardSize`.
   <CardContent>AAPL, MSFT</CardContent>
   <CardFooter>12 symbols</CardFooter>
 </Card>
+```
+
+### Chart: `ChartContainer`, `ChartTooltip`, `ChartTooltipContent`, `ChartLegend`, `ChartLegendContent`, `CHART_TOOLTIP_INDICATORS`
+
+A box for a chart of `recharts`, which fills it, 16 by 9 unless a class gives
+it another aspect ratio, or `aspect-auto` and a size, as in the example. Its
+`config` names each series or category by its key, with
+a `label`, an `icon` and a `color` (a `ChartConfig` of `ChartConfigEntry`s),
+and the container sets each color as the CSS variable `--color-<key>`, for
+the chart's series, such as `fill='var(--color-apples)'`. A color that
+follows the theme, such as `var(--chart-1)`, follows the dark theme too. The
+container gives the chart's grid, axes, cursor and reference lines the
+theme's colors, through `recharts`' theme, and a series that sets no color
+the theme's chart color at the place of its `dataKey` among all the chart's
+`dataKey`s in sorted order, the colors repeating after the fifth. The theme
+has five of them, `--chart-1` to `--chart-5`, which are also Tailwind colors,
+such as `bg-chart-1`.
+`ChartTooltip` and `ChartLegend` are `recharts`' `Tooltip` and `Legend`, and
+`ChartTooltipContent` and `ChartLegendContent` their content, which shows the
+labels of `config`. The tooltip marks each value with an `indicator`, one of
+`CHART_TOOLTIP_INDICATORS`. Their props are `ChartContainerProps`,
+`ChartTooltipContentProps` and `ChartLegendContentProps`.
+
+The chart itself, such as a `BarChart` with its `Bar`s, comes from `recharts`,
+which every app installs (`^3.11.0`), as a peer dependency of the library,
+so that both share one copy: the container's theme and size reach only a
+chart of the same copy. A Vite app that links the library adds
+`'recharts'` to `resolve.dedupe`, as it does React.
+
+```tsx
+const config: ChartConfig = {
+  apples: { label: 'Apples', color: 'var(--chart-1)' },
+  pears: { label: 'Pears', color: 'var(--chart-2)' },
+};
+
+<ChartContainer config={config} className='aspect-auto h-48 w-full'>
+  <BarChart data={days}>
+    <CartesianGrid vertical={false} />
+    <XAxis dataKey='day' />
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartLegend content={<ChartLegendContent />} />
+    <Bar dataKey='apples' fill='var(--color-apples)' />
+    <Bar dataKey='pears' fill='var(--color-pears)' />
+  </BarChart>
+</ChartContainer>;
 ```
 
 ### Carousel: `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselPrevious`, `CarouselNext`, `useCarousel`, `CAROUSEL_ORIENTATIONS`

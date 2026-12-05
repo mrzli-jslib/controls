@@ -81,6 +81,14 @@ export {
 } from './carousel';
 export { useCarousel } from './carousel-context';
 export { CAROUSEL_ORIENTATIONS } from './carousel-orientations';
+export {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from './chart';
+export { CHART_TOOLTIP_INDICATORS } from './chart-indicators';
 export { Checkbox } from './checkbox';
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
 export {
@@ -439,6 +447,13 @@ export type {
   CarouselPlugin,
 } from './carousel-context';
 export type { CarouselOrientation } from './carousel-orientations';
+export type {
+  ChartContainerProps,
+  ChartLegendContentProps,
+  ChartTooltipContentProps,
+} from './chart';
+export type { ChartConfig, ChartConfigEntry } from './chart-config';
+export type { ChartTooltipIndicator } from './chart-indicators';
 export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type {

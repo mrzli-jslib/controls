@@ -9,12 +9,19 @@ they say so.
 - Base UI, `@base-ui/react`, for the headless parts.
 - shadcn's components, in their Base UI variant, for the basic controls.
 - Lucide, `lucide-react`, for the library's own icons. An app chooses its own.
-- For a control that shadcn builds on a package beyond Base UI, that package,
-  pinned exactly as the library's other dependencies are:
-  `react-resizable-panels` for the resizable panels, `input-otp` for the
-  input OTP and `embla-carousel-react` for the carousel. Every app that installs
-  the library installs these packages, and an app's bundler leaves out those
-  of the controls it doesn't import.
+- For a control that shadcn builds on a package beyond Base UI, that package.
+  A package used only inside its controls is a dependency, pinned exactly as
+  the library's other dependencies are: `react-resizable-panels` for the
+  resizable panels, `input-otp` for the input OTP, and `embla-carousel-react`
+  for the carousel. Every app that installs the library installs these
+  packages, and an app's bundler leaves out those of the controls it doesn't
+  import. A package that the app uses too is a peer dependency, which every
+  app installs itself, with an exact development pin for the library's own
+  tests, as `@js-temporal/polyfill` is: `recharts` (`^3.11.0`, for its
+  `RechartsThemeProvider`) for the chart, whose charts the app builds with it.
+  The library pins `react-is` 19, a peer of `recharts`, as a development
+  dependency, so that its tests resolve the one that matches React, and
+  declares no peer of it, since `recharts`' own peer asks the app for it.
 
 The library doesn't use Radix (`radix-ui` or `@radix-ui/*`), directly or
 through a dependency that brings it in, such as `cmdk`. shadcn's components in
@@ -929,6 +936,38 @@ ways:
   unmounts, as it does to `select`, where shadcn's stops only the latter. Its
   `plugins` is a readonly list, and `useCarousel` leaves out the `opts` that
   shadcn's returns.
+- `ChartContainer` gives the chart's grid, axes, cursor, reference lines, bar
+  backgrounds and brush the theme's colors, and a series that sets no color
+  the one of the theme's `--chart-1` to `--chart-5` at the place of its
+  `dataKey` among all the chart's `dataKey`s in sorted order, through
+  `recharts`'
+  documented theme, its `RechartsThemeProvider`, where shadcn's are child
+  selectors on `recharts`' class names and default colors, such as
+  `[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50`, which
+  `recharts` doesn't document. shadcn's classes that hide the outlines of the
+  chart's parts are left out, so the keyboard's focus on the chart shows. The
+  theme has shadcn's neutral `--chart-1` to `--chart-5`, the same in the dark
+  theme, as shadcn's are. The container sets a series' color from `config` as
+  an inline CSS variable, where shadcn's writes a `<style>` element, so a
+  `ChartConfigEntry` takes one `color`, which follows the dark theme when it
+  is a theme variable, such as `var(--chart-1)`, and not shadcn's pair of
+  light and dark colors, which needs that element. So the library has no
+  `ChartStyle`. The container checks `config`, its colors, and that a key
+  with a color can name a CSS variable, and looks up only the config's own
+  keys, where shadcn's also finds a key such as `toString`. Its helpers are in
+  `src/ui/chart-config.ts`. `ChartTooltipContent` and `ChartLegendContent`
+  take only the props that they read, where shadcn's types add a `<div>`'s,
+  which they drop. The tooltip's padding is 4 px above and below and 8 px at
+  its sides, where shadcn's are 6 px and 10 px, the legend's gap is 12 px and
+  its space beside the chart 8 px, where shadcn's are 16 px and 12 px, and the
+  marks' corners follow the theme's radius, where shadcn's are
+  `rounded-[2px]`. The tooltip's marks are colored inline, and its marks' looks
+  are the list `CHART_TOOLTIP_INDICATORS`. An icon from `config` takes its
+  classes through `:where()`, so that its own class wins. A `formatter` takes
+  the tooltip's items as its last argument, as `recharts`' type says, where
+  shadcn's passes the item's data row. The library takes `recharts` from
+  3.11 (`^3.11.0`), newer than shadcn's 3.8, as its theme became public in
+  3.11.
 
 ## The theme's import
 
