@@ -146,7 +146,23 @@ Message, bubble, attachment, marker, trace, code block (left out if its
 highlighting needs another package).
 
 Model: Sonnet; review on Opus. Depends on item 7. Status: in progress,
-started 2026-12-05 03:12.
+started 2026-12-05 03:12. Branch `batch-8`: message, bubble, attachment,
+marker, trace, one commit each; the code block left out (its registry item
+needs `shiki` through `use-highlighted-code`). Implementer 17.3 min; first
+`typecheck` and `check` failed (an isolatedDeclarations error, two
+conditional-expect lint errors); its Opus review: 0 blocking, 2 major
+(child selectors such as `MessageContent`'s `*:data-slot:self-end`, and
+`has-` classes, beat a caller's class), 3 minor (fixed), 3 nits. An Opus
+fixer took the two major findings and the nits at 03:29.
+
+## 21. `.meta` reports a captured step's signal again
+
+From the project-tooling handoff the owner passed on (keep a signal's name
+in the runners' results): it landed in project-tooling's `8a0e025`. In
+`.meta`: sync its tooling to project-tooling, then make `capturedRead` in
+`tools/src/libs.ts` report the signal's name again, with a test. Model:
+Sonnet (decided, small); review on Opus. Branch `signal-name` in `.meta`.
+Status: in progress, started 2026-12-05 03:29.
 
 ## 9. Controls that need another package
 
