@@ -162,7 +162,12 @@ in the runners' results): it landed in project-tooling's `8a0e025`. In
 `.meta`: sync its tooling to project-tooling, then make `capturedRead` in
 `tools/src/libs.ts` report the signal's name again, with a test. Model:
 Sonnet (decided, small); review on Opus. Branch `signal-name` in `.meta`.
-Status: in progress, started 2026-12-05 03:29.
+Status: blocked since 03:29. project-tooling's `bin/dev sync --only .meta`
+(run by the owner; the permission check refuses it for agents) refuses
+until project-tooling's `template/tools/docs/conventions/shared/` is
+refreshed from `.meta` (`code-style.md`, `testing.md` differ): a handoff
+for project-tooling asks for that. Then the owner reruns the sync, and the
+`signal-name` worktree takes its branch and adds the `capturedRead` change.
 
 ## 9. Controls that need another package
 
