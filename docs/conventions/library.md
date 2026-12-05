@@ -86,6 +86,15 @@ group below that fits it, and new controls add no group of their own.
   collapsible, accordion, direction.
 - Chat: the chat pieces.
 
+## Example data
+
+The library is generic, so its examples use generic data: the stories, the
+README's examples, the JSDoc examples and the tests' data. Nothing in them
+comes from a domain such as trading or markets, so there are no stock symbols,
+tickers, prices, quotes, price changes, orders, portfolios or similar. Days and
+times, or arbitrary things such as fruits, colors, frameworks or movies, are
+fine.
+
 ## Adapting a shadcn control
 
 These add to `docs/conventions/react/shadcn.md`.
