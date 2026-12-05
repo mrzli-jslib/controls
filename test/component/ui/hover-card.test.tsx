@@ -45,6 +45,7 @@ describe('hover-card', () => {
     });
 
     it('shows its content while its trigger has the focus', async () => {
+      await movePointerAway();
       const screen = await render(<SymbolCard />);
       await userEvent.tab();
       await expect.element(screen.getByRole('link', { name: 'AAPL' })).toHaveFocus();
