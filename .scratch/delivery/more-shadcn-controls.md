@@ -444,8 +444,13 @@ Model: Opus (a new contract whose details are open); review on Opus.
 Branch `grouped-class` in both `.meta` (the `styling.md` change) and
 `controls`; merge `.meta` first, with `libs check` matching. Depends on
 item 9 (the main session's order: overlapping `library.md`, README and
-controls; item 18 then sweeps its tests too). Status: in progress, started
-2026-12-05 05:47.
+controls; item 18 then sweeps its tests too). Status: paused 2026-12-05
+05:51 for the owner's system update, 4 min after it started at 05:47; its
+Opus agent was stopped. Worktrees `.claude/worktrees/grouped-class` in
+`.meta` (one commit on `9b29833`: `faa7678`, the template's `styling.md`
+lets `theme.css` register custom properties, unreviewed) and in
+`controls` (on `577a490`, nothing yet). Resume: a fresh Opus agent with
+this decision, keeping `faa7678`; then item 18.
 
 ## 22. `libs check` flags a dev pin outside its peer range
 
