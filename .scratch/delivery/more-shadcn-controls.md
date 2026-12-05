@@ -363,12 +363,18 @@ before and after; if it grows noticeably, report it for the owner instead
 of merging.
 
 Model: Sonnet (a decided change in the template and one library); review on
-Opus. Status: paused 2026-12-05 02:01. The owner accepted the cost (CN14c1:
-the component run grows about 30%, 8.9 s to 11.5 s, from a `cleanup()` and
-a real pointer move before each test). Branches `pointer-reset` in `.meta`
-(`.claude/worktrees/pointer-reset`, `a088db6`, the template's `setup.ts`
-and `testing.md`) and in `controls` (`.claude/worktrees/pointer-reset`,
-`547c69f` the breadcrumb hover test waits for its final color, `8112fb3`
-the reset, removing `movePointerAway()` and its helper). Left: the Opus
-review of both sides (running when stopped), the fixes, then merge both
-(`.meta` first), with `libs check` matching.
+Opus. The owner accepted the cost (CN14c1: the component run grows about
+30%, 8.9 s to 11.5 s, from a real pointer move before each test). Status:
+in `master` of `.meta` (`ce7f7c1`, the template's `setup.ts` and
+`testing.md`) and of `controls` (`d91d6c5`, the breadcrumb hover test waits
+for its final color; `ed06f8b`, the reset, removing `movePointerAway()`,
+its helper and `navigation-menu`'s own reset); `libs check` passes. The
+setup relies on `vitest-browser-react`'s documented cleanup, registered by
+a side-effect import before the setup's own `beforeEach`, as Vitest runs
+hooks in registration order. Times: paused 2026-12-05 02:01 for a session
+restart; resumed 02:53; merged 03:00. Measurements: Sonnet, then an Opus
+finisher after the restart (6.4 min); its Opus review: 0 blocking, 2 major
+(the `cleanup()` comment had the hook order backwards and the call relied
+on a double cleanup; `navigation-menu` kept its own reset), 0 minor, 1 nit;
+one fix round; the first `verify` after the fixes failed on lint (the
+side-effect import, allowed by a one-line `oxlint-disable-next-line`).
