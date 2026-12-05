@@ -145,15 +145,23 @@ fix round, its review clean; the rebase onto `master` had no conflict;
 Message, bubble, attachment, marker, trace, code block (left out if its
 highlighting needs another package).
 
-Model: Sonnet; review on Opus. Depends on item 7. Status: in progress,
-started 2026-12-05 03:12. Branch `batch-8`: message, bubble, attachment,
-marker, trace, one commit each; the code block left out (its registry item
-needs `shiki` through `use-highlighted-code`). Implementer 17.3 min; first
-`typecheck` and `check` failed (an isolatedDeclarations error, two
-conditional-expect lint errors); its Opus review: 0 blocking, 2 major
-(child selectors such as `MessageContent`'s `*:data-slot:self-end`, and
-`has-` classes, beat a caller's class), 3 minor (fixed), 3 nits. An Opus
-fixer took the two major findings and the nits at 03:29.
+Model: Sonnet; review on Opus. Depends on item 7. Status: in `master` and
+pushed (`c7b8a7f` message, `062f5af` bubble, `a542502` attachment,
+`e400eeb` marker, `d924885` trace); the code block left out (its registry
+item needs `shiki`), moved to item 9 (F1a). Child selectors and `has-`
+classes go through context, `:where()` or a CSS variable read by a plain
+class, so a caller's class wins on every part; `library.md` has the rule.
+`AttachmentMedia`'s `*:data-[slot=spinner]:size-6!` still beats a caller's
+size on a `Spinner`, whose own `size-4` needs `Spinner` to read its size
+from a variable: moved to item 20. Times: started 2026-12-05 03:12;
+implementer 17.3 min; Opus fixer 21.3 min; merged 03:51, 39 min in all.
+Measurements: Sonnet; first `typecheck` and `check` failed (an
+isolatedDeclarations error, two conditional-expect lint errors); its Opus
+review: 0 blocking, 2 major (child selectors and `has-` classes beat a
+caller's class), 3 minor (fixed), 3 nits; the majors and nits went to an
+Opus fixer, whose review found 0 blocking, 2 major (tag-keyed classes;
+`TraceIcon`'s margin), 4 minor, 2 nits, one fix round, re-review clean;
+the fixer's first `verify` passed.
 
 ## 21. `.meta` reports a captured step's signal again
 
@@ -187,7 +195,8 @@ exactly, as the library's dependencies are; none may bring in Radix or
 `cmdk` (`bun pm ls --all`); one that does is left out and reported.
 
 Model: Opus (several outside packages, each to fit the library's rules);
-review on Opus. Depends on item 8. Status: agreed.
+review on Opus. Depends on item 8. Status: in progress, started
+2026-12-05 03:52.
 
 ## 10. Storybook groups
 
@@ -408,7 +417,10 @@ the rule change this needs: `styling.md` (the `react` template's, in
 `.meta`, synced to every `react` library) lets `theme.css` also register
 such properties, beside its variables. `Card`'s
 `*:[img:first-child]:rounded-t-lg` has the same cause and gets the same
-treatment. The contract (which variables, which controls read them) goes in
+treatment, and so does `AttachmentMedia`'s
+`*:data-[slot=spinner]:size-6!`, which beats a caller's size on a `Spinner`
+(from item 8: `Spinner` reads its default size from a variable). The
+contract (which variables, which controls read them) goes in
 `library.md`; tests per grouped control and for `Card`'s image that a
 caller's plain class wins, failing without the fix.
 
