@@ -1,9 +1,18 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 
 import { ToggleGroup, ToggleGroupItem } from '../../../src/ui/toggle-group';
 import type { ToggleSize } from '../../../src/ui/toggle-variants';
+
+// The joined corners take the theme's radius at the root, as an app sets it.
+function setRootRadius(radius: string): void {
+  document.documentElement.style.setProperty('--radius', radius);
+}
+
+afterEach(() => {
+  document.documentElement.style.removeProperty('--radius');
+});
 
 describe('toggle-group', () => {
   describe('ToggleGroup()', () => {
@@ -158,6 +167,24 @@ describe('toggle-group', () => {
         expect(group.style.getPropertyValue('--gap')).toBe('2');
       });
 
+      it("takes a flex direction and a corner of className over the group's own", async () => {
+        const screen = await render(
+          <>
+            <ToggleGroup aria-label='Row' orientation='vertical' className='flex-row'>
+              <ToggleGroupItem value='a'>A</ToggleGroupItem>
+              <ToggleGroupItem value='b'>B</ToggleGroupItem>
+            </ToggleGroup>
+            <ToggleGroup aria-label='Rounded' size='sm' className='rounded-[7px]'>
+              <ToggleGroupItem value='c'>C</ToggleGroupItem>
+            </ToggleGroup>
+          </>,
+        );
+        const row = screen.getByRole('group', { name: 'Row' }).element();
+        expect(getComputedStyle(row).flexDirection).toBe('row');
+        const rounded = screen.getByRole('group', { name: 'Rounded' }).element();
+        expect(getComputedStyle(rounded).borderTopLeftRadius).toBe('7px');
+      });
+
       it('merges a class of className over its own', async () => {
         const screen = await render(
           <ToggleGroup aria-label='Align' className='w-40'>
@@ -255,6 +282,87 @@ describe('toggle-group', () => {
         expect(getComputedStyle(left).borderTopWidth).toBe('1px');
         expect(right.getBoundingClientRect().height).toBe(28);
         expect(getComputedStyle(right).borderTopWidth).toBe('0px');
+      });
+
+      it("takes a corner, a padding and a border of className over the joined group's", async () => {
+        const screen = await render(
+          <ToggleGroup aria-label='Joined' spacing={0} variant='outline'>
+            <ToggleGroupItem value='a' className='rounded-l-[7px] border-l-2'>
+              A
+            </ToggleGroupItem>
+            <ToggleGroupItem value='b' className='rounded-[7px] border-l-2 px-4'>
+              B
+            </ToggleGroupItem>
+            <ToggleGroupItem value='c' className='rounded-r-[7px]'>
+              C
+            </ToggleGroupItem>
+          </ToggleGroup>,
+        );
+        const first = getComputedStyle(screen.getByRole('button', { name: 'A' }).element());
+        expect(first.borderTopLeftRadius).toBe('7px');
+        expect(first.borderLeftWidth).toBe('2px');
+        const last = getComputedStyle(screen.getByRole('button', { name: 'C' }).element());
+        expect(last.borderTopRightRadius).toBe('7px');
+        const middle = getComputedStyle(screen.getByRole('button', { name: 'B' }).element());
+        expect(middle.borderTopLeftRadius).toBe('7px');
+        expect(middle.paddingLeft).toBe('16px');
+        expect(middle.borderLeftWidth).toBe('2px');
+      });
+
+      it('joins the items of a large outlined group into one bar', async () => {
+        const screen = await render(
+          <ToggleGroup aria-label='Joined' spacing={0} variant='outline' size='lg'>
+            <ToggleGroupItem value='a'>A</ToggleGroupItem>
+            <ToggleGroupItem value='b'>B</ToggleGroupItem>
+            <ToggleGroupItem value='c'>C</ToggleGroupItem>
+          </ToggleGroup>,
+        );
+        const middle = getComputedStyle(screen.getByRole('button', { name: 'B' }).element());
+        expect(middle.paddingLeft).toBe('8px');
+        expect(middle.borderLeftWidth).toBe('0px');
+        expect(middle.borderTopLeftRadius).toBe('0px');
+        const first = getComputedStyle(screen.getByRole('button', { name: 'A' }).element());
+        expect(first.borderLeftWidth).toBe('1px');
+        expect(first.borderTopRightRadius).toBe('0px');
+      });
+
+      it("rounds the outer corners of a joined group's ends only", async () => {
+        setRootRadius('10px');
+        const screen = await render(
+          <ToggleGroup aria-label='Joined' spacing={0}>
+            <ToggleGroupItem value='a'>A</ToggleGroupItem>
+            <ToggleGroupItem value='b'>B</ToggleGroupItem>
+            <ToggleGroupItem value='c'>C</ToggleGroupItem>
+          </ToggleGroup>,
+        );
+        const first = getComputedStyle(screen.getByRole('button', { name: 'A' }).element());
+        expect(first.borderTopLeftRadius).toBe('8px');
+        expect(first.borderTopRightRadius).toBe('0px');
+        const middle = getComputedStyle(screen.getByRole('button', { name: 'B' }).element());
+        expect(middle.borderTopLeftRadius).toBe('0px');
+        expect(middle.borderTopRightRadius).toBe('0px');
+        const last = getComputedStyle(screen.getByRole('button', { name: 'C' }).element());
+        expect(last.borderTopLeftRadius).toBe('0px');
+        expect(last.borderTopRightRadius).toBe('8px');
+      });
+
+      it('joins the items of a vertical group without a border between them', async () => {
+        setRootRadius('10px');
+        const screen = await render(
+          <ToggleGroup aria-label='Joined' orientation='vertical' spacing={0} variant='outline'>
+            <ToggleGroupItem value='a'>A</ToggleGroupItem>
+            <ToggleGroupItem value='b'>B</ToggleGroupItem>
+          </ToggleGroup>,
+        );
+        const first = getComputedStyle(screen.getByRole('button', { name: 'A' }).element());
+        const last = getComputedStyle(screen.getByRole('button', { name: 'B' }).element());
+        expect(first.borderTopWidth).toBe('1px');
+        expect(last.borderTopWidth).toBe('0px');
+        expect(last.borderLeftWidth).toBe('1px');
+        expect(first.borderTopLeftRadius).toBe('8px');
+        expect(first.borderBottomLeftRadius).toBe('0px');
+        expect(last.borderTopLeftRadius).toBe('0px');
+        expect(last.borderBottomLeftRadius).toBe('8px');
       });
 
       it('merges a class of className over its own', async () => {

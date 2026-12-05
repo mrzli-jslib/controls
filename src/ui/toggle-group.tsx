@@ -8,13 +8,18 @@ import type { StyledProps } from './styled-props';
 import { type ToggleSize, type ToggleVariant, toggleVariants } from './toggle-variants';
 
 // Adapted from shadcn's toggle group (base-mira), fetched 2026-12-03. It
-// matches its orientation with Base UI's documented data-orientation
-// attribute, where shadcn's classes use data-horizontal and data-vertical, and
 // passes its orientation on to Base UI's group, which shadcn's does not. An
 // item outside a group takes its own look and size, which shadcn's ignores
-// there, since its context's default look and size win over the item's.
+// there, since its context's default look and size win over the item's. The
+// classes that follow the orientation, the size and the spacing are chosen in
+// code from them, where shadcn's are data-attribute variants, which win over
+// a caller's class. A joined group's end items take their corners and border
+// from variables, where shadcn's first: and last: classes win over a caller's.
+
+type Orientation = NonNullable<ToggleGroupPrimitive.Props['orientation']>;
 
 interface ToggleGroupContextValue {
+  readonly orientation: Orientation;
   readonly variant: ToggleVariant | undefined;
   readonly size: ToggleSize | undefined;
   readonly spacing: number;
@@ -22,8 +27,52 @@ interface ToggleGroupContextValue {
 
 const DEFAULT_SPACING = 2;
 
+const ORIENTATION_CLASSES = {
+  horizontal: 'flex-row items-center',
+  vertical: 'flex-col items-stretch',
+} satisfies Record<Orientation, string>;
+
+// The items of a joined group (spacing 0) share their edges: the group's ends
+// are rounded, and an outlined item has no border at its start, but the first.
+// An item can't know whether it is the first or the last, so first: and last:
+// set the variables that plain classes use, which a caller's class replaces,
+// where a first: or last: class would win over it.
+const JOINED_ITEM_VARIABLES =
+  '[--toggle-group-item-start-radius:0px] [--toggle-group-item-end-radius:0px] first:[--toggle-group-item-start-radius:var(--radius-md)] last:[--toggle-group-item-end-radius:var(--radius-md)]';
+
+const JOINED_ITEM_CLASSES = {
+  horizontal:
+    'rounded-l-(--toggle-group-item-start-radius) rounded-r-(--toggle-group-item-end-radius)',
+  vertical:
+    'rounded-t-(--toggle-group-item-start-radius) rounded-b-(--toggle-group-item-end-radius)',
+} satisfies Record<Orientation, string>;
+
+const JOINED_OUTLINE_ITEM_VARIABLES =
+  '[--toggle-group-item-start-border:0px] first:[--toggle-group-item-start-border:1px]';
+
+const JOINED_OUTLINE_ITEM_CLASSES = {
+  horizontal: 'border-l-(length:--toggle-group-item-start-border)',
+  vertical: 'border-t-(length:--toggle-group-item-start-border)',
+} satisfies Record<Orientation, string>;
+
+function itemClasses(spacing: number, orientation: Orientation, variant: ToggleVariant): string {
+  if (spacing !== 0) {
+    return '';
+  }
+  return cn(
+    'px-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5',
+    JOINED_ITEM_VARIABLES,
+    JOINED_ITEM_CLASSES[orientation],
+    variant === 'outline' && [
+      JOINED_OUTLINE_ITEM_VARIABLES,
+      JOINED_OUTLINE_ITEM_CLASSES[orientation],
+    ],
+  );
+}
+
 // An item outside a group is a plain toggle, with its own look and size.
 const ToggleGroupContext = createContext<ToggleGroupContextValue>({
+  orientation: 'horizontal',
   variant: undefined,
   size: undefined,
   spacing: DEFAULT_SPACING,
@@ -79,22 +128,29 @@ export function ToggleGroup<TValue extends string = string>({
   variant,
   size,
   spacing = DEFAULT_SPACING,
+  orientation = 'horizontal',
   children,
   ...props
 }: ToggleGroupProps<TValue>): ReactNode {
   if (typeof spacing !== 'number' || !Number.isFinite(spacing) || spacing < 0) {
     throw new Error(`'spacing' must be a non-negative, finite number, got ${formatValue(spacing)}`);
   }
-  const context = useMemo(() => ({ variant, size, spacing }), [variant, size, spacing]);
+  const context = useMemo(
+    () => ({ orientation, variant, size, spacing }),
+    [orientation, variant, size, spacing],
+  );
   return (
     <ToggleGroupPrimitive
       data-slot='toggle-group'
       data-variant={variant}
       data-size={size}
       data-spacing={spacing}
+      orientation={orientation}
       style={withGap(style, spacing)}
       className={cn(
-        'group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-md data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[size=sm]:rounded-sm',
+        'group/toggle-group flex w-fit gap-[--spacing(var(--gap))]',
+        ORIENTATION_CLASSES[orientation],
+        size === 'sm' ? 'rounded-sm' : 'rounded-md',
         className,
       )}
       {...props}
@@ -156,8 +212,9 @@ export function ToggleGroupItem<TValue extends string = string>({
       data-size={itemSize}
       data-spacing={group.spacing}
       className={cn(
-        'shrink-0 group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 focus:z-10 focus-visible:z-10 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pr-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:pl-1.5 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:first:rounded-l-md group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:first:rounded-t-md group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:last:rounded-r-md group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:last:rounded-b-md group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t',
+        'shrink-0 focus:z-10 focus-visible:z-10',
         toggleVariants({ variant: itemVariant, size: itemSize }),
+        itemClasses(group.spacing, group.orientation, itemVariant),
         className,
       )}
       {...props}

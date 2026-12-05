@@ -110,7 +110,10 @@ These add to `docs/conventions/react/shadcn.md`.
   the part doesn't know that state when it renders. A part that can't know
   the value, such as a group whose gap follows its items' sizes, sets a
   variable through the variant and uses it in a plain class that a caller's
-  class replaces, as `ItemGroup` does.
+  class replaces, as `ItemGroup` does. A `first:` or `last:` class beats a
+  caller's class the same way, so a part whose classes follow its place
+  among its siblings sets a variable under that variant and uses it in a
+  plain class, as `ToggleGroupItem` does.
 - A `role` that shadcn sets stays where it fits the element. When an Oxlint
   rule objects to it, such as `jsx-a11y/prefer-tag-over-role`, a comment that
   says why the role fits goes above an `oxlint-disable-next-line` for that
@@ -221,11 +224,20 @@ shadcn control" says.
 - `ToggleGroup` and `ToggleGroupItem` are generic in the values' type, as Base
   UI's are. The group passes its `orientation` on to Base UI's group, which
   shadcn's does not, so that a vertical group is vertical for the arrow keys
-  too, and its classes match it with Base UI's `data-orientation` attribute,
-  where shadcn's use `data-horizontal` and `data-vertical`. Its `spacing` is
-  checked. An item takes the group's look and size, or its own where the group
-  gives none, as shadcn's does, and outside a group its own, which shadcn's
-  ignores there, since the default of its group's context gives `'default'`.
+  too. Its classes for the direction, the small corner, and the items' joined
+  corners, borders and padding at `spacing` 0 are chosen in code from the
+  `orientation`, `size` and `spacing` props, and for the items from the group's
+  context and the item's look, where shadcn's are `data-horizontal`,
+  `data-vertical`, `data-[size=sm]:` and `group-data-[…]` variants, which
+  win over `className`.
+  The rounded outer corners of a joined group's end items, and the border at
+  the start of its first outlined item, go through variables that `first:`
+  and `last:` set and plain classes use, so that a caller's class replaces
+  them, where shadcn's `first:` and `last:` classes win over it.
+  Its `spacing` is checked. An item takes the group's look and size, or its
+  own where the group gives none, as shadcn's does, and outside a group its
+  own, which shadcn's ignores there, since the default of its group's context
+  gives `'default'`.
 
 ## The form layout
 
