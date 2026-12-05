@@ -13,16 +13,16 @@ they say so.
   A package used only inside its controls is a dependency, pinned exactly as
   the library's other dependencies are: `react-resizable-panels` for the
   resizable panels, `input-otp` for the input OTP, `embla-carousel-react` for
-  the carousel, and `@shadcn/react` for the message scroller. Every app that
-  installs the library installs these packages, and an app's bundler leaves
-  out those of the controls it doesn't import. A package that the app uses too
-  is a peer dependency, which every app installs itself, with an exact
-  development pin for the library's own tests, as `@js-temporal/polyfill` is:
-  `recharts` (`^3.11.0`, for its `RechartsThemeProvider`) for the chart, whose
-  charts the app builds with it. The library pins `react-is` 19, a peer of
-  `recharts`, as a development dependency, so that its tests resolve the one
-  that matches React, and declares no peer of it, since `recharts`' own peer
-  asks the app for it.
+  the carousel, and `@shadcn/react` for the message scroller and the
+  questionnaire. Every app that installs the library installs these packages,
+  and an app's bundler leaves out those of the controls it doesn't import. A
+  package that the app uses too is a peer dependency, which every app installs
+  itself, with an exact development pin for the library's own tests, as
+  `@js-temporal/polyfill` is: `recharts` (`^3.11.0`, for its
+  `RechartsThemeProvider`) for the chart, whose charts the app builds with it.
+  The library pins `react-is` 19, a peer of `recharts`, as a development
+  dependency, so that its tests resolve the one that matches React, and
+  declares no peer of it, since `recharts`' own peer asks the app for it.
 
 The library doesn't use Radix (`radix-ui` or `@radix-ui/*`), directly or
 through a dependency that brings it in, such as `cmdk`. shadcn's components in
@@ -989,6 +989,23 @@ ways:
   the `className` to the part, whose docs don't say how it merges with the
   classes of the element in its `render` prop. It leaves out shadcn's
   `data-variant` and `data-size`, which no class reads.
+- `Questionnaire` and its parts rest on the data attributes that
+  `@shadcn/react` documents for its questionnaire, such as a choice's
+  `data-checked` and `data-type`. It is denser than shadcn's: the gap between
+  its parts is 12 px and within an item 8 px, where shadcn's are 16 px and
+  12 px, and a choice is at least 32 px tall with a padding of 6 px above and
+  below and 8 px at its sides, where shadcn's is 44 px with 10 px and 12 px.
+  Its input, actions and buttons leave out shadcn's 44 px height on a narrow
+  screen. A choice's box follows the theme's radius in both of its types,
+  where shadcn's is `rounded-[4px]`, and `rounded-full` for a radio. The
+  title takes no `cn-font-heading`, the shadcn CLI's style hook, and its
+  margin below it without a description goes through a variable that its
+  `:has()` condition sets and a plain class reads, so that a caller's margin
+  wins. The input has no box around it, which shadcn's adds without classes
+  that use it. The buttons leave out shadcn's `data-size` and `data-variant`,
+  which no class reads, and take no `render` prop, since `@shadcn/react`'s
+  docs don't say how their `className`, which carries `buttonVariants`'
+  classes, merges with the classes of the element in it.
 
 ## The theme's import
 

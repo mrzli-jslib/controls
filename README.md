@@ -1688,6 +1688,47 @@ its types `MessageScrollerCommands`, `MessageScrollerScrollOptions`,
 </div>
 ```
 
+### Questionnaire: `Questionnaire`, `QuestionnaireProgress`, `QuestionnaireItem`, `QuestionnaireTitle`, `QuestionnaireDescription`, `QuestionnaireChoices`, `QuestionnaireChoice`, `QuestionnaireChoiceDescription`, `QuestionnaireInput`, `QuestionnaireError`, `QuestionnaireActions`, `QuestionnairePrevious`, `QuestionnaireSkip`, `QuestionnaireNext`, `QuestionnaireSubmit`
+
+A form that asks its questions one at a time, built on `@shadcn/react`'s
+questionnaire. `Questionnaire` is a `<form>` whose `QuestionnaireItem`s each
+hold a question: a `QuestionnaireTitle`, an optional
+`QuestionnaireDescription`, and `QuestionnaireChoices` of
+`QuestionnaireChoice`s, radio buttons or, in an item that is `multiple`,
+checkboxes, or a `QuestionnaireInput` for a text answer. An item's `name` is
+the field of its answers, which `onSubmit` reads with `FormData`. An item that
+is `required` must be answered, and its `QuestionnaireError` says so.
+`QuestionnaireProgress` shows "Question 1 of 3". `QuestionnaireActions` holds
+`QuestionnairePrevious`, `QuestionnaireSkip`, `QuestionnaireNext` and
+`QuestionnaireSubmit`, each shown only where it applies, and each a button
+whose `variant` and `size` are a `Button`'s. With `shortcuts`, letters or
+numbers pick the choices. The buttons' props are `QuestionnaireActionProps`.
+
+```tsx
+<Questionnaire
+  onSubmit={(event) => {
+    event.preventDefault();
+    save(new FormData(event.currentTarget));
+  }}
+>
+  <QuestionnaireProgress />
+  <QuestionnaireItem name='fruit' required>
+    <QuestionnaireTitle>Which fruit do you like?</QuestionnaireTitle>
+    <QuestionnaireChoices>
+      <QuestionnaireChoice value='apple'>Apple</QuestionnaireChoice>
+      <QuestionnaireChoice value='pear'>Pear</QuestionnaireChoice>
+    </QuestionnaireChoices>
+    <QuestionnaireError />
+  </QuestionnaireItem>
+  <QuestionnaireActions>
+    <QuestionnairePrevious />
+    <QuestionnaireSkip />
+    <QuestionnaireNext />
+    <QuestionnaireSubmit />
+  </QuestionnaireActions>
+</Questionnaire>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

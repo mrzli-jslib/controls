@@ -310,6 +310,23 @@ export {
   ProgressTrack,
   ProgressValue,
 } from './progress';
+export {
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoiceDescription,
+  QuestionnaireChoices,
+  QuestionnaireDescription,
+  QuestionnaireError,
+  QuestionnaireInput,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSkip,
+  QuestionnaireSubmit,
+  QuestionnaireTitle,
+} from './questionnaire';
 export { RadioGroup, RadioGroupItem } from './radio-group';
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './resizable';
 export { ScrollArea } from './scroll-area';
@@ -511,6 +528,7 @@ export type { NativeSelectSize } from './native-select-sizes';
 export type { NavigationMenuProps } from './navigation-menu';
 export type { PaginationLinkProps, PaginationStepProps } from './pagination';
 export type { PopoverContentProps } from './popover';
+export type { QuestionnaireActionProps } from './questionnaire';
 export type { ResizableHandleProps } from './resizable';
 export type { SelectContentProps, SelectTriggerProps } from './select';
 export type { SelectSize } from './select-sizes';

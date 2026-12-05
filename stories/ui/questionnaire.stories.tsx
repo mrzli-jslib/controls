@@ -1,0 +1,121 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { type ReactNode, useState } from 'react';
+import { expect, userEvent } from 'storybook/test';
+
+import {
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoiceDescription,
+  QuestionnaireChoices,
+  QuestionnaireDescription,
+  QuestionnaireError,
+  QuestionnaireInput,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSkip,
+  QuestionnaireSubmit,
+  QuestionnaireTitle,
+} from '../../src';
+
+interface SurveyProps {
+  readonly shortcuts?: 'letters' | 'numbers';
+}
+
+function Survey({ shortcuts }: SurveyProps): ReactNode {
+  const [answers, setAnswers] = useState<string>();
+  return (
+    <div className='flex w-80 flex-col gap-3'>
+      <Questionnaire
+        shortcuts={shortcuts}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          setAnswers(
+            [...data.entries()]
+              .map(([name, value]) => `${name}: ${typeof value === 'string' ? value : value.name}`)
+              .join(', '),
+          );
+        }}
+      >
+        <QuestionnaireProgress />
+        <QuestionnaireItem name='fruit' required>
+          <QuestionnaireTitle>Which fruit do you like?</QuestionnaireTitle>
+          <QuestionnaireChoices>
+            <QuestionnaireChoice value='apple'>
+              Apple
+              <QuestionnaireChoiceDescription>Crisp and sweet.</QuestionnaireChoiceDescription>
+            </QuestionnaireChoice>
+            <QuestionnaireChoice value='pear'>
+              Pear
+              <QuestionnaireChoiceDescription>Soft and juicy.</QuestionnaireChoiceDescription>
+            </QuestionnaireChoice>
+            <QuestionnaireChoice value='plum' disabled>
+              Plum
+              <QuestionnaireChoiceDescription>Out of season.</QuestionnaireChoiceDescription>
+            </QuestionnaireChoice>
+          </QuestionnaireChoices>
+          <QuestionnaireError />
+        </QuestionnaireItem>
+        <QuestionnaireItem name='colors' multiple>
+          <QuestionnaireTitle>Which colors do you like?</QuestionnaireTitle>
+          <QuestionnaireDescription>Pick as many as you like.</QuestionnaireDescription>
+          <QuestionnaireChoices>
+            <QuestionnaireChoice value='red'>Red</QuestionnaireChoice>
+            <QuestionnaireChoice value='green'>Green</QuestionnaireChoice>
+            <QuestionnaireChoice value='blue'>Blue</QuestionnaireChoice>
+          </QuestionnaireChoices>
+        </QuestionnaireItem>
+        <QuestionnaireItem name='day'>
+          <QuestionnaireTitle>Which day suits you?</QuestionnaireTitle>
+          <QuestionnaireChoices>
+            <QuestionnaireInput aria-label='Day' placeholder='Monday' />
+          </QuestionnaireChoices>
+        </QuestionnaireItem>
+        <QuestionnaireActions>
+          <QuestionnairePrevious />
+          <QuestionnaireSkip />
+          <QuestionnaireNext />
+          <QuestionnaireSubmit />
+        </QuestionnaireActions>
+      </Questionnaire>
+      {answers === undefined ? undefined : (
+        <p className='text-xs text-muted-foreground'>Answers: {answers}</p>
+      )}
+    </div>
+  );
+}
+
+const meta: Meta<typeof Questionnaire> = {
+  title: 'Chat/Questionnaire',
+  component: Questionnaire,
+  render: () => <Survey />,
+};
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('progressbar')).toHaveTextContent('Question 1 of 3');
+  },
+};
+
+export const WithShortcuts: Story = { render: () => <Survey shortcuts='letters' /> };
+
+export const AnsweredToTheEnd: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: /Pear/u }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Blue' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Day' }), 'Friday');
+    await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+    await expect(canvas.getByText(/Answers:/u)).toHaveTextContent(
+      'Answers: fruit: pear, colors: blue, day: Friday',
+    );
+  },
+};
