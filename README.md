@@ -1470,6 +1470,23 @@ Its types are `AttachmentProps`, `AttachmentMediaProps`, `AttachmentState`,
 </Attachment>
 ```
 
+### Marker: `Marker`, `MarkerIcon`, `MarkerContent`, `markerVariants`, `MARKER_VARIANTS`
+
+A line of muted text in a conversation that is not a message, such as the day, a
+change of topic or a note, with an optional `MarkerIcon` before its
+`MarkerContent`. Its `variant` is one of `MARKER_VARIANTS`: plain (`'default'`),
+between two lines (`'separator'`) or above one (`'border'`). It is a `<div>`;
+its `render` prop renders it as another element, such as a link, which is then
+underlined. `markerVariants({ variant, className })` returns its classes, for
+an element that should look like a marker. Its types are `MarkerProps`,
+`MarkerVariant` and `MarkerVariantsOptions`.
+
+```tsx
+<Marker variant='separator'>
+  <MarkerContent>Yesterday</MarkerContent>
+</Marker>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

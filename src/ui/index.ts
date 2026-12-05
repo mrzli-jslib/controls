@@ -213,6 +213,8 @@ export {
 export { ITEM_MEDIA_VARIANTS, ITEM_SIZES, ITEM_VARIANTS } from './item-variants';
 export { Kbd, KbdGroup } from './kbd';
 export { Label } from './label';
+export { Marker, MarkerContent, MarkerIcon } from './marker';
+export { MARKER_VARIANTS, markerVariants } from './marker-variants';
 export { MENU_ITEM_VARIANTS } from './menu-item-variants';
 export {
   Menubar,
@@ -432,6 +434,8 @@ export type { InputGroupAlign } from './input-group-addon-aligns';
 export type { InputGroupButtonSize } from './input-group-button-sizes';
 export type { ItemMediaProps, ItemProps } from './item';
 export type { ItemMediaVariant, ItemSize, ItemVariant } from './item-variants';
+export type { MarkerProps } from './marker';
+export type { MarkerVariant, MarkerVariantsOptions } from './marker-variants';
 export type { MenuItemVariant } from './menu-item-variants';
 export type { MessageProps } from './message';
 export type { MessageAlign } from './message-aligns';

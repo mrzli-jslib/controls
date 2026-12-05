@@ -843,6 +843,15 @@ These controls differ from shadcn's in these ways:
   it in `cn` again. The media of an `AttachmentMedia` that is an image is
   dimmed unless the attachment is idle or done, through the state of the
   context.
+- `Marker`'s looks are the list `MARKER_VARIANTS`, with `markerVariants` for the
+  classes, which checks its arguments, as the button's does, and takes the
+  caller's `className` through `cn`, where shadcn's passes it to its `cva`. Its
+  content takes the look from a context, so that a caller's class wins over
+  the separator look's `flex-none` and `text-center`, where shadcn's classes
+  match the marker's `data-variant`, which wins over a caller's class. A link
+  in its content, and a marker that is a link, is underlined through classes
+  in `:where()`, so that the link's own class wins. The border look has a
+  padding of 6 px below its line, where shadcn's is 8 px.
 
 ## The theme's import
 
