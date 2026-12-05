@@ -430,6 +430,19 @@ Branch `grouped-class` in both `.meta` (the `styling.md` change) and
 item 9 (the main session's order: overlapping `library.md`, README and
 controls; item 18 then sweeps its tests too). Status: agreed.
 
+## 22. `libs check` flags a dev pin outside its peer range
+
+The meta repository's backlog item 31, agreed by the owner on 2026-12-05 to
+do now, from item 9's review: a library pins each peer dependency exactly as
+a dev dependency for its own tests (`controls`: `@js-temporal/polyfill`,
+`recharts`, `shiki`); `libs update-deps` moves the pin but not the range, so
+the pin can leave the range the library promises apps without a warning.
+`libs check` reports each peer whose dev pin doesn't satisfy its range, with
+a test; `.meta`'s docs and the owner folder's `AGENTS.md` paragraph on
+`libs check` say so; the backlog item goes in the same change. Model: Sonnet
+(decided, contained); review on Opus. Branch `peer-pins` in `.meta`. Status:
+in progress.
+
 ## 19. Every component test starts with the pointer moved away
 
 Decision (the main session's design choice, listed to the owner, CN14b,
