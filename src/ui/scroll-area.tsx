@@ -32,8 +32,8 @@ import type { StyledProps } from './styled-props';
  * @example
  * <ScrollArea className='h-48 w-64 border border-border'>
  *   <ul className='p-2'>
- *     <li>AAPL</li>
- *     <li>MSFT</li>
+ *     <li>Apple</li>
+ *     <li>Cherry</li>
  *   </ul>
  * </ScrollArea>
  */

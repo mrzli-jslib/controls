@@ -72,7 +72,7 @@ const AlertDialogSizeContext = createContext<AlertDialogSize>('default');
  *   <AlertDialogContent>
  *     <AlertDialogHeader>
  *       <AlertDialogTitle>Delete the list?</AlertDialogTitle>
- *       <AlertDialogDescription>Its symbols stay in the other lists.</AlertDialogDescription>
+ *       <AlertDialogDescription>Its fruits stay in the other lists.</AlertDialogDescription>
  *     </AlertDialogHeader>
  *     <AlertDialogFooter>
  *       <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -312,7 +312,7 @@ export function AlertDialogTitle({
  * @returns The description.
  *
  * @example
- * <AlertDialogDescription>Its symbols stay in the other lists.</AlertDialogDescription>
+ * <AlertDialogDescription>Its fruits stay in the other lists.</AlertDialogDescription>
  */
 export function AlertDialogDescription({
   className,

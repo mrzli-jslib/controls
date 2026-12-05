@@ -102,7 +102,7 @@ export function MenubarMenu<TPayload>(props: MenuPrimitive.Root.Props<TPayload>)
  * @example
  * <MenubarGroup>
  *   <MenubarLabel>Recent</MenubarLabel>
- *   <MenubarItem>Watchlist</MenubarItem>
+ *   <MenubarItem>Favorites</MenubarItem>
  * </MenubarGroup>
  */
 export function MenubarGroup(props: MenuPrimitive.Group.Props): ReactNode {
@@ -257,7 +257,7 @@ export function MenubarCheckboxItem({
  *
  * @example
  * <MenubarRadioGroup value={style} onValueChange={setStyle}>
- *   <MenubarRadioItem value='candles'>Candles</MenubarRadioItem>
+ *   <MenubarRadioItem value='bars'>Bars</MenubarRadioItem>
  *   <MenubarRadioItem value='line'>Line</MenubarRadioItem>
  * </MenubarRadioGroup>
  */
@@ -276,7 +276,7 @@ export function MenubarRadioGroup(props: MenuPrimitive.RadioGroup.Props): ReactN
  * @returns The item.
  *
  * @example
- * <MenubarRadioItem value='candles'>Candles</MenubarRadioItem>
+ * <MenubarRadioItem value='bars'>Bars</MenubarRadioItem>
  */
 export function MenubarRadioItem({
   className,

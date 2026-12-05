@@ -146,9 +146,9 @@ export interface FieldProps extends ComponentProps<'div'> {
  *
  * @example
  * <Field>
- *   <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
- *   <Input id='symbol' />
- *   <FieldDescription>The ticker, such as AAPL.</FieldDescription>
+ *   <FieldLabel htmlFor='fruit'>Fruit</FieldLabel>
+ *   <Input id='fruit' />
+ *   <FieldDescription>The fruit, such as Apple.</FieldDescription>
  * </Field>
  */
 export function Field({ className, orientation = 'vertical', ...props }: FieldProps): ReactNode {
@@ -201,7 +201,7 @@ export function FieldContent({ className, ...props }: ComponentProps<'div'>): Re
  * @returns The label.
  *
  * @example
- * <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
+ * <FieldLabel htmlFor='fruit'>Fruit</FieldLabel>
  */
 export function FieldLabel({ className, ...props }: ComponentProps<typeof Label>): ReactNode {
   return (
@@ -248,7 +248,7 @@ export function FieldTitle({ className, ...props }: ComponentProps<'div'>): Reac
  * @returns The description.
  *
  * @example
- * <FieldDescription>The ticker, such as AAPL.</FieldDescription>
+ * <FieldDescription>The fruit, such as Apple.</FieldDescription>
  */
 export function FieldDescription({ className, ...props }: ComponentProps<'p'>): ReactNode {
   return (
@@ -385,7 +385,7 @@ function checkErrors(errors: unknown): void {
  * `undefined`s, whose `message` is a string or left out.
  *
  * @example
- * <FieldError errors={[{ message: 'Enter a symbol' }]} />
+ * <FieldError errors={[{ message: 'Enter a fruit' }]} />
  */
 export function FieldError({ className, children, errors, ...props }: FieldErrorProps): ReactNode {
   checkErrors(errors);

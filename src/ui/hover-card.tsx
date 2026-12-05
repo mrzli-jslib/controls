@@ -20,8 +20,8 @@ import type { StyledProps } from './styled-props';
  *
  * @example
  * <HoverCard>
- *   <HoverCardTrigger href='/symbols/AAPL'>AAPL</HoverCardTrigger>
- *   <HoverCardContent>Apple Inc., on the Nasdaq.</HoverCardContent>
+ *   <HoverCardTrigger href='/fruits/Apple'>Apple</HoverCardTrigger>
+ *   <HoverCardContent>A round fruit that grows on trees.</HoverCardContent>
  * </HoverCard>
  */
 export function HoverCard(props: PreviewCardPrimitive.Root.Props): ReactNode {
@@ -39,7 +39,7 @@ export function HoverCard(props: PreviewCardPrimitive.Root.Props): ReactNode {
  * @returns The link.
  *
  * @example
- * <HoverCardTrigger href='/symbols/AAPL' delay={300}>AAPL</HoverCardTrigger>
+ * <HoverCardTrigger href='/fruits/Apple' delay={300}>Apple</HoverCardTrigger>
  */
 export function HoverCardTrigger(props: PreviewCardPrimitive.Trigger.Props): ReactNode {
   return <PreviewCardPrimitive.Trigger data-slot='hover-card-trigger' {...props} />;
@@ -66,7 +66,7 @@ export interface HoverCardContentProps
  *
  * @example
  * <HoverCardContent side='right' className='w-56'>
- *   Apple Inc., on the Nasdaq.
+ *   A round fruit that grows on trees.
  * </HoverCardContent>
  */
 export function HoverCardContent({

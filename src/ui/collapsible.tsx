@@ -17,7 +17,7 @@ import type { ReactNode } from 'react';
  * @example
  * <Collapsible>
  *   <CollapsibleTrigger render={<Button variant='ghost' />}>Details</CollapsibleTrigger>
- *   <CollapsibleContent>Bought at 182.40 on 2024-02-14.</CollapsibleContent>
+ *   <CollapsibleContent>Picked on 2024-02-14.</CollapsibleContent>
  * </Collapsible>
  */
 export function Collapsible(props: CollapsiblePrimitive.Root.Props): ReactNode {
@@ -48,7 +48,7 @@ export function CollapsibleTrigger(props: CollapsiblePrimitive.Trigger.Props): R
  * @returns The content.
  *
  * @example
- * <CollapsibleContent>Bought at 182.40 on 2024-02-14.</CollapsibleContent>
+ * <CollapsibleContent>Picked on 2024-02-14.</CollapsibleContent>
  */
 export function CollapsibleContent(props: CollapsiblePrimitive.Panel.Props): ReactNode {
   return <CollapsiblePrimitive.Panel data-slot='collapsible-content' {...props} />;

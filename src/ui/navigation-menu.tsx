@@ -33,7 +33,7 @@ import type { StyledProps } from './styled-props';
  * @template TValue The type of the items' values.
  *
  * @example
- * const props: NavigationMenuProps<string> = { align: 'center', defaultValue: 'markets' };
+ * const props: NavigationMenuProps<string> = { align: 'center', defaultValue: 'fruits' };
  */
 export interface NavigationMenuProps<TValue>
   extends
@@ -56,9 +56,9 @@ export interface NavigationMenuProps<TValue>
  * <NavigationMenu>
  *   <NavigationMenuList>
  *     <NavigationMenuItem>
- *       <NavigationMenuTrigger>Markets</NavigationMenuTrigger>
+ *       <NavigationMenuTrigger>Fruits</NavigationMenuTrigger>
  *       <NavigationMenuContent>
- *         <NavigationMenuLink href='/stocks'>Stocks</NavigationMenuLink>
+ *         <NavigationMenuLink href='/citrus'>Citrus</NavigationMenuLink>
  *       </NavigationMenuContent>
  *     </NavigationMenuItem>
  *   </NavigationMenuList>
@@ -118,10 +118,10 @@ export function NavigationMenuList({
  * @returns The item.
  *
  * @example
- * <NavigationMenuItem value='markets'>
- *   <NavigationMenuTrigger>Markets</NavigationMenuTrigger>
+ * <NavigationMenuItem value='fruits'>
+ *   <NavigationMenuTrigger>Fruits</NavigationMenuTrigger>
  *   <NavigationMenuContent>
- *     <NavigationMenuLink href='/stocks'>Stocks</NavigationMenuLink>
+ *     <NavigationMenuLink href='/citrus'>Citrus</NavigationMenuLink>
  *   </NavigationMenuContent>
  * </NavigationMenuItem>
  */
@@ -148,7 +148,7 @@ export function NavigationMenuItem({
  * @returns The trigger.
  *
  * @example
- * <NavigationMenuTrigger>Markets</NavigationMenuTrigger>
+ * <NavigationMenuTrigger>Fruits</NavigationMenuTrigger>
  */
 export function NavigationMenuTrigger({
   className,
@@ -182,7 +182,7 @@ export function NavigationMenuTrigger({
  * <NavigationMenuContent>
  *   <ul className='grid w-72 grid-cols-2'>
  *     <li>
- *       <NavigationMenuLink href='/stocks'>Stocks</NavigationMenuLink>
+ *       <NavigationMenuLink href='/citrus'>Citrus</NavigationMenuLink>
  *     </li>
  *   </ul>
  * </NavigationMenuContent>
@@ -239,8 +239,8 @@ function NavigationMenuPositioner({
  * @returns The link.
  *
  * @example
- * <NavigationMenuLink href='/stocks' active={page === 'stocks'}>
- *   Stocks
+ * <NavigationMenuLink href='/citrus' active={page === 'citrus'}>
+ *   Citrus
  * </NavigationMenuLink>
  */
 export function NavigationMenuLink({

@@ -383,7 +383,7 @@ for a dialog that builds its own box.
       <DialogTitle>Rename the list</DialogTitle>
       <DialogDescription>The name shows in the menu.</DialogDescription>
     </DialogHeader>
-    <Input defaultValue='Watch list' />
+    <Input defaultValue='Favorites' />
     <DialogFooter>
       <DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
       <Button onClick={save}>Save</Button>
@@ -414,7 +414,7 @@ so its caller keeps the dialog's `open` and closes it there. Its types are
         <Trash2 />
       </AlertDialogMedia>
       <AlertDialogTitle>Delete the list?</AlertDialogTitle>
-      <AlertDialogDescription>Its symbols stay in the other lists.</AlertDialogDescription>
+      <AlertDialogDescription>Its fruits stay in the other lists.</AlertDialogDescription>
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -518,8 +518,8 @@ say otherwise; its props are `HoverCardContentProps`.
 
 ```tsx
 <HoverCard>
-  <HoverCardTrigger href='/symbols/AAPL'>AAPL</HoverCardTrigger>
-  <HoverCardContent>Apple Inc., on the Nasdaq.</HoverCardContent>
+  <HoverCardTrigger href='/fruits/Apple'>Apple</HoverCardTrigger>
+  <HoverCardContent>A round fruit that grows on trees.</HoverCardContent>
 </HoverCard>
 ```
 
@@ -587,10 +587,10 @@ interface Group {
 
 const GROUPS: readonly Group[] = [
   {
-    label: 'Stocks',
+    label: 'Fruits',
     items: [
-      { value: 'aapl', label: 'AAPL' },
-      { value: 'msft', label: 'MSFT' },
+      { value: 'apple', label: 'Apple' },
+      { value: 'cherry', label: 'Cherry' },
     ],
   },
   { label: 'Pages', items: [{ value: 'settings', label: 'Settings' }] },
@@ -599,8 +599,8 @@ const GROUPS: readonly Group[] = [
 export function GoTo({ onGo }: { readonly onGo: (value: string) => void }) {
   return (
     <Command items={GROUPS} className='w-48'>
-      <CommandInput placeholder='Symbol' />
-      <CommandEmpty>No such symbol</CommandEmpty>
+      <CommandInput placeholder='Fruit' />
+      <CommandEmpty>No such fruit</CommandEmpty>
       <CommandList>
         {(group: Group, index: number) => (
           <Fragment key={group.label}>
@@ -718,8 +718,8 @@ its text up with that of the items that start with an icon. A
       Rename
       <DropdownMenuShortcut>F2</DropdownMenuShortcut>
     </DropdownMenuItem>
-    <DropdownMenuCheckboxItem checked={showVolume} onCheckedChange={setShowVolume}>
-      Show volume
+    <DropdownMenuCheckboxItem checked={showLabels} onCheckedChange={setShowLabels}>
+      Show labels
     </DropdownMenuCheckboxItem>
     <DropdownMenuSeparator />
     <DropdownMenuItem variant='destructive' onClick={remove}>
@@ -808,14 +808,14 @@ trigger, for a link in the list that should look like one.
 <NavigationMenu>
   <NavigationMenuList>
     <NavigationMenuItem>
-      <NavigationMenuTrigger>Markets</NavigationMenuTrigger>
+      <NavigationMenuTrigger>Fruits</NavigationMenuTrigger>
       <NavigationMenuContent>
         <ul className='grid w-72 grid-cols-2'>
           <li>
-            <NavigationMenuLink href='/stocks'>Stocks</NavigationMenuLink>
+            <NavigationMenuLink href='/citrus'>Citrus</NavigationMenuLink>
           </li>
           <li>
-            <NavigationMenuLink href='/etfs'>ETFs</NavigationMenuLink>
+            <NavigationMenuLink href='/berries'>Berries</NavigationMenuLink>
           </li>
         </ul>
       </NavigationMenuContent>
@@ -868,7 +868,7 @@ stands between two items and shows a chevron, or its children.
     </BreadcrumbItem>
     <BreadcrumbSeparator />
     <BreadcrumbItem>
-      <BreadcrumbPage>Orders</BreadcrumbPage>
+      <BreadcrumbPage>Recipes</BreadcrumbPage>
     </BreadcrumbItem>
   </BreadcrumbList>
 </Breadcrumb>
@@ -1016,8 +1016,8 @@ and dims while a control before it with the `peer` class, which a `Checkbox`
 has, is disabled.
 
 ```tsx
-<Label htmlFor='symbol'>Symbol</Label>
-<Input id='symbol' />
+<Label htmlFor='fruit'>Fruit</Label>
+<Input id='fruit' />
 ```
 
 ### Kbd: `Kbd`, `KbdGroup`
@@ -1090,8 +1090,8 @@ keyboard focus, which a ring shows, so the keyboard can scroll it.
 ```tsx
 <ScrollArea className='h-48 w-64 border border-border'>
   <ul className='p-2'>
-    <li>AAPL</li>
-    <li>MSFT</li>
+    <li>Apple</li>
+    <li>Cherry</li>
   </ul>
 </ScrollArea>
 ```
@@ -1152,7 +1152,7 @@ their own.
 ```tsx
 <Collapsible>
   <CollapsibleTrigger render={<Button variant='ghost' />}>Details</CollapsibleTrigger>
-  <CollapsibleContent>Bought at 182.40 on 2024-02-14.</CollapsibleContent>
+  <CollapsibleContent>Picked on 2024-02-14.</CollapsibleContent>
 </Collapsible>
 ```
 
@@ -1170,10 +1170,10 @@ holds the content.
 <Accordion defaultValue={['fees']}>
   <AccordionItem value='fees'>
     <AccordionTrigger>What are the fees?</AccordionTrigger>
-    <AccordionContent>None for a limit order.</AccordionContent>
+    <AccordionContent>None for a day pass.</AccordionContent>
   </AccordionItem>
   <AccordionItem value='hours'>
-    <AccordionTrigger>When does it trade?</AccordionTrigger>
+    <AccordionTrigger>When is it open?</AccordionTrigger>
     <AccordionContent>From 9:30 to 16:00.</AccordionContent>
   </AccordionItem>
 </Accordion>
@@ -1188,14 +1188,14 @@ props are `CardProps`, and its size's type is `CardSize`.
 ```tsx
 <Card className='w-72'>
   <CardHeader>
-    <CardTitle>Watchlist</CardTitle>
-    <CardDescription>The symbols you follow.</CardDescription>
+    <CardTitle>Favorites</CardTitle>
+    <CardDescription>The fruits you like.</CardDescription>
     <CardAction>
       <Button size='xs'>Add</Button>
     </CardAction>
   </CardHeader>
-  <CardContent>AAPL, MSFT</CardContent>
-  <CardFooter>12 symbols</CardFooter>
+  <CardContent>Apple, Cherry</CardContent>
+  <CardFooter>12 fruits</CardFooter>
 </Card>
 ```
 
@@ -1340,14 +1340,14 @@ move through. The group is named by `aria-label`, and each item by a `<label>`
 around it. Its value is the `value` of the selected item, of any type.
 
 ```tsx
-<RadioGroup aria-label='Order type' value={type} onValueChange={setType}>
+<RadioGroup aria-label='Size' value={size} onValueChange={setSize}>
   <label className='flex items-center gap-1.5'>
-    <RadioGroupItem value='limit' />
-    Limit
+    <RadioGroupItem value='small' />
+    Small
   </label>
   <label className='flex items-center gap-1.5'>
-    <RadioGroupItem value='market' />
-    Market
+    <RadioGroupItem value='large' />
+    Large
   </label>
 </RadioGroup>
 ```
@@ -1380,7 +1380,7 @@ size's type is `SwitchSize`.
 ```tsx
 <label className='flex items-center gap-1.5'>
   <Switch checked={live} onCheckedChange={setLive} />
-  Live prices
+  Live updates
 </label>
 ```
 
@@ -1440,9 +1440,9 @@ one with `data-disabled='true'` dims its label. Its types are `FieldProps`,
 ```tsx
 <FieldGroup className='w-64'>
   <Field>
-    <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
-    <Input id='symbol' />
-    <FieldDescription>The ticker, such as AAPL.</FieldDescription>
+    <FieldLabel htmlFor='fruit'>Fruit</FieldLabel>
+    <Input id='fruit' />
+    <FieldDescription>The fruit, such as Apple.</FieldDescription>
     <FieldError errors={errors} />
   </Field>
 </FieldGroup>
@@ -1810,15 +1810,15 @@ with `sticky top-0` stays on top. Its props are `TableProps`.
 <Table containerClassName='max-h-64'>
   <TableHeader>
     <TableRow>
-      <TableHead className='sticky top-0 bg-background'>Symbol</TableHead>
+      <TableHead className='sticky top-0 bg-background'>Fruit</TableHead>
     </TableRow>
   </TableHeader>
   <TableBody>
     <TableRow data-state='selected'>
-      <TableCell>AAPL</TableCell>
+      <TableCell>Apple</TableCell>
     </TableRow>
   </TableBody>
-  <TableCaption>The watch list.</TableCaption>
+  <TableCaption>The fruit list.</TableCaption>
 </Table>
 ```
 

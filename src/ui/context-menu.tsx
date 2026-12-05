@@ -264,7 +264,7 @@ export function ContextMenuItem({
  * <ContextMenuSub>
  *   <ContextMenuSubTrigger>Move to</ContextMenuSubTrigger>
  *   <ContextMenuSubContent>
- *     <ContextMenuItem>Watchlist</ContextMenuItem>
+ *     <ContextMenuItem>Favorites</ContextMenuItem>
  *   </ContextMenuSubContent>
  * </ContextMenuSub>
  */
@@ -325,7 +325,7 @@ export function ContextMenuSubTrigger({
  *
  * @example
  * <ContextMenuSubContent>
- *   <ContextMenuItem>Watchlist</ContextMenuItem>
+ *   <ContextMenuItem>Favorites</ContextMenuItem>
  * </ContextMenuSubContent>
  */
 export function ContextMenuSubContent({
@@ -354,7 +354,7 @@ export function ContextMenuSubContent({
  * whether its text lines up with that of the items that start with an icon.
  *
  * @example
- * const props: ContextMenuCheckboxItemProps = { checked: true, children: 'Show volume' };
+ * const props: ContextMenuCheckboxItemProps = { checked: true, children: 'Show labels' };
  */
 export interface ContextMenuCheckboxItemProps extends StyledProps<ContextMenuPrimitive.CheckboxItem.Props> {
   /** Whether its text lines up with that of the items that start with an icon. */
@@ -372,8 +372,8 @@ export interface ContextMenuCheckboxItemProps extends StyledProps<ContextMenuPri
  * @returns The item.
  *
  * @example
- * <ContextMenuCheckboxItem checked={showVolume} onCheckedChange={setShowVolume}>
- *   Show volume
+ * <ContextMenuCheckboxItem checked={showLabels} onCheckedChange={setShowLabels}>
+ *   Show labels
  * </ContextMenuCheckboxItem>
  */
 export function ContextMenuCheckboxItem({
@@ -413,7 +413,7 @@ export function ContextMenuCheckboxItem({
  * @example
  * <ContextMenuRadioGroup value={sort} onValueChange={setSort}>
  *   <ContextMenuRadioItem value='name'>Name</ContextMenuRadioItem>
- *   <ContextMenuRadioItem value='price'>Price</ContextMenuRadioItem>
+ *   <ContextMenuRadioItem value='size'>Size</ContextMenuRadioItem>
  * </ContextMenuRadioGroup>
  */
 export function ContextMenuRadioGroup(props: ContextMenuPrimitive.RadioGroup.Props): ReactNode {

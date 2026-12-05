@@ -46,7 +46,7 @@ const BUTTON_SIZE_CLASSES = {
  * The props of `InputGroup`: the `<div>`'s, and whether it looks disabled.
  *
  * @example
- * const props: InputGroupProps = { 'data-disabled': true, 'aria-label': 'Price' };
+ * const props: InputGroupProps = { 'data-disabled': true, 'aria-label': 'Amount' };
  */
 export interface InputGroupProps extends ComponentProps<'div'> {
   /**
@@ -73,9 +73,9 @@ export interface InputGroupProps extends ComponentProps<'div'> {
  *
  * @example
  * <InputGroup className='w-64'>
- *   <InputGroupInput aria-label='Symbol' placeholder='Symbol' />
+ *   <InputGroupInput aria-label='Weight' placeholder='Weight' />
  *   <InputGroupAddon align='inline-end'>
- *     <InputGroupText>USD</InputGroupText>
+ *     <InputGroupText>kg</InputGroupText>
  *   </InputGroupAddon>
  * </InputGroup>
  */
@@ -212,7 +212,7 @@ export function InputGroupButton({
  * @returns The text.
  *
  * @example
- * <InputGroupText>USD</InputGroupText>
+ * <InputGroupText>kg</InputGroupText>
  */
 export function InputGroupText({ className, ...props }: ComponentProps<'span'>): ReactNode {
   return (
@@ -234,7 +234,7 @@ export function InputGroupText({ className, ...props }: ComponentProps<'span'>):
  * @returns The input.
  *
  * @example
- * <InputGroupInput aria-label='Symbol' />
+ * <InputGroupInput aria-label='Name' />
  */
 export function InputGroupInput({ className, ...props }: ComponentProps<typeof Input>): ReactNode {
   return (

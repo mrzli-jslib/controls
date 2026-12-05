@@ -103,7 +103,7 @@ interface CommandBaseProps<TItem> extends Omit<
  * @template TItem The type of an item.
  *
  * @example
- * const props: CommandProps<string> = { items: ['AAPL', 'MSFT'] };
+ * const props: CommandProps<string> = { items: ['Apple', 'Cherry'] };
  */
 export interface CommandProps<TItem> extends CommandBaseProps<TItem> {
   /** The items, which the `CommandList` renders while they match the typed text. */
@@ -120,7 +120,7 @@ export interface CommandProps<TItem> extends CommandBaseProps<TItem> {
  *
  * @example
  * const props: CommandGroupedProps<{ label: string; items: string[] }> = {
- *   items: [{ label: 'Stocks', items: ['AAPL', 'MSFT'] }],
+ *   items: [{ label: 'Fruits', items: ['Apple', 'Cherry'] }],
  * };
  */
 export interface CommandGroupedProps<
@@ -152,16 +152,16 @@ export interface CommandGroupedProps<
  *
  * @example
  * <Command items={groups} className='w-48 border border-border'>
- *   <CommandInput placeholder='Symbol' />
- *   <CommandEmpty>No such symbol</CommandEmpty>
+ *   <CommandInput placeholder='Fruit' />
+ *   <CommandEmpty>No such fruit</CommandEmpty>
  *   <CommandList>
- *     {(group: SymbolGroup) => (
+ *     {(group: FruitGroup) => (
  *       <CommandGroup key={group.label} items={group.items}>
  *         <CommandGroupLabel>{group.label}</CommandGroupLabel>
  *         <CommandCollection>
- *           {(symbol: string) => (
- *             <CommandItem key={symbol} value={symbol} onClick={() => { open(symbol); }}>
- *               {symbol}
+ *           {(fruit: string) => (
+ *             <CommandItem key={fruit} value={fruit} onClick={() => { open(fruit); }}>
+ *               {fruit}
  *             </CommandItem>
  *           )}
  *         </CommandCollection>
@@ -190,13 +190,13 @@ export function Command<TGroup extends { readonly items: readonly unknown[] }>(
  * string.
  *
  * @example
- * <Command items={symbols} className='w-48 border border-border'>
- *   <CommandInput placeholder='Symbol' />
- *   <CommandEmpty>No such symbol</CommandEmpty>
+ * <Command items={fruits} className='w-48 border border-border'>
+ *   <CommandInput placeholder='Fruit' />
+ *   <CommandEmpty>No such fruit</CommandEmpty>
  *   <CommandList>
- *     {(symbol: string) => (
- *       <CommandItem key={symbol} value={symbol} onClick={() => { open(symbol); }}>
- *         {symbol}
+ *     {(fruit: string) => (
+ *       <CommandItem key={fruit} value={fruit} onClick={() => { open(fruit); }}>
+ *         {fruit}
  *       </CommandItem>
  *     )}
  *   </CommandList>
@@ -356,7 +356,7 @@ export function CommandDialog({
  * @returns The field.
  *
  * @example
- * <CommandInput placeholder='Symbol' />
+ * <CommandInput placeholder='Fruit' />
  */
 export function CommandInput({
   className,
@@ -391,9 +391,9 @@ export function CommandInput({
  *
  * @example
  * <CommandList>
- *   {(symbol: string) => (
- *     <CommandItem key={symbol} value={symbol}>
- *       {symbol}
+ *   {(fruit: string) => (
+ *     <CommandItem key={fruit} value={fruit}>
+ *       {fruit}
  *     </CommandItem>
  *   )}
  * </CommandList>
@@ -423,7 +423,7 @@ export function CommandList({
  * @returns The box of the text.
  *
  * @example
- * <CommandEmpty>No such symbol</CommandEmpty>
+ * <CommandEmpty>No such fruit</CommandEmpty>
  */
 export function CommandEmpty({
   className,
@@ -449,9 +449,9 @@ export function CommandEmpty({
  * <CommandGroup items={group.items}>
  *   <CommandGroupLabel>{group.label}</CommandGroupLabel>
  *   <CommandCollection>
- *     {(symbol: string) => (
- *       <CommandItem key={symbol} value={symbol}>
- *         {symbol}
+ *     {(fruit: string) => (
+ *       <CommandItem key={fruit} value={fruit}>
+ *         {fruit}
  *       </CommandItem>
  *     )}
  *   </CommandCollection>
@@ -478,7 +478,7 @@ export function CommandGroup({
  * @returns The label.
  *
  * @example
- * <CommandGroupLabel>Stocks</CommandGroupLabel>
+ * <CommandGroupLabel>Fruits</CommandGroupLabel>
  */
 export function CommandGroupLabel({
   className,
@@ -502,9 +502,9 @@ export function CommandGroupLabel({
  *
  * @example
  * <CommandCollection>
- *   {(symbol: string) => (
- *     <CommandItem key={symbol} value={symbol}>
- *       {symbol}
+ *   {(fruit: string) => (
+ *     <CommandItem key={fruit} value={fruit}>
+ *       {fruit}
  *     </CommandItem>
  *   )}
  * </CommandCollection>
@@ -547,11 +547,11 @@ export function CommandSeparator({
  *
  * @example
  * <CommandItem
- *   value={symbol}
- *   onClick={() => { open(symbol); }}
- *   data-checked={current === symbol}
+ *   value={fruit}
+ *   onClick={() => { open(fruit); }}
+ *   data-checked={current === fruit}
  * >
- *   {symbol}
+ *   {fruit}
  * </CommandItem>
  */
 export function CommandItem({

@@ -38,7 +38,7 @@ export interface SwitchProps extends StyledProps<SwitchPrimitive.Root.Props> {
  * @example
  * <label className='flex items-center gap-1.5'>
  *   <Switch checked={live} onCheckedChange={setLive} />
- *   Live prices
+ *   Live updates
  * </label>
  */
 export function Switch({ className, size = 'default', ...props }: SwitchProps): ReactNode {

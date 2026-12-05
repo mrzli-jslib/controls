@@ -25,7 +25,7 @@ export interface HeadingProps {
  * @returns The heading.
  *
  * @example
- * <Heading className='mb-1'>Watch list</Heading>
+ * <Heading className='mb-1'>Favorites</Heading>
  */
 export function Heading({ children, title, className }: HeadingProps): ReactNode {
   return (

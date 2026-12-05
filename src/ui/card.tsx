@@ -34,12 +34,12 @@ export interface CardProps extends ComponentProps<'div'> {
  * @example
  * <Card className='w-72'>
  *   <CardHeader>
- *     <CardTitle>Watchlist</CardTitle>
- *     <CardDescription>The symbols you follow.</CardDescription>
+ *     <CardTitle>Favorites</CardTitle>
+ *     <CardDescription>The fruits you like.</CardDescription>
  *     <CardAction><Button size='sm'>Add</Button></CardAction>
  *   </CardHeader>
- *   <CardContent>AAPL, MSFT</CardContent>
- *   <CardFooter>12 symbols</CardFooter>
+ *   <CardContent>Apple, Cherry</CardContent>
+ *   <CardFooter>12 fruits</CardFooter>
  * </Card>
  */
 export function Card({ className, size = 'default', ...props }: CardProps): ReactNode {
@@ -66,7 +66,7 @@ export function Card({ className, size = 'default', ...props }: CardProps): Reac
  *
  * @example
  * <CardHeader>
- *   <CardTitle>Watchlist</CardTitle>
+ *   <CardTitle>Favorites</CardTitle>
  * </CardHeader>
  */
 export function CardHeader({ className, ...props }: ComponentProps<'div'>): ReactNode {
@@ -89,7 +89,7 @@ export function CardHeader({ className, ...props }: ComponentProps<'div'>): Reac
  * @returns The title.
  *
  * @example
- * <CardTitle>Watchlist</CardTitle>
+ * <CardTitle>Favorites</CardTitle>
  */
 export function CardTitle({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return <div data-slot='card-title' className={cn('text-sm font-medium', className)} {...props} />;
@@ -102,7 +102,7 @@ export function CardTitle({ className, ...props }: ComponentProps<'div'>): React
  * @returns The description.
  *
  * @example
- * <CardDescription>The symbols you follow.</CardDescription>
+ * <CardDescription>The fruits you like.</CardDescription>
  */
 export function CardDescription({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
@@ -141,7 +141,7 @@ export function CardAction({ className, ...props }: ComponentProps<'div'>): Reac
  * @returns The content.
  *
  * @example
- * <CardContent>AAPL, MSFT</CardContent>
+ * <CardContent>Apple, Cherry</CardContent>
  */
 export function CardContent({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
@@ -157,7 +157,7 @@ export function CardContent({ className, ...props }: ComponentProps<'div'>): Rea
  * @returns The footer.
  *
  * @example
- * <CardFooter>12 symbols</CardFooter>
+ * <CardFooter>12 fruits</CardFooter>
  */
 export function CardFooter({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (

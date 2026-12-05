@@ -33,10 +33,10 @@ import type { StyledProps } from './styled-props';
  * <Accordion defaultValue={['fees']}>
  *   <AccordionItem value='fees'>
  *     <AccordionTrigger>What are the fees?</AccordionTrigger>
- *     <AccordionContent>None for a limit order.</AccordionContent>
+ *     <AccordionContent>None for a day pass.</AccordionContent>
  *   </AccordionItem>
  *   <AccordionItem value='hours'>
- *     <AccordionTrigger>When does it trade?</AccordionTrigger>
+ *     <AccordionTrigger>When is it open?</AccordionTrigger>
  *     <AccordionContent>From 9:30 to 16:00.</AccordionContent>
  *   </AccordionItem>
  * </Accordion>
@@ -69,7 +69,7 @@ export function Accordion<TValue>({
  * @example
  * <AccordionItem value='fees'>
  *   <AccordionTrigger>What are the fees?</AccordionTrigger>
- *   <AccordionContent>None for a limit order.</AccordionContent>
+ *   <AccordionContent>None for a day pass.</AccordionContent>
  * </AccordionItem>
  */
 export function AccordionItem({
@@ -136,7 +136,7 @@ export function AccordionTrigger({
  * @returns The panel.
  *
  * @example
- * <AccordionContent>None for a limit order.</AccordionContent>
+ * <AccordionContent>None for a day pass.</AccordionContent>
  */
 export function AccordionContent({
   className,

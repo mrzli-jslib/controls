@@ -20,8 +20,8 @@ import { cn } from '../cn';
  * @returns The label.
  *
  * @example
- * <Label htmlFor='symbol'>Symbol</Label>
- * <Input id='symbol' />
+ * <Label htmlFor='fruit'>Fruit</Label>
+ * <Input id='fruit' />
  */
 export function Label({ className, ...props }: ComponentProps<'label'>): ReactNode {
   return (

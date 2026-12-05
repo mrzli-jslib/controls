@@ -22,14 +22,14 @@ import type { StyledProps } from './styled-props';
  * @returns The group.
  *
  * @example
- * <RadioGroup aria-label='Order type' value={type} onValueChange={setType}>
+ * <RadioGroup aria-label='Size' value={size} onValueChange={setSize}>
  *   <label className='flex items-center gap-1.5'>
- *     <RadioGroupItem value='limit' />
- *     Limit
+ *     <RadioGroupItem value='small' />
+ *     Small
  *   </label>
  *   <label className='flex items-center gap-1.5'>
- *     <RadioGroupItem value='market' />
- *     Market
+ *     <RadioGroupItem value='large' />
+ *     Large
  *   </label>
  * </RadioGroup>
  */
@@ -57,7 +57,7 @@ export function RadioGroup<TValue>({
  * @returns The item.
  *
  * @example
- * <RadioGroupItem value='limit' aria-label='Limit' />
+ * <RadioGroupItem value='small' aria-label='Small' />
  */
 export function RadioGroupItem<TValue>({
   className,

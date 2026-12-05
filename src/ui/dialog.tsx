@@ -26,7 +26,7 @@ import type { StyledProps } from './styled-props';
  *       <DialogTitle>Rename the list</DialogTitle>
  *       <DialogDescription>The name shows in the menu.</DialogDescription>
  *     </DialogHeader>
- *     <Input defaultValue='Watch list' />
+ *     <Input defaultValue='Favorites' />
  *     <DialogFooter>
  *       <DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
  *       <Button onClick={save}>Save</Button>

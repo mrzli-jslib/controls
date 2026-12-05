@@ -262,7 +262,7 @@ export function DropdownMenuItem({
  * <DropdownMenuSub>
  *   <DropdownMenuSubTrigger>Move to</DropdownMenuSubTrigger>
  *   <DropdownMenuSubContent>
- *     <DropdownMenuItem>Watchlist</DropdownMenuItem>
+ *     <DropdownMenuItem>Favorites</DropdownMenuItem>
  *   </DropdownMenuSubContent>
  * </DropdownMenuSub>
  */
@@ -323,7 +323,7 @@ export function DropdownMenuSubTrigger({
  *
  * @example
  * <DropdownMenuSubContent>
- *   <DropdownMenuItem>Watchlist</DropdownMenuItem>
+ *   <DropdownMenuItem>Favorites</DropdownMenuItem>
  * </DropdownMenuSubContent>
  */
 export function DropdownMenuSubContent({
@@ -352,7 +352,7 @@ export function DropdownMenuSubContent({
  * whether its text lines up with that of the items that start with an icon.
  *
  * @example
- * const props: DropdownMenuCheckboxItemProps = { checked: true, children: 'Show volume' };
+ * const props: DropdownMenuCheckboxItemProps = { checked: true, children: 'Show labels' };
  */
 export interface DropdownMenuCheckboxItemProps extends StyledProps<MenuPrimitive.CheckboxItem.Props> {
   /** Whether its text lines up with that of the items that start with an icon. */
@@ -370,8 +370,8 @@ export interface DropdownMenuCheckboxItemProps extends StyledProps<MenuPrimitive
  * @returns The item.
  *
  * @example
- * <DropdownMenuCheckboxItem checked={showVolume} onCheckedChange={setShowVolume}>
- *   Show volume
+ * <DropdownMenuCheckboxItem checked={showLabels} onCheckedChange={setShowLabels}>
+ *   Show labels
  * </DropdownMenuCheckboxItem>
  */
 export function DropdownMenuCheckboxItem({
@@ -411,7 +411,7 @@ export function DropdownMenuCheckboxItem({
  * @example
  * <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
  *   <DropdownMenuRadioItem value='name'>Name</DropdownMenuRadioItem>
- *   <DropdownMenuRadioItem value='price'>Price</DropdownMenuRadioItem>
+ *   <DropdownMenuRadioItem value='size'>Size</DropdownMenuRadioItem>
  * </DropdownMenuRadioGroup>
  */
 export function DropdownMenuRadioGroup(props: MenuPrimitive.RadioGroup.Props): ReactNode {

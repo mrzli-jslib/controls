@@ -14,7 +14,7 @@ import type { NativeSelectSize } from './native-select-sizes';
  * The props of `NativeSelect`: the `<select>`'s, with its size.
  *
  * @example
- * const props: NativeSelectProps = { size: 'sm', defaultValue: 'price' };
+ * const props: NativeSelectProps = { size: 'sm', defaultValue: 'height' };
  */
 export interface NativeSelectProps extends Omit<ComponentProps<'select'>, 'size'> {
   /** The size, `'default'` when left out. */

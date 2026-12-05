@@ -28,7 +28,7 @@ import { cn } from '../cn';
  *     </BreadcrumbItem>
  *     <BreadcrumbSeparator />
  *     <BreadcrumbItem>
- *       <BreadcrumbPage>Orders</BreadcrumbPage>
+ *       <BreadcrumbPage>Recipes</BreadcrumbPage>
  *     </BreadcrumbItem>
  *   </BreadcrumbList>
  * </Breadcrumb>
@@ -124,7 +124,7 @@ export function BreadcrumbLink({ className, render, ...props }: BreadcrumbLinkPr
  * @returns The page.
  *
  * @example
- * <BreadcrumbPage>Orders</BreadcrumbPage>
+ * <BreadcrumbPage>Recipes</BreadcrumbPage>
  */
 export function BreadcrumbPage({ className, ...props }: ComponentProps<'span'>): ReactNode {
   return (

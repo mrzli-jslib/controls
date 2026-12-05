@@ -35,14 +35,14 @@ export interface TableProps extends ComponentProps<'table'> {
  * <Table>
  *   <TableHeader>
  *     <TableRow>
- *       <TableHead>Symbol</TableHead>
- *       <TableHead className='text-right'>Close</TableHead>
+ *       <TableHead>Fruit</TableHead>
+ *       <TableHead className='text-right'>Amount</TableHead>
  *     </TableRow>
  *   </TableHeader>
  *   <TableBody>
  *     <TableRow data-state='selected'>
- *       <TableCell>AAPL</TableCell>
- *       <TableCell className='text-right'>189.84</TableCell>
+ *       <TableCell>Apple</TableCell>
+ *       <TableCell className='text-right'>12</TableCell>
  *     </TableRow>
  *   </TableBody>
  * </Table>
@@ -71,7 +71,7 @@ export function Table({ className, containerClassName, ...props }: TableProps): 
  * @example
  * <TableHeader>
  *   <TableRow>
- *     <TableHead>Symbol</TableHead>
+ *     <TableHead>Fruit</TableHead>
  *   </TableRow>
  * </TableHeader>
  */
@@ -88,7 +88,7 @@ export function TableHeader({ className, ...props }: ComponentProps<'thead'>): R
  * @example
  * <TableBody>
  *   <TableRow>
- *     <TableCell>AAPL</TableCell>
+ *     <TableCell>Apple</TableCell>
  *   </TableRow>
  * </TableBody>
  */
@@ -138,7 +138,7 @@ export function TableFooter({ className, ...props }: ComponentProps<'tfoot'>): R
  *
  * @example
  * <TableRow data-state={isSelected ? 'selected' : undefined} className='cursor-pointer'>
- *   <TableCell>AAPL</TableCell>
+ *   <TableCell>Apple</TableCell>
  * </TableRow>
  */
 export function TableRow({ className, ...props }: ComponentProps<'tr'>): ReactNode {
@@ -161,7 +161,7 @@ export function TableRow({ className, ...props }: ComponentProps<'tr'>): ReactNo
  * @returns The cell.
  *
  * @example
- * <TableHead className='text-right'>Close</TableHead>
+ * <TableHead className='text-right'>Amount</TableHead>
  */
 export function TableHead({ className, ...props }: ComponentProps<'th'>): ReactNode {
   return (
@@ -183,7 +183,7 @@ export function TableHead({ className, ...props }: ComponentProps<'th'>): ReactN
  * @returns The cell.
  *
  * @example
- * <TableCell className='text-right'>189.84</TableCell>
+ * <TableCell className='text-right'>12</TableCell>
  */
 export function TableCell({ className, ...props }: ComponentProps<'td'>): ReactNode {
   return (
@@ -205,7 +205,7 @@ export function TableCell({ className, ...props }: ComponentProps<'td'>): ReactN
  * @returns The caption.
  *
  * @example
- * <TableCaption>The closes of the last trading day.</TableCaption>
+ * <TableCaption>The amounts of the last harvest.</TableCaption>
  */
 export function TableCaption({ className, ...props }: ComponentProps<'caption'>): ReactNode {
   return (
