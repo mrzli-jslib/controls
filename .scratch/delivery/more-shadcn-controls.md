@@ -309,3 +309,20 @@ caller's class wins, failing without the fix; update `library.md`'s entries.
 
 Model: Sonnet (a decided fix following an existing pattern); review on Opus.
 Status: in progress (started 2026-12-05 01:42).
+
+## 18. Generic example data
+
+Decision (owner, 2026-12-05): the library's examples use completely generic
+data, nothing from a domain such as trading or markets (no stock symbols,
+tickers, prices or similar), as the library is generic. Data such as days
+and times, or something arbitrary (fruits, colors, frameworks, movies), is
+fine. Replace such data in the stories, the README's examples and the JSDoc
+examples, and in the tests' data too, so nothing in the library refers to
+trading (the main session's choice, beyond the stories the owner named).
+Add a line to `library.md` (beside "Story groups" or the README rules) that
+examples use generic data, so later work keeps to it. The remaining batches
+(8, 9) already use generic data. Its own commit per kind of file or per
+control, as fits.
+
+Model: Sonnet (a decided sweep); review on Opus. Depends on items 8 and 9
+(the last step, as the owner suggested). Status: agreed.
