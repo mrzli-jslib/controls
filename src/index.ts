@@ -119,6 +119,7 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  DirectionProvider,
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -303,6 +304,7 @@ export {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  useDirection,
   useToastManager,
 } from './ui';
 export { VirtualList } from './virtual-list';

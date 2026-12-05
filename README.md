@@ -154,9 +154,9 @@ Radix uses `asChild`.
 
 Every component that renders an element takes a `className`, whose classes win
 over its own of the same kind. The roots `AlertDialog`, `Combobox`,
-`ContextMenu`, `Dialog`, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`,
-`Select`, `Sheet`, `Toaster`, `ToastProvider`, `Tooltip` and
-`TooltipProvider` render none, and neither do `ComboboxValue`,
+`ContextMenu`, `Dialog`, `DirectionProvider`, `Drawer`, `DropdownMenu`,
+`HoverCard`, `Popover`, `Select`, `Sheet`, `Toaster`, `ToastProvider`,
+`Tooltip` and `TooltipProvider` render none, and neither do `ComboboxValue`,
 `ComboboxCollection`, `CommandCollection`, `ContextMenuSub`,
 `DropdownMenuSub`, `MenubarMenu` and `MenubarSub`.
 
@@ -976,6 +976,25 @@ keyboard focus, which a ring shows, so the keyboard can scroll it.
     <li>MSFT</li>
   </ul>
 </ScrollArea>
+```
+
+### Direction: `DirectionProvider`, `useDirection`
+
+Base UI's direction provider, which sets the reading direction of the controls
+inside it, `direction='ltr'` (left to right, when left out) or `'rtl'` (right
+to left), so that their keys and placement follow it, such as the left arrow
+moving a slider's thumb toward its end from right to left. It renders no
+element and sets neither the `dir` attribute nor CSS's `direction`, so the app
+sets `dir` on an element around it too. `useDirection()` returns the direction
+of the nearest provider, `'ltr'` outside one, such as for a part that a portal
+renders outside the element with `dir`.
+
+```tsx
+<div dir='rtl'>
+  <DirectionProvider direction='rtl'>
+    <Slider defaultValue={30} />
+  </DirectionProvider>
+</div>
 ```
 
 ### Collapsible: `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`

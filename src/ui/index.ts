@@ -113,6 +113,7 @@ export {
   DialogTitle,
   DialogTrigger,
 } from './dialog';
+export { DirectionProvider } from './direction';
 export {
   Drawer,
   DrawerClose,
@@ -308,6 +309,7 @@ export { Toggle } from './toggle';
 export { ToggleGroup, ToggleGroupItem } from './toggle-group';
 export { TOGGLE_SIZES, TOGGLE_VARIANTS, toggleVariants } from './toggle-variants';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
+export { useDirection } from './use-direction';
 export type { AlertProps } from './alert';
 export type { AlertDialogCancelProps, AlertDialogContentProps } from './alert-dialog';
 export type { AlertDialogSize } from './alert-dialog-sizes';

@@ -62,7 +62,7 @@ group below that fits it, and new controls add no group of their own.
   empty, chart, carousel.
 - Feedback: alert, progress, skeleton, spinner, toast, Sonner.
 - Layout: separator, aspect ratio, scroll area, fading scroll, resizable,
-  collapsible, accordion.
+  collapsible, accordion, direction.
 - Chat: the chat pieces.
 
 ## Adapting a shadcn control
@@ -571,6 +571,15 @@ These controls differ from shadcn's in these ways:
   one is a `ScrollBar` among the children. So content that overflows sideways
   gets a bar without the caller adding one, and shadcn's `ScrollBar` is
   internal: a caller cannot style a scrollbar or keep it in the page.
+
+## The sidebar and direction
+
+These controls differ from shadcn's in these ways:
+
+- `DirectionProvider` and `useDirection` are Base UI's, each in a function of
+  the library's, where shadcn's re-exports them as they are. `useDirection` is
+  in `src/ui/use-direction.ts`, since a component file exports only
+  components.
 
 ## The command
 
