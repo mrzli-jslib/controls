@@ -287,4 +287,25 @@ control, with later fixes folded in. Check what `library.md` already says,
 and merge rather than repeat.
 
 Model: Sonnet (decided documentation); review on Opus. Depends on item 5
-(both change `library.md`). Status: in progress (started 03:14).
+(both change `library.md`). Status: in `master` (`a9d6a4e`, `ed7dcb0`, the
+second dropping `Checkbox`'s `disabled:` classes that never match its
+span). Times: started 2026-12-04 03:14; stopped by the usage limit; merged
+2026-12-05 01:41. Measurements: Sonnet, then an Opus fix round over three
+review rounds (major findings each time on how far a lesson reaches: the
+spacing entries several controls lacked, and the size-class lesson's
+scope); left open as a bug, item 17.
+
+## 17. `Switch` and `ToggleGroup` let a caller's class win
+
+Decision (a bug fix under the agreed rule in `docs/conventions/react/styling.md`
+that a caller's class wins, found by item 16's review, 2026-12-05): `Switch`'s
+root keeps `data-[size=…]` height and width classes, and `ToggleGroup`'s root
+and items keep classes keyed on orientation, size and spacing, so a caller's
+class for the same property loses. Choose them in code from the props, or
+from the group's context for the items (or a CSS variable where a part
+can't know the value, as `ItemGroup` does), as `Slider`, `Separator` and
+`Avatar` do, and as `library.md`'s lesson says. A test per control that a
+caller's class wins, failing without the fix; update `library.md`'s entries.
+
+Model: Sonnet (a decided fix following an existing pattern); review on Opus.
+Status: in progress (started 2026-12-05 01:42).
