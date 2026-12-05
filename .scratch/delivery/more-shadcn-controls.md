@@ -125,7 +125,12 @@ does (client-side routing; a pager without `href` reachable by keyboard).
 Sidebar (with its mobile hook) and direction.
 
 Model: Opus (a large composite); review on Opus. Depends on item 6.
-Status: in progress (started 03:34); also `PaginationLink`'s `render`.
+Status: paused 2026-12-05 02:01 for a session restart. Branch `batch-7` in
+`.claude/worktrees/batch-7`, three commits on `cab4ec9`: `d3f4aa0`
+(`PaginationLink`'s `render`), `4ca382e` (direction), `1ba93ed` (sidebar).
+Left: its Opus review of the whole diff against `cab4ec9` (it was running
+when stopped), the fixes, then merge and push. The owner's rule on generic
+example data (item 18) applies to its stories and tests.
 
 ## 8. Chat pieces without extra packages
 
@@ -316,7 +321,18 @@ can't know the value, as `ItemGroup` does), as `Slider`, `Separator` and
 caller's class wins, failing without the fix; update `library.md`'s entries.
 
 Model: Sonnet (a decided fix following an existing pattern); review on Opus.
-Status: in progress (started 2026-12-05 01:42).
+Status: paused 2026-12-05 02:01. Branch `caller-class` in
+`.claude/worktrees/caller-class`, three commits on `85dc356`: `f4a4900`
+(Switch), `b00feff` (ToggleGroup), `2494daa` (review fixes). Left, from its
+review (blocking): in a joined `ToggleGroup` (`spacing` 0), the end items'
+`first:`/`last:` corner and border classes still beat a caller's plain
+class; set the end values through CSS variables under `first:`/`last:` and
+use them in plain classes, as `ItemGroup` does, folded into `b00feff`;
+`ButtonGroup`'s child selectors (such as
+`[&>[data-slot]~[data-slot]]:rounded-l-none`) have the same cause, its own
+commit; tests with a plain caller class, `library.md` entries; then review
+and merge. The Opus fixer was investigating when stopped; nothing of it is
+committed.
 
 ## 18. Generic example data
 
@@ -347,4 +363,12 @@ before and after; if it grows noticeably, report it for the owner instead
 of merging.
 
 Model: Sonnet (a decided change in the template and one library); review on
-Opus. Status: in progress (started 2026-12-05 01:50).
+Opus. Status: paused 2026-12-05 02:01. The owner accepted the cost (CN14c1:
+the component run grows about 30%, 8.9 s to 11.5 s, from a `cleanup()` and
+a real pointer move before each test). Branches `pointer-reset` in `.meta`
+(`.claude/worktrees/pointer-reset`, `a088db6`, the template's `setup.ts`
+and `testing.md`) and in `controls` (`.claude/worktrees/pointer-reset`,
+`547c69f` the breadcrumb hover test waits for its final color, `8112fb3`
+the reset, removing `movePointerAway()` and its helper). Left: the Opus
+review of both sides (running when stopped), the fixes, then merge both
+(`.meta` first), with `libs check` matching.
