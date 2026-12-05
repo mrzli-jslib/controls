@@ -92,10 +92,14 @@ These add to `docs/conventions/react/shadcn.md`.
 
 - The look is square, dense and compact. The corners use Tailwind's radii,
   such as `rounded-md`, never a fixed radius such as `rounded-[4px]`, so that
-  they follow the theme's `--radius`, which is 0. Paddings, gaps and heights
-  are smaller than shadcn's where shadcn's are generous, such as a dialog's
-  padding or a table head's height, and each control's entry below records its
-  values, such as `Progress`'s gap of 8 px.
+  they follow the theme's `--radius`, which is 0. A radius in an arbitrary
+  value is the theme's formula written out, such as `calc(var(--radius)*0.8)`
+  for `rounded-md`, so that it follows a `--radius` set on any ancestor, as
+  Tailwind's class does, where `var(--radius-md)` holds the value worked out
+  at the root; `src/theme.css` names the files that copy its formulas.
+  Paddings, gaps and heights are smaller than shadcn's where shadcn's are
+  generous, such as a dialog's padding or a table head's height, and each
+  control's entry below records its values, such as `Progress`'s gap of 8 px.
 - The classes work with Tailwind and the library's theme alone, which imports
   `tw-animate-css`, so the animation classes stay as shadcn has them, such as
   `data-open:animate-in`. The adaptation leaves out what needs another
@@ -140,7 +144,12 @@ These add to `docs/conventions/react/shadcn.md`.
   the child. When the child is a part of the library, the part chooses the
   class itself from a context, or the parent sets a property that the child's
   class overrides, as `MessageContent` sets `items-end` in place of
-  `self-end` on each child. When the child is the caller's own element, such
+  `self-end` on each child. When the child is a control that can sit in other
+  places too, such as a `Button` in a `ButtonGroup`, and only the child's own
+  merge tells its default from a caller's class, the parent sets a variable on
+  the child that the child reads in a plain class of its own, with its own
+  value as the fallback, as "Variables that a parent sets on its children"
+  below says. When the child is the caller's own element, such
   as a link, the selector goes in `:where()`, as in
   `[:where(&>a)]:underline`, so that it adds nothing to the class's
   specificity. A class keyed on the element's own tag, such as
@@ -162,6 +171,33 @@ These add to `docs/conventions/react/shadcn.md`.
   as `docs/conventions/react/testing.md` says.
 - Each control is one commit. A fix to it before it reaches `master` is
   folded into that commit; after that, the fix is a commit of its own.
+
+## Variables that a parent sets on its children
+
+A parent sets these variables on its direct children through child
+selectors, and each control that reads them uses them in plain classes of its
+own, with its own value as the fallback, so that a caller's class for the same
+property replaces them through the control's own merge. `src/theme.css`
+registers each with `@property`, the syntax `'*'`, no initial value and
+`inherits: false`, as `docs/conventions/react/styling.md` allows, so that it
+doesn't reach the elements nested in a child, such as a `Button` inside a
+`ButtonGroupText`, and a `var()` that reads it falls back where none is set.
+
+- `ButtonGroup` sets `--button-group-radius-tl`, `--button-group-radius-tr`,
+  `--button-group-radius-br` and `--button-group-radius-bl` to `0px` on the
+  corners that it squares, and `--button-group-border-l`, in a horizontal
+  group, or `--button-group-border-t`, in a vertical one, to `0px` on each
+  child after the first, which shares that border with the child before it. It
+  sets them on each direct child with a `data-slot`. The controls that read
+  them, through the classes in `src/ui/button-group-item-classes.ts`, are
+  `Button`, with `buttonVariants` and so every control built on it, `Toggle`,
+  with `toggleVariants`, `Input`, `Textarea`, `SelectTrigger`, `InputGroup`
+  and `ButtonGroupText`. `NativeSelect` reads them too: its box is the group's
+  child, and its `<select>` takes them from the box with `inherit`, so that a
+  caller's class, which goes to the box, doesn't change them. A corner falls
+  back to the control's own radius, written out as "Adapting a shadcn
+  control" says, and a border to the control's 1 px. A new control that can
+  sit in a group reads them through the same classes.
 
 ## The display controls
 
@@ -330,7 +366,17 @@ These controls differ from shadcn's in these ways:
   out, where shadcn's sets it only when given. It has shadcn's
   `role='group'`, with a comment that turns off Oxlint's rule that prefers a
   tag to that role, as the input group's box has it. Its directions are
-  the list `BUTTON_GROUP_ORIENTATIONS`. `ButtonGroupText` has the theme's
+  the list `BUTTON_GROUP_ORIENTATIONS`. Its children take their squared
+  corners and shared borders from the variables that "Variables that a parent
+  sets on its children" describes, so that a caller's class on a child wins,
+  where shadcn's child selectors set them and win over it. A child's focus
+  ring is raised above its neighbors, and an `<input>` fills the room left,
+  through selectors in `:where()`, and a group in a group gets its gap of 8 px
+  through a variable that a caller's gap replaces, where shadcn's `has-` class
+  wins over it. shadcn's class that rounds a `SelectTrigger` before Base UI's
+  hidden `<select>` and its width class for a `SelectTrigger` are left out:
+  the end corners follow the last child with a `data-slot`, and the trigger
+  is as wide as its content on its own. `ButtonGroupText` has the theme's
   border color, and the button's padding of 8 px at its sides, where shadcn's
   is 10 px. `ButtonGroupSeparator` takes its margin and size classes from
   its `orientation` prop, so that a width or height in `className` wins over
@@ -1039,13 +1085,11 @@ ways:
 
 ## The theme's import
 
-This overrides the `react` rule that the theme holds only the library's CSS
-variables, the classes made from them and the `dark` variant, and imports
-nothing, because shadcn's animation classes, such as `data-open:animate-in`,
-need the utilities of `tw-animate-css`, and an app gets those utilities through
-the theme, which it imports anyway. So `src/theme.css` imports
-`tw-animate-css`, a dependency of the library, and the app installs nothing
-more for the animations.
+This overrides the `react` rule that the theme imports nothing, because
+shadcn's animation classes, such as `data-open:animate-in`, need the utilities
+of `tw-animate-css`, and an app gets those utilities through the theme, which
+it imports anyway. So `src/theme.css` imports `tw-animate-css`, a dependency of
+the library, and the app installs nothing more for the animations.
 
 ## Checking props
 

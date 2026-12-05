@@ -2,11 +2,13 @@ import { ChevronDown } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '../cn';
+import { BUTTON_GROUP_ITEM_BORDER, BUTTON_GROUP_ITEM_RADIUS_MD } from './button-group-item-classes';
 import type { NativeSelectSize } from './native-select-sizes';
 
 // Adapted from shadcn's native select (base-mira), fetched 2026-12-03. Its
 // sizes are a list, in native-select-sizes.ts. The corners follow the theme's
-// radius.
+// radius. In a ButtonGroup, the <select> takes the corners and borders that
+// the group sets on the box, which shadcn's group squares without effect.
 
 /**
  * The props of `NativeSelect`: the `<select>`'s, with its size.
@@ -50,7 +52,13 @@ export function NativeSelect({
       <select
         data-slot='native-select'
         data-size={size}
-        className='h-7 w-full min-w-0 appearance-none rounded-md border border-input bg-input/20 py-0.5 pr-6 pl-2 text-xs/relaxed transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=sm]:h-6 data-[size=sm]:text-[0.625rem] dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40'
+        // The box is the group's child, so the <select> takes the group's
+        // variables from it, which don't inherit on their own.
+        className={cn(
+          'h-7 w-full min-w-0 appearance-none border border-input bg-input/20 py-0.5 pr-6 pl-2 text-xs/relaxed transition-colors outline-none select-none [--button-group-border-l:inherit] [--button-group-border-t:inherit] [--button-group-radius-bl:inherit] [--button-group-radius-br:inherit] [--button-group-radius-tl:inherit] [--button-group-radius-tr:inherit] selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=sm]:h-6 data-[size=sm]:text-[0.625rem] dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',
+          BUTTON_GROUP_ITEM_RADIUS_MD,
+          BUTTON_GROUP_ITEM_BORDER,
+        )}
         {...props}
       />
       <ChevronDown

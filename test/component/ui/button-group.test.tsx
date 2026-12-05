@@ -1,9 +1,15 @@
+import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 
 import { Button } from '../../../src/ui/button';
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from '../../../src/ui/button-group';
 import { Input } from '../../../src/ui/input';
+import { InputGroup, InputGroupInput } from '../../../src/ui/input-group';
+import { NativeSelect, NativeSelectOption } from '../../../src/ui/native-select';
+import { Select, SelectTrigger, SelectValue } from '../../../src/ui/select';
+import { Textarea } from '../../../src/ui/textarea';
+import { Toggle } from '../../../src/ui/toggle';
 import { themeColor } from '../theme-color';
 
 function radius(element: Element, corner: 'TopLeft' | 'TopRight' | 'BottomLeft' | 'BottomRight') {
@@ -88,6 +94,237 @@ describe('button-group', () => {
       const button = screen.getByRole('button', { name: 'Go' }).element();
       expect(button.getBoundingClientRect().left).toBe(input.getBoundingClientRect().right);
       expect(input.getBoundingClientRect().width).toBeGreaterThan(150);
+    });
+
+    // Each control that can sit in a group, rendered with the test's id and
+    // a caller's class.
+    const GROUPED_CONTROLS: readonly (readonly [
+      string,
+      (className: string | undefined) => ReactNode,
+    ])[] = [
+      [
+        'Button',
+        (className) => (
+          <Button data-testid='child' variant='outline' className={className}>
+            Child
+          </Button>
+        ),
+      ],
+      [
+        'Toggle',
+        (className) => (
+          <Toggle data-testid='child' variant='outline' className={className}>
+            Child
+          </Toggle>
+        ),
+      ],
+      [
+        'Input',
+        (className) => <Input data-testid='child' aria-label='Child' className={className} />,
+      ],
+      [
+        'Textarea',
+        (className) => <Textarea data-testid='child' aria-label='Child' className={className} />,
+      ],
+      [
+        'SelectTrigger',
+        (className) => (
+          <Select>
+            <SelectTrigger data-testid='child' aria-label='Child' className={className}>
+              <SelectValue placeholder='Child' />
+            </SelectTrigger>
+          </Select>
+        ),
+      ],
+      [
+        'InputGroup',
+        (className) => (
+          <InputGroup data-testid='child' className={className}>
+            <InputGroupInput aria-label='Child' />
+          </InputGroup>
+        ),
+      ],
+      [
+        'ButtonGroupText',
+        (className) => (
+          <ButtonGroupText data-testid='child' className={className}>
+            Child
+          </ButtonGroupText>
+        ),
+      ],
+    ];
+
+    describe.each(GROUPED_CONTROLS)('with a %s in it', (_name, child) => {
+      it('squares its inner corners and drops the border it shares', async () => {
+        const screen = await render(
+          <div className='[--radius:10px]'>
+            <ButtonGroup>
+              <Button variant='outline'>Before</Button>
+              {child(undefined)}
+              <Button variant='outline'>After</Button>
+            </ButtonGroup>
+          </div>,
+        );
+        const element = screen.getByTestId('child').element();
+        expect(radius(element, 'TopLeft')).toBe(0);
+        expect(radius(element, 'TopRight')).toBe(0);
+        expect(radius(element, 'BottomLeft')).toBe(0);
+        expect(radius(element, 'BottomRight')).toBe(0);
+        expect(getComputedStyle(element).borderLeftWidth).toBe('0px');
+        expect(getComputedStyle(element).borderTopWidth).toBe('1px');
+      });
+
+      it('rounds its outer corners at the end of the group', async () => {
+        const screen = await render(
+          <div className='[--radius:10px]'>
+            <ButtonGroup>
+              <Button variant='outline'>Before</Button>
+              {child(undefined)}
+            </ButtonGroup>
+          </div>,
+        );
+        const element = screen.getByTestId('child').element();
+        expect(radius(element, 'TopLeft')).toBe(0);
+        expect(radius(element, 'TopRight')).toBe(8);
+        expect(radius(element, 'BottomRight')).toBe(8);
+      });
+
+      it("takes a caller's corners and border over the group's", async () => {
+        const screen = await render(
+          <div className='[--radius:10px]'>
+            <ButtonGroup>
+              <Button variant='outline'>Before</Button>
+              {child('rounded-lg border-l-2')}
+              <Button variant='outline'>After</Button>
+            </ButtonGroup>
+          </div>,
+        );
+        const element = screen.getByTestId('child').element();
+        expect(radius(element, 'TopLeft')).toBe(10);
+        expect(radius(element, 'TopRight')).toBe(10);
+        expect(getComputedStyle(element).borderLeftWidth).toBe('2px');
+      });
+
+      it("takes a caller's corners and border over the group's in a vertical group", async () => {
+        const screen = await render(
+          <div className='[--radius:10px]'>
+            <ButtonGroup orientation='vertical'>
+              <Button variant='outline'>Before</Button>
+              {child('rounded-lg border-t-2')}
+              <Button variant='outline'>After</Button>
+            </ButtonGroup>
+          </div>,
+        );
+        const element = screen.getByTestId('child').element();
+        expect(radius(element, 'TopLeft')).toBe(10);
+        expect(radius(element, 'BottomLeft')).toBe(10);
+        expect(getComputedStyle(element).borderTopWidth).toBe('2px');
+      });
+    });
+
+    // A native select's class goes to its box, which has no corners or
+    // borders, so only the joining is checked.
+    it('joins the <select> of a native select, whose box is its child', async () => {
+      const screen = await render(
+        <div className='[--radius:10px]'>
+          <ButtonGroup>
+            <Button variant='outline'>Before</Button>
+            <NativeSelect aria-label='Middle'>
+              <NativeSelectOption value='a'>A</NativeSelectOption>
+            </NativeSelect>
+            <NativeSelect aria-label='Last'>
+              <NativeSelectOption value='a'>A</NativeSelectOption>
+            </NativeSelect>
+          </ButtonGroup>
+        </div>,
+      );
+      const middle = screen.getByRole('combobox', { name: 'Middle' }).element();
+      const last = screen.getByRole('combobox', { name: 'Last' }).element();
+      expect(radius(middle, 'TopLeft')).toBe(0);
+      expect(radius(middle, 'TopRight')).toBe(0);
+      expect(getComputedStyle(middle).borderLeftWidth).toBe('0px');
+      expect(radius(last, 'TopLeft')).toBe(0);
+      expect(radius(last, 'TopRight')).toBe(8);
+      expect(radius(last, 'BottomRight')).toBe(8);
+    });
+
+    it('gives a small control the small radius at the end of the group', async () => {
+      const screen = await render(
+        <div className='[--radius:10px]'>
+          <ButtonGroup>
+            <Toggle variant='outline' size='sm'>
+              First
+            </Toggle>
+            <Button variant='outline' size='xs'>
+              Last
+            </Button>
+          </ButtonGroup>
+        </div>,
+      );
+      const first = screen.getByRole('button', { name: 'First' }).element();
+      const last = screen.getByRole('button', { name: 'Last' }).element();
+      expect(radius(first, 'TopLeft')).toBe(6);
+      expect(radius(first, 'TopRight')).toBe(0);
+      expect(radius(last, 'TopLeft')).toBe(0);
+      expect(radius(last, 'TopRight')).toBe(6);
+      expect(radius(last, 'BottomRight')).toBe(6);
+    });
+
+    it("leaves a control nested in a child's element alone", async () => {
+      const screen = await render(
+        <div className='[--radius:10px]'>
+          <ButtonGroup>
+            <Button variant='outline'>Before</Button>
+            <ButtonGroupText>
+              <Button variant='outline'>Nested</Button>
+            </ButtonGroupText>
+            <Button variant='outline'>After</Button>
+          </ButtonGroup>
+        </div>,
+      );
+      const nested = screen.getByRole('button', { name: 'Nested' }).element();
+      expect(radius(nested, 'TopLeft')).toBe(8);
+      expect(radius(nested, 'TopRight')).toBe(8);
+      expect(getComputedStyle(nested).borderLeftWidth).toBe('1px');
+    });
+
+    it("gives a caller's gap over its own to a group of groups", async () => {
+      const screen = await render(
+        <ButtonGroup data-testid='group' className='gap-4'>
+          <ButtonGroup>
+            <Button variant='outline'>A</Button>
+          </ButtonGroup>
+          <ButtonGroup>
+            <Button variant='outline'>B</Button>
+          </ButtonGroup>
+        </ButtonGroup>,
+      );
+      expect(getComputedStyle(screen.getByTestId('group').element()).columnGap).toBe('16px');
+    });
+
+    it('gives a group of groups a gap of 8 px', async () => {
+      const screen = await render(
+        <ButtonGroup data-testid='group'>
+          <ButtonGroup>
+            <Button variant='outline'>A</Button>
+          </ButtonGroup>
+          <ButtonGroup>
+            <Button variant='outline'>B</Button>
+          </ButtonGroup>
+        </ButtonGroup>,
+      );
+      expect(getComputedStyle(screen.getByTestId('group').element()).columnGap).toBe('8px');
+    });
+
+    it("lets a caller's class keep an input from filling the room left", async () => {
+      const screen = await render(
+        <ButtonGroup className='w-60'>
+          <Input aria-label='Search' className='w-20 flex-none' />
+          <Button variant='outline'>Go</Button>
+        </ButtonGroup>,
+      );
+      const input = screen.getByRole('textbox', { name: 'Search' }).element();
+      expect(input.getBoundingClientRect().width).toBe(80);
     });
 
     it('takes the classes of its caller, such as a width', async () => {

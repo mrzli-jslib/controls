@@ -193,10 +193,14 @@ throws for a look or size that is none of the lists'; its options are
 ### Button group: `ButtonGroup`, `ButtonGroupText`, `ButtonGroupSeparator`, `BUTTON_GROUP_ORIENTATIONS`
 
 Buttons, and other controls such as an `Input`, joined into one bar: their
-inner corners are square and they share their borders. It is a group that an
-`aria-label` names. Its `orientation` is
-one of `BUTTON_GROUP_ORIENTATIONS` (`'horizontal'` by default, and
-`'vertical'`). A `ButtonGroupText` is text in a box like a button's, and a
+inner corners are square and they share their borders. The controls that join
+are `Button` (and the controls built on it), `Toggle`, `Input`, `Textarea`,
+`SelectTrigger`, `NativeSelect`, `InputGroup` and `ButtonGroupText`, and a
+class for a corner or a border on one of them wins over the group's (on a
+`NativeSelect`, whose class goes to its box, the `<select>` keeps the group's).
+It is a group that an `aria-label` names. Its `orientation` is one of
+`BUTTON_GROUP_ORIENTATIONS` (`'horizontal'` by default, and `'vertical'`). A
+`ButtonGroupText` is text in a box like a button's, and a
 `ButtonGroupSeparator` a line between two parts. Its types are
 `ButtonGroupProps`, `ButtonGroupTextProps` and `ButtonGroupOrientation`.
 
