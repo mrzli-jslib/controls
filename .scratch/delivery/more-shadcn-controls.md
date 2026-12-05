@@ -1,13 +1,5 @@
 # Queue: the rest of shadcn's controls built only on Base UI
 
-**Paused on 2026-12-05 at 05:51** for the owner's system update. To
-resume: item 20 (paused, its state in its entry), then item 18. Every other
-item is done, merged and pushed, in `controls` and in `.meta`. Run the
-queue with the `queue-work` skill; agents in the libraries make their own
-worktrees, without Claude Code's worktree isolation, and integrate with
-`.meta/bin/dev libs integrate` (`.meta/bin/dev integrate` for `.meta`).
-Nothing waits on the owner.
-
 Agreed by the owner on 2026-12-03 ("start with CN11a"): add shadcn's
 remaining controls that need no package beyond Base UI, in batches, one
 after another, since each batch changes the shared index, README and docs.
@@ -457,8 +449,8 @@ controls; item 18 then sweeps its tests too). Status: paused 2026-12-05
 Opus agent was stopped. Worktrees `.claude/worktrees/grouped-class` in
 `.meta` (one commit on `9b29833`: `faa7678`, the template's `styling.md`
 lets `theme.css` register custom properties, unreviewed) and in
-`controls` (on `577a490`, nothing yet). Resume: a fresh Opus agent with
-this decision, keeping `faa7678`; then item 18.
+`controls` (on `577a490`, nothing yet). Resumed 05:59 with a fresh Opus
+agent, keeping `faa7678`.
 
 ## 22. `libs check` flags a dev pin outside its peer range
 
