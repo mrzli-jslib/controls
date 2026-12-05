@@ -270,7 +270,15 @@ hover color test, a tooltip timing test and the table's selected-row color
 test fail now and then (the icon button's in about half of the full runs),
 fixing the cause rather than timeouts or retries, with flake rates before
 and after. Model: Opus (bugs with unknown causes); review on Opus. Status:
-in progress (started 02:55).
+in `master` (`def04df` to `59c5f0c`, 2026-12-05 01:49). Causes: the hover
+color's 150 ms transition read too early (the icon button: 14/40 full runs
+failing before, 0/100 after); and the pointer left where an earlier test
+put it, so an element rendering under it is hovered (the tooltip, the table
+and five more tests; deterministic reproductions 10/10 before, 0/10 after),
+fixed with a shared `movePointerAway()`. Measurements: Opus, stopped by the
+usage limit and resumed; two Opus reviews (first: 2 blocking, two tests with
+the same cause missed, fixed); the first `verify` after merging passed with
+no flake. Follow-up: item 19.
 
 ## 16. The adaptation lessons in the library's docs
 
@@ -326,3 +334,17 @@ control, as fits.
 
 Model: Sonnet (a decided sweep); review on Opus. Depends on items 8 and 9
 (the last step, as the owner suggested). Status: agreed.
+
+## 19. Every component test starts with the pointer moved away
+
+Decision (the main session's design choice, listed to the owner, CN14b,
+from item 15's review): the `react` template's component-test setup
+(`templates/react/test/component/setup.ts`, synced to every `react`
+library) moves the pointer away before each test, so no test inherits where
+an earlier one left it; `controls`' per-test `movePointerAway()` calls and
+its helper go, leaving one way. Measure the component project's run time
+before and after; if it grows noticeably, report it for the owner instead
+of merging.
+
+Model: Sonnet (a decided change in the template and one library); review on
+Opus. Status: in progress (started 2026-12-05 01:50).
