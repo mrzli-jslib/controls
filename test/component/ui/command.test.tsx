@@ -34,8 +34,8 @@ interface EntryGroup {
 
 const GROUPS: readonly EntryGroup[] = [
   {
-    label: 'Stocks',
-    items: ['AAPL', 'AMZN', 'MSFT', 'NVDA'].map((symbol) => ({ id: symbol, name: symbol })),
+    label: 'Fruits',
+    items: ['Apple', 'Apricot', 'Banana', 'Cherry'].map((fruit) => ({ id: fruit, name: fruit })),
   },
   {
     label: 'Pages',
@@ -46,12 +46,12 @@ const GROUPS: readonly EntryGroup[] = [
 // No background, as an item has while it is not highlighted.
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
-interface SymbolsProps {
+interface GroupedFruitsProps {
   readonly onRun?: (id: string) => void;
   readonly onValueChange?: CommandGroupedProps<EntryGroup>['onValueChange'];
 }
 
-function Symbols({ onRun, onValueChange }: SymbolsProps) {
+function GroupedFruits({ onRun, onValueChange }: GroupedFruitsProps) {
   return (
     <Command
       items={GROUPS}
@@ -59,8 +59,8 @@ function Symbols({ onRun, onValueChange }: SymbolsProps) {
       onValueChange={onValueChange}
       className='w-48'
     >
-      <CommandInput placeholder='Symbol' />
-      <CommandEmpty>No such symbol</CommandEmpty>
+      <CommandInput placeholder='Fruit' />
+      <CommandEmpty>No such fruit</CommandEmpty>
       <CommandList>
         {(group: EntryGroup, index: number) => (
           <Fragment key={group.label}>
@@ -92,22 +92,22 @@ function Symbols({ onRun, onValueChange }: SymbolsProps) {
   );
 }
 
-const TICKERS = ['AAPL', 'AMZN', 'MSFT', 'NVDA'] as const;
+const FRUITS = ['Apple', 'Apricot', 'Banana', 'Cherry'] as const;
 
-type TickersProps = Pick<
+type FruitsProps = Pick<
   CommandProps<string>,
   'items' | 'value' | 'defaultValue' | 'onValueChange' | 'filter'
 >;
 
-// A flat command of tickers, with the props that decide which match.
-function Tickers(props: TickersProps) {
+// A flat command of fruits, with the props that decide which match.
+function Fruits(props: FruitsProps) {
   return (
     <Command {...props}>
-      <CommandInput placeholder='Symbol' />
+      <CommandInput placeholder='Fruit' />
       <CommandList>
-        {(ticker: string) => (
-          <CommandItem key={ticker} value={ticker}>
-            {ticker}
+        {(fruit: string) => (
+          <CommandItem key={fruit} value={fruit}>
+            {fruit}
           </CommandItem>
         )}
       </CommandList>
@@ -115,7 +115,7 @@ function Tickers(props: TickersProps) {
   );
 }
 
-const PAGES = ['Settings', 'Watch list'] as const;
+const PAGES = ['Settings', 'Favorites'] as const;
 
 interface PaletteProps {
   readonly onRun?: (page: string) => void;
@@ -156,32 +156,32 @@ function inputValue(element: Element): string {
 describe('command', () => {
   describe('Command()', () => {
     it('shows its items, the first one highlighted', async () => {
-      const screen = await render(<Symbols />);
+      const screen = await render(<GroupedFruits />);
       await expect.element(screen.getByRole('listbox')).toBeVisible();
-      const first = screen.getByRole('option', { name: 'AAPL' });
+      const first = screen.getByRole('option', { name: 'Apple' });
       await expect.element(first).toHaveAttribute('data-highlighted');
       await expect.element(first).not.toHaveStyle({ backgroundColor: TRANSPARENT });
       await expect
-        .element(screen.getByPlaceholder('Symbol'))
+        .element(screen.getByPlaceholder('Fruit'))
         .toHaveAttribute('aria-activedescendant', first.element().id);
     });
 
     it('passes the typed text on to onValueChange', async () => {
       const onValueChange = vi.fn<(value: string) => void>();
-      const screen = await render(<Symbols onValueChange={onValueChange} />);
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
-      expect(onValueChange.mock.lastCall?.[0]).toBe('ms');
+      const screen = await render(<GroupedFruits onValueChange={onValueChange} />);
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'ch');
+      expect(onValueChange.mock.lastCall?.[0]).toBe('ch');
     });
 
     it('leaves the typed text as it is after a pick', async () => {
       const onRun = vi.fn<(id: string) => void>();
       const onValueChange = vi.fn<(value: string) => void>();
-      const screen = await render(<Symbols onRun={onRun} onValueChange={onValueChange} />);
-      const input = screen.getByPlaceholder('Symbol');
+      const screen = await render(<GroupedFruits onRun={onRun} onValueChange={onValueChange} />);
+      const input = screen.getByPlaceholder('Fruit');
       await userEvent.fill(input, 'a');
       onValueChange.mockClear();
-      await screen.getByRole('option', { name: 'NVDA' }).click();
-      expect(onRun).toHaveBeenCalledWith('NVDA');
+      await screen.getByRole('option', { name: 'Banana' }).click();
+      expect(onRun).toHaveBeenCalledWith('Banana');
       expect(inputValue(input.element())).toBe('a');
       await input.click();
       await userEvent.keyboard('{Enter}');
@@ -191,61 +191,61 @@ describe('command', () => {
     });
 
     it('shows the items that match the text of its value', async () => {
-      const screen = await render(<Tickers items={TICKERS} value='ms' />);
-      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('ms');
-      await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
-      await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+      const screen = await render(<Fruits items={FRUITS} value='ch' />);
+      expect(inputValue(screen.getByPlaceholder('Fruit').element())).toBe('ch');
+      await expect.element(screen.getByRole('option', { name: 'Cherry' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
     });
 
     it('keeps its text when onValueChange cancels the change', async () => {
       const screen = await render(
-        <Tickers
-          items={TICKERS}
+        <Fruits
+          items={FRUITS}
           defaultValue='a'
           onValueChange={(_value, eventDetails) => {
             eventDetails.cancel();
           }}
         />,
       );
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
-      await expect.poll(() => inputValue(screen.getByPlaceholder('Symbol').element())).toBe('a');
-      await expect.element(screen.getByRole('option', { name: 'AAPL' })).toBeVisible();
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'ch');
+      await expect.poll(() => inputValue(screen.getByPlaceholder('Fruit').element())).toBe('a');
+      await expect.element(screen.getByRole('option', { name: 'Apple' })).toBeVisible();
     });
 
     it('starts with the text of its defaultValue', async () => {
-      const screen = await render(<Tickers items={TICKERS} defaultValue='nv' />);
-      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('nv');
-      await expect.element(screen.getByRole('option', { name: 'NVDA' })).toBeVisible();
-      await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+      const screen = await render(<Fruits items={FRUITS} defaultValue='ba' />);
+      expect(inputValue(screen.getByPlaceholder('Fruit').element())).toBe('ba');
+      await expect.element(screen.getByRole('option', { name: 'Banana' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
     });
 
     it('matches items with its filter alone', async () => {
       const screen = await render(
-        <Tickers
-          items={TICKERS}
-          filter={(ticker, query) =>
-            ticker.startsWith(query.toUpperCase()) || (ticker === 'MSFT' && query === 'windows')
+        <Fruits
+          items={FRUITS}
+          filter={(fruit, query) =>
+            fruit.toLowerCase().startsWith(query) || (fruit === 'Cherry' && query === 'red')
           }
         />,
       );
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'a');
-      await expect.element(screen.getByRole('option', { name: 'AMZN' })).toBeVisible();
-      await expect.element(screen.getByRole('option', { name: 'NVDA' })).not.toBeInTheDocument();
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'a');
+      await expect.element(screen.getByRole('option', { name: 'Apricot' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'Banana' })).not.toBeInTheDocument();
       // An item whose text doesn't hold the typed text shows when the filter
       // says so.
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'windows');
-      await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'red');
+      await expect.element(screen.getByRole('option', { name: 'Cherry' })).toBeVisible();
     });
 
     it('matches a { value, label } item by its label', async () => {
       const screen = await render(
         <Command
           items={[
-            { value: 'aapl', label: 'Apple' },
-            { value: 'msft', label: 'Microsoft' },
+            { value: 'apple', label: 'Apple' },
+            { value: 'blue', label: 'Blueberry' },
           ]}
         >
-          <CommandInput placeholder='Symbol' />
+          <CommandInput placeholder='Fruit' />
           <CommandList>
             {(item: { readonly value: string; readonly label: string }) => (
               <CommandItem key={item.value} value={item}>
@@ -255,8 +255,8 @@ describe('command', () => {
           </CommandList>
         </Command>,
       );
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'soft');
-      await expect.element(screen.getByRole('option', { name: 'Microsoft' })).toBeVisible();
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'berry');
+      await expect.element(screen.getByRole('option', { name: 'Blueberry' })).toBeVisible();
       await expect.element(screen.getByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
     });
 
@@ -271,13 +271,13 @@ describe('command', () => {
         {
           description: 'items that are not an array',
           // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-          command: <Command items={'AAPL' as unknown as readonly string[]} />,
-          message: `'items' must be an array, got "AAPL"`,
+          command: <Command items={'Apple' as unknown as readonly string[]} />,
+          message: `'items' must be an array, got "Apple"`,
         },
         {
           description: 'items that mix groups and other entries',
-          command: <Command items={[{ label: 'Stocks', items: ['AAPL'] }, 'MSFT']} />,
-          message: `'items' must be all items or all groups with an 'items' array, got [{"label":"Stocks","items":["AAPL"]},"MSFT"]`,
+          command: <Command items={[{ label: 'Fruits', items: ['Apple'] }, 'Cherry']} />,
+          message: `'items' must be all items or all groups with an 'items' array, got [{"label":"Fruits","items":["Apple"]},"Cherry"]`,
         },
         {
           description: 'an item without a text, before anything is typed',
@@ -286,7 +286,7 @@ describe('command', () => {
         },
         {
           description: 'an item of a group without a text',
-          command: <Command items={[{ label: 'Stocks', items: ['AAPL', 5] }]} />,
+          command: <Command items={[{ label: 'Fruits', items: ['Apple', 5] }]} />,
           message: `${TEXT_MESSAGE}, got 5`,
         },
         {
@@ -297,13 +297,13 @@ describe('command', () => {
         {
           description: 'a value that is not a string',
           // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-          command: <Command items={TICKERS} value={5 as unknown as string} />,
+          command: <Command items={FRUITS} value={5 as unknown as string} />,
           message: `'value' must be a string, got 5`,
         },
         {
           description: 'a defaultValue that is not a string',
           // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-          command: <Command items={TICKERS} defaultValue={5 as unknown as string} />,
+          command: <Command items={FRUITS} defaultValue={5 as unknown as string} />,
           message: `'defaultValue' must be a string, got 5`,
         },
       ];
@@ -320,28 +320,28 @@ describe('command', () => {
 
   describe('CommandInput()', () => {
     it('puts its input in the box of an input group', async () => {
-      const screen = await render(<Symbols />);
-      const box = screen.getByPlaceholder('Symbol').element().parentElement;
+      const screen = await render(<GroupedFruits />);
+      const box = screen.getByPlaceholder('Fruit').element().parentElement;
       expect(box?.dataset.slot).toBe('input-group');
     });
 
     it('filters the items by the text typed', async () => {
-      const screen = await render(<Symbols />);
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
-      await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
-      await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+      const screen = await render(<GroupedFruits />);
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'ch');
+      await expect.element(screen.getByRole('option', { name: 'Cherry' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
       await expect
-        .element(screen.getByRole('option', { name: 'MSFT' }))
+        .element(screen.getByRole('option', { name: 'Cherry' }))
         .toHaveAttribute('data-highlighted');
     });
 
     it('dims its input and its magnifier once while the command is disabled', async () => {
       const screen = await render(
         <div>
-          <Command items={TICKERS}>
+          <Command items={FRUITS}>
             <CommandInput placeholder='On' />
           </Command>
-          <Command items={TICKERS} disabled>
+          <Command items={FRUITS} disabled>
             <CommandInput placeholder='Off' />
           </Command>
         </div>,
@@ -365,66 +365,66 @@ describe('command', () => {
   describe('CommandList()', () => {
     it('renders a flat list of items', async () => {
       const screen = await render(
-        <Command items={['AAPL', 'MSFT']}>
-          <CommandInput placeholder='Symbol' />
+        <Command items={['Apple', 'Cherry']}>
+          <CommandInput placeholder='Fruit' />
           <CommandList>
-            {(symbol: string) => (
-              <CommandItem key={symbol} value={symbol}>
-                {symbol}
+            {(fruit: string) => (
+              <CommandItem key={fruit} value={fruit}>
+                {fruit}
               </CommandItem>
             )}
           </CommandList>
         </Command>,
       );
-      await expect.element(screen.getByRole('option', { name: 'AAPL' })).toBeVisible();
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'ms');
-      await expect.element(screen.getByRole('option', { name: 'MSFT' })).toBeVisible();
-      await expect.element(screen.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+      await expect.element(screen.getByRole('option', { name: 'Apple' })).toBeVisible();
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'ch');
+      await expect.element(screen.getByRole('option', { name: 'Cherry' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
     });
   });
 
   describe('CommandEmpty()', () => {
     it('shows while no item matches', async () => {
-      const screen = await render(<Symbols />);
-      await expect.element(screen.getByText('No such symbol')).not.toBeInTheDocument();
+      const screen = await render(<GroupedFruits />);
+      await expect.element(screen.getByText('No such fruit')).not.toBeInTheDocument();
       // It stays in the page while items match, with no height.
       const empty = screen.container.querySelector('[data-slot="command-empty"]');
       if (!(empty instanceof HTMLElement)) {
         throw new Error('no empty box');
       }
       expect(empty.getBoundingClientRect().height).toBe(0);
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'zzz');
-      await expect.element(screen.getByText('No such symbol')).toBeVisible();
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'zzz');
+      await expect.element(screen.getByText('No such fruit')).toBeVisible();
     });
   });
 
   describe('CommandItem()', () => {
     it('is run with the arrow keys and Enter', async () => {
       const onRun = vi.fn<(id: string) => void>();
-      const screen = await render(<Symbols onRun={onRun} />);
-      await screen.getByPlaceholder('Symbol').click();
+      const screen = await render(<GroupedFruits onRun={onRun} />);
+      await screen.getByPlaceholder('Fruit').click();
       await userEvent.keyboard('{ArrowDown}');
-      const second = screen.getByRole('option', { name: 'AMZN' });
+      const second = screen.getByRole('option', { name: 'Apricot' });
       await expect.element(second).toHaveAttribute('data-highlighted');
       // The highlighted item has the muted background, and the others none.
       await expect
-        .element(screen.getByRole('option', { name: 'AAPL' }))
+        .element(screen.getByRole('option', { name: 'Apple' }))
         .toHaveStyle({ backgroundColor: TRANSPARENT });
       await expect.element(second).not.toHaveStyle({ backgroundColor: TRANSPARENT });
       await userEvent.keyboard('{Enter}');
-      expect(onRun).toHaveBeenCalledWith('AMZN');
+      expect(onRun).toHaveBeenCalledWith('Apricot');
     });
 
     it('is run with a click', async () => {
       const onRun = vi.fn<(id: string) => void>();
-      const screen = await render(<Symbols onRun={onRun} />);
-      await screen.getByRole('option', { name: 'NVDA' }).click();
-      expect(onRun).toHaveBeenCalledWith('NVDA');
+      const screen = await render(<GroupedFruits onRun={onRun} />);
+      await screen.getByRole('option', { name: 'Banana' }).click();
+      expect(onRun).toHaveBeenCalledWith('Banana');
     });
 
     it('is not run while disabled', async () => {
       const onRun = vi.fn<(id: string) => void>();
-      const screen = await render(<Symbols onRun={onRun} />);
+      const screen = await render(<GroupedFruits onRun={onRun} />);
       const disabled = screen.getByRole('option', { name: /Settings/ });
       await expect.element(disabled).toHaveAttribute('aria-disabled', 'true');
       await disabled.click({ force: true });
@@ -434,26 +434,26 @@ describe('command', () => {
 
   describe('CommandGroup()', () => {
     it('holds the items of its group', async () => {
-      const screen = await render(<Symbols />);
-      const stocks = screen.getByRole('group', { name: 'Stocks' });
-      await expect.element(stocks.getByRole('option', { name: 'MSFT' })).toBeVisible();
+      const screen = await render(<GroupedFruits />);
+      const fruits = screen.getByRole('group', { name: 'Fruits' });
+      await expect.element(fruits.getByRole('option', { name: 'Cherry' })).toBeVisible();
       await expect
-        .element(stocks.getByRole('option', { name: /Settings/ }))
+        .element(fruits.getByRole('option', { name: /Settings/ }))
         .not.toBeInTheDocument();
     });
 
     it('shows only while some of its items match, with its label', async () => {
-      const screen = await render(<Symbols />);
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'set');
+      const screen = await render(<GroupedFruits />);
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'set');
       await expect.element(screen.getByRole('group', { name: 'Pages' })).toBeVisible();
-      await expect.element(screen.getByRole('group', { name: 'Stocks' })).not.toBeInTheDocument();
-      await expect.element(screen.getByText('Stocks')).not.toBeInTheDocument();
+      await expect.element(screen.getByRole('group', { name: 'Fruits' })).not.toBeInTheDocument();
+      await expect.element(screen.getByText('Fruits')).not.toBeInTheDocument();
     });
   });
 
   describe('CommandGroupLabel()', () => {
     it('shows over its group and names it', async () => {
-      const screen = await render(<Symbols />);
+      const screen = await render(<GroupedFruits />);
       await expect.element(screen.getByText('Pages')).toBeVisible();
       await expect.element(screen.getByRole('group', { name: 'Pages' })).toBeInTheDocument();
     });
@@ -461,18 +461,18 @@ describe('command', () => {
 
   describe('CommandCollection()', () => {
     it('renders the items of its group that match the search', async () => {
-      const screen = await render(<Symbols />);
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'n');
-      const stocks = screen.getByRole('group', { name: 'Stocks' });
-      await expect.element(stocks.getByRole('option', { name: 'AMZN' })).toBeVisible();
-      await expect.element(stocks.getByRole('option', { name: 'NVDA' })).toBeVisible();
-      await expect.element(stocks.getByRole('option', { name: 'AAPL' })).not.toBeInTheDocument();
+      const screen = await render(<GroupedFruits />);
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'r');
+      const fruits = screen.getByRole('group', { name: 'Fruits' });
+      await expect.element(fruits.getByRole('option', { name: 'Apricot' })).toBeVisible();
+      await expect.element(fruits.getByRole('option', { name: 'Cherry' })).toBeVisible();
+      await expect.element(fruits.getByRole('option', { name: 'Apple' })).not.toBeInTheDocument();
     });
   });
 
   describe('CommandSeparator()', () => {
     it('draws a line between the groups', async () => {
-      const screen = await render(<Symbols />);
+      const screen = await render(<GroupedFruits />);
       const separator = screen.container.querySelector('[data-slot="command-separator"]');
       if (!(separator instanceof HTMLElement)) {
         throw new Error('no separator');
@@ -482,8 +482,8 @@ describe('command', () => {
     });
 
     it('is not drawn before the first group shown', async () => {
-      const screen = await render(<Symbols />);
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'set');
+      const screen = await render(<GroupedFruits />);
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'set');
       await expect.element(screen.getByRole('group', { name: 'Pages' })).toBeVisible();
       expect(screen.container.querySelector('[data-slot="command-separator"]')).toBeNull();
     });
@@ -491,7 +491,7 @@ describe('command', () => {
 
   describe('CommandShortcut()', () => {
     it('shows its keys in its item', async () => {
-      const screen = await render(<Symbols />);
+      const screen = await render(<GroupedFruits />);
       await expect.element(screen.getByText('⌘S')).toBeVisible();
     });
   });
@@ -502,8 +502,8 @@ describe('command', () => {
       const screen = await render(<Palette onRun={onRun} />);
       await expect.element(screen.getByRole('dialog', { name: 'Go to' })).toBeVisible();
       await expect.element(screen.getByPlaceholder('Page')).toHaveFocus();
-      await userEvent.keyboard('watch{Enter}');
-      expect(onRun).toHaveBeenCalledWith('Watch list');
+      await userEvent.keyboard('fav{Enter}');
+      expect(onRun).toHaveBeenCalledWith('Favorites');
     });
 
     it('closes on Escape in its input', async () => {

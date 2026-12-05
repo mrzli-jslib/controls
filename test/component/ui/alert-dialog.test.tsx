@@ -63,7 +63,7 @@ function DeleteDialog({ size, onDelete }: DeleteDialogProps) {
             <Trash2 />
           </AlertDialogMedia>
           <AlertDialogTitle>Delete the list?</AlertDialogTitle>
-          <AlertDialogDescription>Its symbols stay in the other lists.</AlertDialogDescription>
+          <AlertDialogDescription>Its fruits stay in the other lists.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter data-testid='footer'>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -105,7 +105,7 @@ describe('alert-dialog', () => {
       await expect.element(dialog).toBeVisible();
       await expect
         .element(dialog)
-        .toHaveAccessibleDescription('Its symbols stay in the other lists.');
+        .toHaveAccessibleDescription('Its fruits stay in the other lists.');
     });
 
     it('opens and closes as open says', async () => {
@@ -283,13 +283,13 @@ describe('alert-dialog', () => {
         <AlertDialog open>
           <AlertDialogContent>
             <AlertDialogTitle>Delete the list?</AlertDialogTitle>
-            <AlertDialogDescription>Its symbols stay.</AlertDialogDescription>
+            <AlertDialogDescription>Its fruits stay.</AlertDialogDescription>
           </AlertDialogContent>
         </AlertDialog>,
       );
       await expect
         .element(screen.getByRole('alertdialog'))
-        .toHaveAccessibleDescription('Its symbols stay.');
+        .toHaveAccessibleDescription('Its fruits stay.');
     });
   });
 

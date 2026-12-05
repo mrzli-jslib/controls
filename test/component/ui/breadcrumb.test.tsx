@@ -25,7 +25,7 @@ function Trail() {
         </BreadcrumbItem>
         <BreadcrumbSeparator>/</BreadcrumbSeparator>
         <BreadcrumbItem>
-          <BreadcrumbPage>Orders</BreadcrumbPage>
+          <BreadcrumbPage>Recipes</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -110,7 +110,7 @@ describe('breadcrumb', () => {
   describe('BreadcrumbPage()', () => {
     it('is the current page, a disabled link in the foreground color', async () => {
       const screen = await render(<Trail />);
-      const page = screen.getByRole('link', { name: 'Orders' });
+      const page = screen.getByRole('link', { name: 'Recipes' });
       await expect.element(page).toHaveAttribute('aria-current', 'page');
       await expect.element(page).toHaveAttribute('aria-disabled', 'true');
       expect(getComputedStyle(page.element()).color).toBe(themeColor('--foreground'));

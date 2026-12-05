@@ -28,10 +28,10 @@ describe('input-group', () => {
     it('shows a focus ring while its input has the focus', async () => {
       const screen = await render(
         <InputGroup>
-          <input aria-label='Symbol' />
+          <input aria-label='Name' />
         </InputGroup>,
       );
-      const input = screen.getByRole('textbox', { name: 'Symbol' });
+      const input = screen.getByRole('textbox', { name: 'Name' });
       const group = box(input.element());
       expect(getComputedStyle(group).boxShadow).toBe(NO_SHADOW);
       // A text field matches :focus-visible also when a click focuses it.
@@ -95,10 +95,10 @@ describe('input-group', () => {
     it('takes the classes of its box, such as a width', async () => {
       const screen = await render(
         <InputGroup className='w-40'>
-          <input aria-label='Symbol' />
+          <input aria-label='Name' />
         </InputGroup>,
       );
-      const group = box(screen.getByRole('textbox', { name: 'Symbol' }).element());
+      const group = box(screen.getByRole('textbox', { name: 'Name' }).element());
       expect(group.getBoundingClientRect().width).toBe(160);
     });
 
@@ -127,11 +127,11 @@ describe('input-group', () => {
 
     it('is a group that its aria-label names', async () => {
       const screen = await render(
-        <InputGroup aria-label='Price'>
+        <InputGroup aria-label='Amount'>
           <InputGroupInput aria-label='Amount' />
         </InputGroup>,
       );
-      await expect.element(screen.getByRole('group', { name: 'Price' })).toBeVisible();
+      await expect.element(screen.getByRole('group', { name: 'Amount' })).toBeVisible();
     });
 
     describe('data-disabled', () => {
@@ -152,12 +152,12 @@ describe('input-group', () => {
       for (const { description, input, expected } of EXAMPLES) {
         it(description, async () => {
           const screen = await render(
-            <InputGroup aria-label='Price' data-disabled={input}>
+            <InputGroup aria-label='Amount' data-disabled={input}>
               <InputGroupInput aria-label='Amount' />
             </InputGroup>,
           );
           const actual =
-            screen.getByRole('group', { name: 'Price' }).element().getAttribute('data-disabled') ??
+            screen.getByRole('group', { name: 'Amount' }).element().getAttribute('data-disabled') ??
             undefined;
           expect(actual).toBe(expected);
         });
@@ -172,16 +172,13 @@ describe('input-group', () => {
           <InputGroupAddon align='inline-end'>
             <span>end</span>
           </InputGroupAddon>
-          <input aria-label='Symbol' />
+          <input aria-label='Name' />
           <InputGroupAddon align='inline-start'>
             <Search aria-label='Search' />
           </InputGroupAddon>
         </InputGroup>,
       );
-      const input = screen
-        .getByRole('textbox', { name: 'Symbol' })
-        .element()
-        .getBoundingClientRect();
+      const input = screen.getByRole('textbox', { name: 'Name' }).element().getBoundingClientRect();
       const start = screen.getByLabelText('Search').element().getBoundingClientRect();
       const end = screen.getByText('end').element().getBoundingClientRect();
       expect(start.right).toBeLessThanOrEqual(input.left);
@@ -258,48 +255,48 @@ describe('input-group', () => {
     it('dims what is not a button once in a disabled group, where a disabled button dims itself', async () => {
       const screen = await render(
         <InputGroup data-disabled>
-          <InputGroupInput aria-label='Price' disabled />
+          <InputGroupInput aria-label='Amount' disabled />
           <InputGroupAddon>
-            <InputGroupText>USD</InputGroupText>
+            <InputGroupText>kg</InputGroupText>
           </InputGroupAddon>
           <InputGroupAddon align='inline-end'>
-            <span>per share</span>
+            <span>per piece</span>
             <InputGroupButton aria-label='Clear' disabled>
               <Search />
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>,
       );
-      expect(effectiveOpacity(screen.getByText('USD').element())).toBe(0.5);
-      expect(effectiveOpacity(screen.getByText('per share').element())).toBe(0.5);
+      expect(effectiveOpacity(screen.getByText('kg').element())).toBe(0.5);
+      expect(effectiveOpacity(screen.getByText('per piece').element())).toBe(0.5);
       expect(effectiveOpacity(screen.getByRole('button', { name: 'Clear' }).element())).toBe(0.5);
     });
 
     it('does not dim in a group that is not disabled, such as with data-disabled false', async () => {
       const screen = await render(
         <InputGroup data-disabled={false}>
-          <InputGroupInput aria-label='Price' />
+          <InputGroupInput aria-label='Amount' />
           <InputGroupAddon>
-            <InputGroupText>USD</InputGroupText>
+            <InputGroupText>kg</InputGroupText>
           </InputGroupAddon>
           <InputGroupAddon align='inline-end'>
-            <span>per share</span>
+            <span>per piece</span>
             <InputGroupButton aria-label='Clear'>
               <Search />
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>,
       );
-      expect(effectiveOpacity(screen.getByText('USD').element())).toBe(1);
-      expect(effectiveOpacity(screen.getByText('per share').element())).toBe(1);
+      expect(effectiveOpacity(screen.getByText('kg').element())).toBe(1);
+      expect(effectiveOpacity(screen.getByText('per piece').element())).toBe(1);
       expect(effectiveOpacity(screen.getByRole('button', { name: 'Clear' }).element())).toBe(1);
     });
   });
 
   describe('InputGroupText()', () => {
     it('is in a muted color', async () => {
-      const screen = await render(<InputGroupText>USD</InputGroupText>);
-      const text = screen.getByText('USD').element();
+      const screen = await render(<InputGroupText>kg</InputGroupText>);
+      const text = screen.getByText('kg').element();
       expect(getComputedStyle(text).color).not.toBe(getComputedStyle(document.body).color);
     });
   });
@@ -344,7 +341,7 @@ describe('input-group', () => {
     it('has no box of its own, and fills the line beside the addons', async () => {
       const screen = await render(
         <InputGroup className='w-40'>
-          <InputGroupInput aria-label='Symbol' />
+          <InputGroupInput aria-label='Name' />
           <InputGroupAddon align='inline-end'>
             <InputGroupButton aria-label='Clear'>
               <Search />
@@ -352,7 +349,7 @@ describe('input-group', () => {
           </InputGroupAddon>
         </InputGroup>,
       );
-      const input = screen.getByRole('textbox', { name: 'Symbol' }).element();
+      const input = screen.getByRole('textbox', { name: 'Name' }).element();
       expect(getComputedStyle(input).borderTopWidth).toBe('0px');
       const group = box(input).getBoundingClientRect();
       const button = screen

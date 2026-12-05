@@ -14,16 +14,16 @@ import {
 // A transparent image of 1 by 1 px.
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-function Watchlist() {
+function Favorites() {
   return (
     <Card data-testid='card'>
       <CardHeader data-testid='header'>
-        <CardTitle>Watchlist</CardTitle>
-        <CardDescription>The symbols you follow.</CardDescription>
+        <CardTitle>Favorites</CardTitle>
+        <CardDescription>The fruits you like.</CardDescription>
         <CardAction data-testid='action'>Add</CardAction>
       </CardHeader>
-      <CardContent>AAPL, MSFT</CardContent>
-      <CardFooter>12 symbols</CardFooter>
+      <CardContent>Apple, Cherry</CardContent>
+      <CardFooter>12 fruits</CardFooter>
     </Card>
   );
 }
@@ -31,9 +31,9 @@ function Watchlist() {
 describe('card', () => {
   describe('Card()', () => {
     it('shows its parts in order', async () => {
-      const screen = await render(<Watchlist />);
+      const screen = await render(<Favorites />);
       const text = screen.getByTestId('card').element().textContent;
-      expect(text).toBe('WatchlistThe symbols you follow.AddAAPL, MSFT12 symbols');
+      expect(text).toBe('FavoritesThe fruits you like.AddApple, Cherry12 fruits');
     });
 
     it('is padded by 16 px, or 12 px when small', async () => {
@@ -112,7 +112,7 @@ describe('card', () => {
 
   describe('theme', () => {
     it('gives the card its color from the theme', async () => {
-      const screen = await render(<Watchlist />);
+      const screen = await render(<Favorites />);
       const card = getComputedStyle(screen.getByTestId('card').element());
       expect(card.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
     });
@@ -120,8 +120,8 @@ describe('card', () => {
 
   describe('CardHeader()', () => {
     it('puts the action at the end of the title and the description', async () => {
-      const screen = await render(<Watchlist />);
-      const title = screen.getByText('Watchlist').element().getBoundingClientRect();
+      const screen = await render(<Favorites />);
+      const title = screen.getByText('Favorites').element().getBoundingClientRect();
       const action = screen.getByTestId('action').element().getBoundingClientRect();
       expect(action.left).toBeGreaterThanOrEqual(title.right);
       expect(action.top).toBeLessThanOrEqual(title.bottom);
@@ -130,15 +130,15 @@ describe('card', () => {
 
   describe('CardTitle()', () => {
     it('is medium weight', async () => {
-      const screen = await render(<Watchlist />);
-      expect(getComputedStyle(screen.getByText('Watchlist').element()).fontWeight).toBe('500');
+      const screen = await render(<Favorites />);
+      expect(getComputedStyle(screen.getByText('Favorites').element()).fontWeight).toBe('500');
     });
   });
 
   describe('CardFooter()', () => {
     it('is a row', async () => {
-      const screen = await render(<Watchlist />);
-      expect(getComputedStyle(screen.getByText('12 symbols').element()).display).toBe('flex');
+      const screen = await render(<Favorites />);
+      expect(getComputedStyle(screen.getByText('12 fruits').element()).display).toBe('flex');
     });
   });
 });

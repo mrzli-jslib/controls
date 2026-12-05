@@ -13,10 +13,10 @@ describe('switch', () => {
         // oxlint-disable-next-line jsx-a11y/label-has-associated-control
         <label>
           <Switch onCheckedChange={onCheckedChange} />
-          Live prices
+          Live updates
         </label>,
       );
-      const control = screen.getByRole('switch', { name: 'Live prices' });
+      const control = screen.getByRole('switch', { name: 'Live updates' });
       await expect.element(control).not.toBeChecked();
       await control.click();
       await expect.element(control).toBeChecked();

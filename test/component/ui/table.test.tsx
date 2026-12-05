@@ -14,30 +14,30 @@ import {
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
-function Closes() {
+function Amounts() {
   return (
     <Table>
-      <TableCaption>The closes</TableCaption>
+      <TableCaption>The amounts</TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead>Symbol</TableHead>
-          <TableHead>Close</TableHead>
+          <TableHead>Fruit</TableHead>
+          <TableHead>Amount</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow>
-          <TableCell>AAPL</TableCell>
-          <TableCell>189.84</TableCell>
+          <TableCell>Apple</TableCell>
+          <TableCell>12</TableCell>
         </TableRow>
         <TableRow data-state='selected'>
-          <TableCell>MSFT</TableCell>
-          <TableCell>411.22</TableCell>
+          <TableCell>Cherry</TableCell>
+          <TableCell>30</TableCell>
         </TableRow>
       </TableBody>
       <TableFooter>
         <TableRow>
           <TableCell>Total</TableCell>
-          <TableCell>601.06</TableCell>
+          <TableCell>42</TableCell>
         </TableRow>
       </TableFooter>
     </Table>
@@ -47,10 +47,10 @@ function Closes() {
 describe('table', () => {
   describe('Table()', () => {
     it('is a table named by its caption, with its heads and cells', async () => {
-      const screen = await render(<Closes />);
-      await expect.element(screen.getByRole('table', { name: 'The closes' })).toBeVisible();
-      await expect.element(screen.getByRole('cell', { name: 'Symbol' })).toBeVisible();
-      await expect.element(screen.getByRole('cell', { name: '411.22' })).toBeVisible();
+      const screen = await render(<Amounts />);
+      await expect.element(screen.getByRole('table', { name: 'The amounts' })).toBeVisible();
+      await expect.element(screen.getByRole('cell', { name: 'Fruit' })).toBeVisible();
+      await expect.element(screen.getByRole('cell', { name: '30' })).toBeVisible();
     });
 
     it('sits in a box that scrolls a wide table, which containerClassName styles', async () => {
@@ -77,26 +77,26 @@ describe('table', () => {
 
   describe('TableHeader()', () => {
     it('holds the rows of the head, first in the table', async () => {
-      const screen = await render(<Closes />);
+      const screen = await render(<Amounts />);
       const head = screen.getByRole('rowgroup').first().element();
       expect(head.tagName).toBe('THEAD');
-      expect(head.textContent).toBe('SymbolClose');
+      expect(head.textContent).toBe('FruitAmount');
     });
   });
 
   describe('TableBody()', () => {
     it('holds the rows of the body, with no line under the last', async () => {
-      const screen = await render(<Closes />);
+      const screen = await render(<Amounts />);
       const body = screen.getByRole('rowgroup').nth(1).element();
       expect(body.tagName).toBe('TBODY');
-      const lastRow = screen.getByRole('row', { name: /MSFT/ }).element();
+      const lastRow = screen.getByRole('row', { name: /Cherry/ }).element();
       expect(getComputedStyle(lastRow).borderBottomWidth).toBe('0px');
     });
   });
 
   describe('TableFooter()', () => {
     it('holds the rows of the foot, on a muted background', async () => {
-      const screen = await render(<Closes />);
+      const screen = await render(<Amounts />);
       const foot = screen.getByRole('rowgroup').last().element();
       expect(foot.tagName).toBe('TFOOT');
       expect(getComputedStyle(foot).backgroundColor).not.toBe(TRANSPARENT);
@@ -105,18 +105,18 @@ describe('table', () => {
 
   describe('TableRow()', () => {
     it('has a muted background while selected, and none otherwise', async () => {
-      const screen = await render(<Closes />);
+      const screen = await render(<Amounts />);
       await expect
-        .element(screen.getByRole('row', { name: /AAPL/ }))
+        .element(screen.getByRole('row', { name: /Apple/ }))
         .toHaveStyle({ backgroundColor: TRANSPARENT });
       await expect
-        .element(screen.getByRole('row', { name: /MSFT/ }))
+        .element(screen.getByRole('row', { name: /Cherry/ }))
         .not.toHaveStyle({ backgroundColor: TRANSPARENT });
     });
 
     it('has a line under it in the border color', async () => {
-      const screen = await render(<Closes />);
-      const row = screen.getByRole('row', { name: /AAPL/ }).element();
+      const screen = await render(<Amounts />);
+      const row = screen.getByRole('row', { name: /Apple/ }).element();
       expect(getComputedStyle(row).borderBottomWidth).toBe('1px');
       expect(getComputedStyle(row).borderBottomColor).not.toBe(getComputedStyle(row).color);
     });
@@ -124,8 +124,8 @@ describe('table', () => {
 
   describe('TableHead()', () => {
     it('is a compact heading cell', async () => {
-      const screen = await render(<Closes />);
-      const head = screen.getByRole('cell', { name: 'Symbol' });
+      const screen = await render(<Amounts />);
+      const head = screen.getByRole('cell', { name: 'Fruit' });
       await expect.element(head).toHaveProperty('tagName', 'TH');
       await expect.element(head).toHaveStyle({ height: '28px' });
     });
@@ -133,8 +133,8 @@ describe('table', () => {
 
   describe('TableCell()', () => {
     it('is a compact cell', async () => {
-      const screen = await render(<Closes />);
-      const cell = screen.getByRole('cell', { name: 'AAPL' });
+      const screen = await render(<Amounts />);
+      const cell = screen.getByRole('cell', { name: 'Apple' });
       await expect.element(cell).toHaveProperty('tagName', 'TD');
       await expect.element(cell).toHaveStyle({ height: '28px' });
     });
@@ -142,9 +142,9 @@ describe('table', () => {
 
   describe('TableCaption()', () => {
     it('shows under the table', async () => {
-      const screen = await render(<Closes />);
+      const screen = await render(<Amounts />);
       const lastRow = screen.getByRole('row', { name: /Total/ }).element().getBoundingClientRect();
-      const caption = screen.getByText('The closes').element().getBoundingClientRect();
+      const caption = screen.getByText('The amounts').element().getBoundingClientRect();
       expect(caption.top).toBeGreaterThanOrEqual(lastRow.bottom);
     });
   });

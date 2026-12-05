@@ -6,9 +6,9 @@ import { Heading } from '../../src/heading';
 describe('heading', () => {
   describe('Heading()', () => {
     it('is a heading of the second level', async () => {
-      const screen = await render(<Heading>Watch list</Heading>);
+      const screen = await render(<Heading>Favorites</Heading>);
       await expect
-        .element(screen.getByRole('heading', { name: 'Watch list', level: 2 }))
+        .element(screen.getByRole('heading', { name: 'Favorites', level: 2 }))
         .toBeVisible();
     });
 

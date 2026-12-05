@@ -9,33 +9,33 @@ describe('radio-group', () => {
     it('selects the item that is clicked, and tells its value', async () => {
       const onValueChange = vi.fn<(value: unknown, details: unknown) => void>();
       const screen = await render(
-        <RadioGroup aria-label='Order type' defaultValue='limit' onValueChange={onValueChange}>
-          <RadioGroupItem value='limit' aria-label='Limit' />
-          <RadioGroupItem value='market' aria-label='Market' />
+        <RadioGroup aria-label='Size' defaultValue='small' onValueChange={onValueChange}>
+          <RadioGroupItem value='small' aria-label='Small' />
+          <RadioGroupItem value='large' aria-label='Large' />
         </RadioGroup>,
       );
-      const limit = screen.getByRole('radio', { name: 'Limit' });
-      const market = screen.getByRole('radio', { name: 'Market' });
-      await expect.element(limit).toBeChecked();
-      await market.click();
-      await expect.element(market).toBeChecked();
-      await expect.element(limit).not.toBeChecked();
-      expect(onValueChange).toHaveBeenCalledWith('market', expect.anything());
+      const small = screen.getByRole('radio', { name: 'Small' });
+      const large = screen.getByRole('radio', { name: 'Large' });
+      await expect.element(small).toBeChecked();
+      await large.click();
+      await expect.element(large).toBeChecked();
+      await expect.element(small).not.toBeChecked();
+      expect(onValueChange).toHaveBeenCalledWith('large', expect.anything());
     });
 
     it('is named by aria-label, and its items by the labels around them', async () => {
       const screen = await render(
-        <RadioGroup aria-label='Order type'>
+        <RadioGroup aria-label='Size'>
           {/* The rule does not know that a RadioGroupItem is a control. */}
           {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control */}
           <label>
-            <RadioGroupItem value='limit' />
-            Limit
+            <RadioGroupItem value='small' />
+            Small
           </label>
         </RadioGroup>,
       );
-      await expect.element(screen.getByRole('radiogroup', { name: 'Order type' })).toBeVisible();
-      await expect.element(screen.getByRole('radio', { name: 'Limit' })).toBeVisible();
+      await expect.element(screen.getByRole('radiogroup', { name: 'Size' })).toBeVisible();
+      await expect.element(screen.getByRole('radio', { name: 'Small' })).toBeVisible();
     });
 
     it('takes values that are not strings', async () => {
@@ -52,32 +52,32 @@ describe('radio-group', () => {
 
     it('moves the selection with the arrow keys', async () => {
       const screen = await render(
-        <RadioGroup aria-label='Order type' defaultValue='limit'>
-          <RadioGroupItem value='limit' aria-label='Limit' />
-          <RadioGroupItem value='market' aria-label='Market' />
+        <RadioGroup aria-label='Size' defaultValue='small'>
+          <RadioGroupItem value='small' aria-label='Small' />
+          <RadioGroupItem value='large' aria-label='Large' />
         </RadioGroup>,
       );
-      const limit = screen.getByRole('radio', { name: 'Limit' });
-      await limit.click();
+      const small = screen.getByRole('radio', { name: 'Small' });
+      await small.click();
       await userEvent.keyboard('{ArrowDown}');
-      await expect.element(screen.getByRole('radio', { name: 'Market' })).toBeChecked();
+      await expect.element(screen.getByRole('radio', { name: 'Large' })).toBeChecked();
     });
 
     it('changes nothing while disabled, and dims its items', async () => {
       const screen = await render(
-        <RadioGroup aria-label='Order type' defaultValue='limit' disabled>
-          <RadioGroupItem value='limit' aria-label='Limit' />
-          <RadioGroupItem value='market' aria-label='Market' />
+        <RadioGroup aria-label='Size' defaultValue='small' disabled>
+          <RadioGroupItem value='small' aria-label='Small' />
+          <RadioGroupItem value='large' aria-label='Large' />
         </RadioGroup>,
       );
-      const market = screen.getByRole('radio', { name: 'Market' });
-      await market.click({ force: true });
-      await expect.element(market).not.toBeChecked();
-      expect(getComputedStyle(market.element()).opacity).toBe('0.5');
+      const large = screen.getByRole('radio', { name: 'Large' });
+      await large.click({ force: true });
+      await expect.element(large).not.toBeChecked();
+      expect(getComputedStyle(large.element()).opacity).toBe('0.5');
     });
 
     it('merges a class of className over its own', async () => {
-      const screen = await render(<RadioGroup aria-label='Order type' className='w-40' />);
+      const screen = await render(<RadioGroup aria-label='Size' className='w-40' />);
       const group = screen.getByRole('radiogroup').element();
       expect(group.classList.contains('w-40')).toBe(true);
       expect(group.classList.contains('w-full')).toBe(false);
@@ -87,11 +87,11 @@ describe('radio-group', () => {
   describe('RadioGroupItem()', () => {
     it('merges a class of className over its own', async () => {
       const screen = await render(
-        <RadioGroup aria-label='Order type'>
-          <RadioGroupItem value='limit' aria-label='Limit' className='size-6' />
+        <RadioGroup aria-label='Size'>
+          <RadioGroupItem value='small' aria-label='Small' className='size-6' />
         </RadioGroup>,
       );
-      const item = screen.getByRole('radio', { name: 'Limit' }).element();
+      const item = screen.getByRole('radio', { name: 'Small' }).element();
       expect(item.getBoundingClientRect().width).toBe(24);
     });
   });

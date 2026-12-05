@@ -23,12 +23,12 @@ import {
 } from '../../../src/ui/combobox';
 import { effectiveOpacity } from '../effective-opacity';
 
-const TICKERS = ['AAPL', 'AMZN', 'MSFT', 'NVDA'] as const;
+const FRUITS = ['Apple', 'Apricot', 'Banana', 'Cherry'] as const;
 
 // No background, as an item has while it is not highlighted.
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
-interface TickersProps {
+interface FruitsProps {
   readonly defaultValue?: string;
   readonly onValueChange?: (value: string | null) => void;
   readonly showTrigger?: boolean;
@@ -37,34 +37,34 @@ interface TickersProps {
   readonly className?: string;
 }
 
-// A combobox of tickers with its field and its popup.
-function Tickers({
+// A combobox of fruits with its field and its popup.
+function Fruits({
   defaultValue,
   onValueChange,
   showTrigger,
   showClear,
   disabled,
   className,
-}: TickersProps) {
+}: FruitsProps) {
   return (
     <Combobox
-      items={TICKERS}
+      items={FRUITS}
       defaultValue={defaultValue}
       onValueChange={onValueChange}
       disabled={disabled}
     >
       <ComboboxInput
-        placeholder='Symbol'
+        placeholder='Fruit'
         showTrigger={showTrigger}
         showClear={showClear}
         className={className}
       />
       <ComboboxContent>
-        <ComboboxEmpty>No such stock</ComboboxEmpty>
+        <ComboboxEmpty>No such fruit</ComboboxEmpty>
         <ComboboxList>
-          {(ticker: string) => (
-            <ComboboxItem key={ticker} value={ticker}>
-              {ticker}
+          {(fruit: string) => (
+            <ComboboxItem key={fruit} value={fruit}>
+              {fruit}
             </ComboboxItem>
           )}
         </ComboboxList>
@@ -86,17 +86,17 @@ interface EntryGroup {
 
 const GROUPS: readonly EntryGroup[] = [
   {
-    label: 'Stocks',
+    label: 'Fruits',
     items: [
-      { value: 'aapl', label: 'AAPL' },
-      { value: 'msft', label: 'MSFT' },
+      { value: 'apple', label: 'Apple' },
+      { value: 'cherry', label: 'Cherry' },
     ],
   },
   {
-    label: 'Funds',
+    label: 'Vegetables',
     items: [
-      { value: 'spy', label: 'SPY' },
-      { value: 'qqq', label: 'QQQ', disabled: true },
+      { value: 'carrot', label: 'Carrot' },
+      { value: 'leek', label: 'Leek', disabled: true },
     ],
   },
 ];
@@ -105,7 +105,7 @@ const GROUPS: readonly EntryGroup[] = [
 function Groups() {
   return (
     <Combobox items={GROUPS}>
-      <ComboboxInput placeholder='Symbol' />
+      <ComboboxInput placeholder='Fruit' />
       <ComboboxContent>
         <ComboboxList>
           {(group: EntryGroup, index: number) => (
@@ -129,7 +129,7 @@ function Groups() {
   );
 }
 
-interface WatchListProps {
+interface FavoritesProps {
   readonly defaultValue: readonly string[];
   readonly onValueChange?: (value: readonly string[]) => void;
   // A ref of the caller's to the box of the chips.
@@ -138,11 +138,11 @@ interface WatchListProps {
   readonly anchor?: RefObject<HTMLDivElement | null>;
 }
 
-// A combobox that picks several tickers, shown as chips.
-function WatchList({ defaultValue, onValueChange, chipsRef, anchor }: WatchListProps) {
+// A combobox that picks several fruits, shown as chips.
+function Favorites({ defaultValue, onValueChange, chipsRef, anchor }: FavoritesProps) {
   return (
     <Combobox
-      items={TICKERS}
+      items={FRUITS}
       multiple
       defaultValue={[...defaultValue]}
       onValueChange={(value) => {
@@ -156,22 +156,22 @@ function WatchList({ defaultValue, onValueChange, chipsRef, anchor }: WatchListP
               {values.map((value) => (
                 <ComboboxChip
                   key={value}
-                  showRemove={value !== 'MSFT'}
+                  showRemove={value !== 'Cherry'}
                   removeLabel={`Remove ${value}`}
                 >
                   {value}
                 </ComboboxChip>
               ))}
-              <ComboboxChipsInput placeholder='Add a stock' />
+              <ComboboxChipsInput placeholder='Add a fruit' />
             </>
           )}
         </ComboboxValue>
       </ComboboxChips>
       <ComboboxContent anchor={anchor}>
         <ComboboxList>
-          {(ticker: string) => (
-            <ComboboxItem key={ticker} value={ticker}>
-              {ticker}
+          {(fruit: string) => (
+            <ComboboxItem key={fruit} value={fruit}>
+              {fruit}
             </ComboboxItem>
           )}
         </ComboboxList>
@@ -201,27 +201,27 @@ function slot(name: string): HTMLElement {
 describe('combobox', () => {
   describe('Combobox()', () => {
     it('opens its popup of items when its field is clicked', async () => {
-      const screen = await render(<Tickers />);
+      const screen = await render(<Fruits />);
       await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
-      await screen.getByPlaceholder('Symbol').click();
+      await screen.getByPlaceholder('Fruit').click();
       await expect.element(screen.getByRole('listbox')).toBeVisible();
-      await expect.element(screen.getByRole('option', { name: 'NVDA' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'Banana' })).toBeVisible();
     });
 
     it('picks an item that is clicked, and shows it in its field', async () => {
       const onValueChange = vi.fn<(value: string | null) => void>();
-      const screen = await render(<Tickers onValueChange={onValueChange} />);
-      await screen.getByPlaceholder('Symbol').click();
-      await screen.getByRole('option', { name: 'MSFT' }).click();
-      expect(onValueChange.mock.lastCall?.[0]).toBe('MSFT');
+      const screen = await render(<Fruits onValueChange={onValueChange} />);
+      await screen.getByPlaceholder('Fruit').click();
+      await screen.getByRole('option', { name: 'Cherry' }).click();
+      expect(onValueChange.mock.lastCall?.[0]).toBe('Cherry');
       await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
-      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('MSFT');
+      expect(inputValue(screen.getByPlaceholder('Fruit').element())).toBe('Cherry');
     });
 
     describe('disabled', () => {
       it('disables its input and buttons', async () => {
-        const screen = await render(<Tickers defaultValue='MSFT' showClear disabled />);
-        await expect.element(screen.getByPlaceholder('Symbol')).toBeDisabled();
+        const screen = await render(<Fruits defaultValue='Cherry' showClear disabled />);
+        await expect.element(screen.getByPlaceholder('Fruit')).toBeDisabled();
         await expect.element(screen.getByRole('button', { name: 'Open popup' })).toBeDisabled();
         await expect
           .element(screen.getByRole('button', { name: 'Clear selection' }))
@@ -229,8 +229,8 @@ describe('combobox', () => {
       });
 
       it('dims its input and its buttons once', async () => {
-        const screen = await render(<Tickers defaultValue='MSFT' showClear disabled />);
-        const input = screen.getByPlaceholder('Symbol').element();
+        const screen = await render(<Fruits defaultValue='Cherry' showClear disabled />);
+        const input = screen.getByPlaceholder('Fruit').element();
         const trigger = screen.getByRole('button', { name: 'Open popup' }).element();
         const clear = screen.getByRole('button', { name: 'Clear selection' }).element();
         await expect.poll(() => effectiveOpacity(input)).toBe(0.5);
@@ -246,7 +246,7 @@ describe('combobox', () => {
         { description: 'on its box', input: () => slot('input-group') },
         {
           description: 'on its input',
-          input: (screen) => screen.getByPlaceholder('Symbol').element(),
+          input: (screen) => screen.getByPlaceholder('Fruit').element(),
         },
         {
           description: 'on its trigger',
@@ -255,7 +255,7 @@ describe('combobox', () => {
       ];
       for (const { description, input } of EXAMPLES) {
         it(`opens no popup on a press ${description}`, async () => {
-          const screen = await render(<Tickers disabled />);
+          const screen = await render(<Fruits disabled />);
           await userEvent.click(input(screen), { force: true });
           await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
           expect(document.querySelector('[data-slot="combobox-content"]')).toBeNull();
@@ -276,39 +276,39 @@ describe('combobox', () => {
       }
 
       it('shows every item, for its defaultValue', async () => {
-        const screen = await render(<Tickers defaultValue='MSFT' />);
-        await screen.getByPlaceholder('Symbol').click();
-        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        const screen = await render(<Fruits defaultValue='Cherry' />);
+        await screen.getByPlaceholder('Fruit').click();
+        await expect.poll(() => optionNames()).toStrictEqual([...FRUITS]);
         await userEvent.keyboard('{Backspace}');
-        await expect.poll(() => optionNames()).toStrictEqual(['MSFT']);
-        await userEvent.keyboard('T');
-        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await expect.poll(() => optionNames()).toStrictEqual(['Cherry']);
+        await userEvent.keyboard('y');
+        await expect.poll(() => optionNames()).toStrictEqual([...FRUITS]);
       });
 
       it('shows every item, for a value picked in it', async () => {
-        const screen = await render(<Tickers />);
-        await userEvent.fill(screen.getByPlaceholder('Symbol'), 'nv');
-        await screen.getByRole('option', { name: 'NVDA' }).click();
+        const screen = await render(<Fruits />);
+        await userEvent.fill(screen.getByPlaceholder('Fruit'), 'ba');
+        await screen.getByRole('option', { name: 'Banana' }).click();
         await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
-        await screen.getByPlaceholder('Symbol').click();
-        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await screen.getByPlaceholder('Fruit').click();
+        await expect.poll(() => optionNames()).toStrictEqual([...FRUITS]);
         await userEvent.keyboard('{Backspace}');
-        await expect.poll(() => optionNames()).toStrictEqual(['NVDA']);
-        await userEvent.keyboard('A');
-        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await expect.poll(() => optionNames()).toStrictEqual(['Banana']);
+        await userEvent.keyboard('a');
+        await expect.poll(() => optionNames()).toStrictEqual([...FRUITS]);
       });
 
       it('shows every item, for a value that the caller keeps', async () => {
         function Kept() {
-          const [value, setValue] = useState<string | null>('AMZN');
+          const [value, setValue] = useState<string | null>('Apricot');
           return (
-            <Combobox items={TICKERS} value={value} onValueChange={setValue}>
-              <ComboboxInput placeholder='Symbol' />
+            <Combobox items={FRUITS} value={value} onValueChange={setValue}>
+              <ComboboxInput placeholder='Fruit' />
               <ComboboxContent>
                 <ComboboxList>
-                  {(ticker: string) => (
-                    <ComboboxItem key={ticker} value={ticker}>
-                      {ticker}
+                  {(fruit: string) => (
+                    <ComboboxItem key={fruit} value={fruit}>
+                      {fruit}
                     </ComboboxItem>
                   )}
                 </ComboboxList>
@@ -317,99 +317,101 @@ describe('combobox', () => {
           );
         }
         const screen = await render(<Kept />);
-        await screen.getByPlaceholder('Symbol').click();
-        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await screen.getByPlaceholder('Fruit').click();
+        await expect.poll(() => optionNames()).toStrictEqual([...FRUITS]);
         await userEvent.keyboard('{Backspace}');
-        await expect.poll(() => optionNames()).toStrictEqual(['AMZN']);
-        await userEvent.keyboard('N');
-        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await expect.poll(() => optionNames()).toStrictEqual(['Apricot']);
+        await userEvent.keyboard('t');
+        await expect.poll(() => optionNames()).toStrictEqual([...FRUITS]);
         // The caller's next value counts, not only its first.
-        await screen.getByRole('option', { name: 'NVDA' }).click();
+        await screen.getByRole('option', { name: 'Banana' }).click();
         await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
-        await screen.getByPlaceholder('Symbol').click();
-        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await screen.getByPlaceholder('Fruit').click();
+        await expect.poll(() => optionNames()).toStrictEqual([...FRUITS]);
         await userEvent.keyboard('{Backspace}');
-        await expect.poll(() => optionNames()).toStrictEqual(['NVDA']);
-        await userEvent.keyboard('A');
-        await expect.poll(() => optionNames()).toStrictEqual([...TICKERS]);
+        await expect.poll(() => optionNames()).toStrictEqual(['Banana']);
+        await userEvent.keyboard('a');
+        await expect.poll(() => optionNames()).toStrictEqual([...FRUITS]);
       });
     });
 
     it('matches items by its filter, when it has one', async () => {
       const screen = await render(
         <Combobox
-          items={TICKERS}
-          filter={(ticker: string, query: string) => ticker.startsWith(query)}
+          items={FRUITS}
+          filter={(fruit: string, query: string) =>
+            fruit.toLowerCase().startsWith(query.toLowerCase())
+          }
         >
-          <ComboboxInput placeholder='Symbol' />
+          <ComboboxInput placeholder='Fruit' />
           <ComboboxContent>
             <ComboboxList>
-              {(ticker: string) => (
-                <ComboboxItem key={ticker} value={ticker}>
-                  {ticker}
+              {(fruit: string) => (
+                <ComboboxItem key={fruit} value={fruit}>
+                  {fruit}
                 </ComboboxItem>
               )}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>,
       );
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'A');
-      await expect.element(screen.getByRole('option', { name: 'AMZN' })).toBeVisible();
-      // MSFT holds no A, and NVDA holds one only at its end.
-      await expect.element(screen.getByRole('option', { name: 'NVDA' })).not.toBeInTheDocument();
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'a');
+      await expect.element(screen.getByRole('option', { name: 'Apricot' })).toBeVisible();
+      // Banana holds an a, but doesn't start with one.
+      await expect.element(screen.getByRole('option', { name: 'Banana' })).not.toBeInTheDocument();
     });
 
     it('starts with the item of its defaultValue', async () => {
-      const screen = await render(<Tickers defaultValue='NVDA' />);
-      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('NVDA');
+      const screen = await render(<Fruits defaultValue='Banana' />);
+      expect(inputValue(screen.getByPlaceholder('Fruit').element())).toBe('Banana');
     });
   });
 
   describe('ComboboxValue()', () => {
     it('shows the picked value, or its placeholder while none is', async () => {
       const screen = await render(
-        <Combobox items={TICKERS}>
-          <ComboboxTrigger aria-label='Stock' render={<Button variant='outline' />}>
-            <ComboboxValue placeholder='No stock' />
+        <Combobox items={FRUITS}>
+          <ComboboxTrigger aria-label='Favorite' render={<Button variant='outline' />}>
+            <ComboboxValue placeholder='No favorite' />
           </ComboboxTrigger>
           <ComboboxContent>
-            <ComboboxInput placeholder='Symbol' showTrigger={false} />
+            <ComboboxInput placeholder='Fruit' showTrigger={false} />
             <ComboboxList>
-              {(ticker: string) => (
-                <ComboboxItem key={ticker} value={ticker}>
-                  {ticker}
+              {(fruit: string) => (
+                <ComboboxItem key={fruit} value={fruit}>
+                  {fruit}
                 </ComboboxItem>
               )}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>,
       );
-      const trigger = screen.getByRole('combobox', { name: 'Stock' });
-      await expect.element(trigger).toHaveTextContent('No stock');
+      const trigger = screen.getByRole('combobox', { name: 'Favorite' });
+      await expect.element(trigger).toHaveTextContent('No favorite');
       await trigger.click();
-      await screen.getByRole('option', { name: 'NVDA' }).click();
-      await expect.element(trigger).toHaveTextContent('NVDA');
+      await screen.getByRole('option', { name: 'Banana' }).click();
+      await expect.element(trigger).toHaveTextContent('Banana');
     });
   });
 
   describe('ComboboxTrigger()', () => {
     it('opens and closes the popup, with a chevron after its content', async () => {
       const screen = await render(
-        <Combobox items={TICKERS}>
-          <ComboboxTrigger aria-label='Stocks' />
+        <Combobox items={FRUITS}>
+          <ComboboxTrigger aria-label='Fruits' />
           <ComboboxContent>
-            <ComboboxInput placeholder='Symbol' showTrigger={false} />
+            <ComboboxInput placeholder='Fruit' showTrigger={false} />
             <ComboboxList>
-              {(ticker: string) => (
-                <ComboboxItem key={ticker} value={ticker}>
-                  {ticker}
+              {(fruit: string) => (
+                <ComboboxItem key={fruit} value={fruit}>
+                  {fruit}
                 </ComboboxItem>
               )}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>,
       );
-      const trigger = screen.getByRole('combobox', { name: 'Stocks' });
+      const trigger = screen.getByRole('combobox', { name: 'Fruits' });
       expect(trigger.element().querySelector('svg')).not.toBeNull();
       await trigger.click();
       await expect.element(screen.getByRole('listbox')).toBeVisible();
@@ -420,21 +422,21 @@ describe('combobox', () => {
 
   describe('ComboboxInput()', () => {
     it('filters the items by the typed text', async () => {
-      const screen = await render(<Tickers />);
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'a');
-      await expect.element(screen.getByRole('option', { name: 'AAPL' })).toBeVisible();
-      await expect.element(screen.getByRole('option', { name: 'AMZN' })).toBeVisible();
-      await expect.element(screen.getByRole('option', { name: 'MSFT' })).not.toBeInTheDocument();
+      const screen = await render(<Fruits />);
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'a');
+      await expect.element(screen.getByRole('option', { name: 'Apple' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'Apricot' })).toBeVisible();
+      await expect.element(screen.getByRole('option', { name: 'Cherry' })).not.toBeInTheDocument();
     });
 
     it('has a button at its end that opens the popup', async () => {
-      const screen = await render(<Tickers />);
+      const screen = await render(<Fruits />);
       await screen.getByRole('button', { name: 'Open popup' }).click();
       await expect.element(screen.getByRole('listbox')).toBeVisible();
     });
 
     it('has no button that opens the popup when showTrigger is false', async () => {
-      const screen = await render(<Tickers showTrigger={false} />);
+      const screen = await render(<Fruits showTrigger={false} />);
       await expect
         .element(screen.getByRole('button', { name: 'Open popup' }))
         .not.toBeInTheDocument();
@@ -443,16 +445,16 @@ describe('combobox', () => {
     it('has a button that clears the value with showClear, beside the trigger', async () => {
       const onValueChange = vi.fn<(value: string | null) => void>();
       const screen = await render(
-        <Tickers defaultValue='MSFT' showClear onValueChange={onValueChange} />,
+        <Fruits defaultValue='Cherry' showClear onValueChange={onValueChange} />,
       );
       await expect.element(screen.getByRole('button', { name: 'Open popup' })).toBeVisible();
       await screen.getByRole('button', { name: 'Clear selection' }).click();
       expect(onValueChange.mock.lastCall?.[0]).toBeNull();
-      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('');
+      expect(inputValue(screen.getByPlaceholder('Fruit').element())).toBe('');
     });
 
     it('has no button that clears the value without showClear', async () => {
-      const screen = await render(<Tickers defaultValue='MSFT' />);
+      const screen = await render(<Fruits defaultValue='Cherry' />);
       await expect.element(screen.getByRole('button', { name: 'Open popup' })).toBeVisible();
       await expect
         .element(screen.getByRole('button', { name: 'Clear selection' }))
@@ -463,8 +465,8 @@ describe('combobox', () => {
       function Focused() {
         const ref = useRef<HTMLInputElement>(null);
         return (
-          <Combobox items={TICKERS}>
-            <ComboboxInput ref={ref} placeholder='Symbol' />
+          <Combobox items={FRUITS}>
+            <ComboboxInput ref={ref} placeholder='Fruit' />
             <Button
               onClick={() => {
                 ref.current?.focus();
@@ -477,19 +479,19 @@ describe('combobox', () => {
       }
       const screen = await render(<Focused />);
       await screen.getByRole('button', { name: 'Focus' }).click();
-      await expect.element(screen.getByPlaceholder('Symbol')).toHaveFocus();
+      await expect.element(screen.getByPlaceholder('Fruit')).toHaveFocus();
     });
 
     it('takes the classes of its box, such as a width', async () => {
-      await render(<Tickers className='w-40' />);
+      await render(<Fruits className='w-40' />);
       expect(slot('input-group').getBoundingClientRect().width).toBe(160);
     });
   });
 
   describe('ComboboxContent()', () => {
     it('stands below the field, as wide as it', async () => {
-      const screen = await render(<Tickers className='w-40' />);
-      await screen.getByPlaceholder('Symbol').click();
+      const screen = await render(<Fruits className='w-40' />);
+      await screen.getByPlaceholder('Fruit').click();
       const popup = slot('combobox-content');
       const field = slot('input-group').getBoundingClientRect();
       await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(field.bottom);
@@ -499,26 +501,26 @@ describe('combobox', () => {
 
     it('stands below the trigger, as wide as it, when the field is in the popup', async () => {
       const screen = await render(
-        <Combobox items={TICKERS}>
+        <Combobox items={FRUITS}>
           <ComboboxTrigger
-            aria-label='Stock'
+            aria-label='Favorite'
             render={<Button variant='outline' className='w-32' />}
           >
-            <ComboboxValue placeholder='No stock' />
+            <ComboboxValue placeholder='No favorite' />
           </ComboboxTrigger>
           <ComboboxContent>
-            <ComboboxInput placeholder='Symbol' showTrigger={false} />
+            <ComboboxInput placeholder='Fruit' showTrigger={false} />
             <ComboboxList>
-              {(ticker: string) => (
-                <ComboboxItem key={ticker} value={ticker}>
-                  {ticker}
+              {(fruit: string) => (
+                <ComboboxItem key={fruit} value={fruit}>
+                  {fruit}
                 </ComboboxItem>
               )}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>,
       );
-      const trigger = screen.getByRole('combobox', { name: 'Stock' });
+      const trigger = screen.getByRole('combobox', { name: 'Favorite' });
       await trigger.click();
       await expect.element(screen.getByRole('listbox')).toBeInTheDocument();
       const popup = slot('combobox-content');
@@ -531,16 +533,16 @@ describe('combobox', () => {
       function Anchored() {
         const anchor = useRef<HTMLDivElement>(null);
         return (
-          <Combobox items={TICKERS}>
+          <Combobox items={FRUITS}>
             <div className='flex flex-col gap-4'>
-              <ComboboxInput placeholder='Symbol' className='w-32' />
+              <ComboboxInput placeholder='Fruit' className='w-32' />
               <div ref={anchor} data-testid='anchor' className='h-4 w-60' />
             </div>
             <ComboboxContent anchor={anchor}>
               <ComboboxList>
-                {(ticker: string) => (
-                  <ComboboxItem key={ticker} value={ticker}>
-                    {ticker}
+                {(fruit: string) => (
+                  <ComboboxItem key={fruit} value={fruit}>
+                    {fruit}
                   </ComboboxItem>
                 )}
               </ComboboxList>
@@ -549,7 +551,7 @@ describe('combobox', () => {
         );
       }
       const screen = await render(<Anchored />);
-      await screen.getByPlaceholder('Symbol').click();
+      await screen.getByPlaceholder('Fruit').click();
       await expect.element(screen.getByRole('listbox')).toBeInTheDocument();
       const popup = slot('combobox-content');
       const box = screen.getByTestId('anchor').element().getBoundingClientRect();
@@ -558,8 +560,8 @@ describe('combobox', () => {
     });
 
     it('stands below the box of chips, with no anchor from the caller', async () => {
-      const screen = await render(<WatchList defaultValue={['AAPL']} />);
-      await screen.getByPlaceholder('Add a stock').click();
+      const screen = await render(<Favorites defaultValue={['Apple']} />);
+      await screen.getByPlaceholder('Add a fruit').click();
       const popup = slot('combobox-content');
       const chips = slot('combobox-chips').getBoundingClientRect();
       await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(chips.bottom);
@@ -569,10 +571,10 @@ describe('combobox', () => {
     it('stands below the anchor it is given rather than the box of chips', async () => {
       function Anchored() {
         const anchor = useRef<HTMLDivElement>(null);
-        return <WatchList defaultValue={['AAPL']} anchor={anchor} />;
+        return <Favorites defaultValue={['Apple']} anchor={anchor} />;
       }
       const screen = await render(<Anchored />);
-      await screen.getByPlaceholder('Add a stock').click();
+      await screen.getByPlaceholder('Add a fruit').click();
       await expect.element(screen.getByRole('listbox')).toBeInTheDocument();
       const popup = slot('combobox-content');
       const box = screen.getByTestId('anchor').element().getBoundingClientRect();
@@ -583,22 +585,22 @@ describe('combobox', () => {
 
   describe('ComboboxList()', () => {
     it('scrolls once it is taller than 18 rem less a field', async () => {
-      const many = Array.from({ length: 60 }, (_item, index) => `T${index}`);
+      const many = Array.from({ length: 60 }, (_item, index) => `Item ${index}`);
       const screen = await render(
         <Combobox items={many}>
-          <ComboboxInput placeholder='Symbol' />
+          <ComboboxInput placeholder='Fruit' />
           <ComboboxContent>
             <ComboboxList>
-              {(ticker: string) => (
-                <ComboboxItem key={ticker} value={ticker}>
-                  {ticker}
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
                 </ComboboxItem>
               )}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>,
       );
-      await screen.getByPlaceholder('Symbol').click();
+      await screen.getByPlaceholder('Fruit').click();
       const list = screen.getByRole('listbox').element();
       // 18 rem less 2.25 rem, at 16 px a rem.
       await expect.poll(() => list.getBoundingClientRect().height).toBe(252);
@@ -609,85 +611,85 @@ describe('combobox', () => {
   describe('ComboboxItem()', () => {
     it('is picked with the arrow keys and Enter, on the accent background', async () => {
       const onValueChange = vi.fn<(value: string | null) => void>();
-      const screen = await render(<Tickers onValueChange={onValueChange} />);
-      await screen.getByPlaceholder('Symbol').click();
+      const screen = await render(<Fruits onValueChange={onValueChange} />);
+      await screen.getByPlaceholder('Fruit').click();
       await userEvent.keyboard('{ArrowDown}{ArrowDown}');
-      const second = screen.getByRole('option', { name: 'AMZN' });
+      const second = screen.getByRole('option', { name: 'Apricot' });
       await expect.element(second).toHaveAttribute('data-highlighted');
       await expect.element(second).not.toHaveStyle({ backgroundColor: TRANSPARENT });
       await expect
-        .element(screen.getByRole('option', { name: 'AAPL' }))
+        .element(screen.getByRole('option', { name: 'Apple' }))
         .toHaveStyle({ backgroundColor: TRANSPARENT });
       await userEvent.keyboard('{Enter}');
-      expect(onValueChange.mock.lastCall?.[0]).toBe('AMZN');
+      expect(onValueChange.mock.lastCall?.[0]).toBe('Apricot');
     });
 
     it('shows a check mark while it is picked', async () => {
-      const screen = await render(<Tickers defaultValue='MSFT' />);
-      await screen.getByPlaceholder('Symbol').click();
-      const picked = screen.getByRole('option', { name: 'MSFT' });
+      const screen = await render(<Fruits defaultValue='Cherry' />);
+      await screen.getByPlaceholder('Fruit').click();
+      const picked = screen.getByRole('option', { name: 'Cherry' });
       await expect.element(picked).toHaveAttribute('data-selected');
       expect(picked.element().querySelector('svg')).not.toBeNull();
       expect(
-        screen.getByRole('option', { name: 'AAPL' }).element().querySelector('svg'),
+        screen.getByRole('option', { name: 'Apple' }).element().querySelector('svg'),
       ).toBeNull();
     });
 
     it('is not picked while disabled', async () => {
       const screen = await render(<Groups />);
-      await screen.getByPlaceholder('Symbol').click();
-      const disabled = screen.getByRole('option', { name: 'QQQ' });
+      await screen.getByPlaceholder('Fruit').click();
+      const disabled = screen.getByRole('option', { name: 'Leek' });
       await expect.element(disabled).toHaveAttribute('aria-disabled', 'true');
       await disabled.click({ force: true });
-      expect(inputValue(screen.getByPlaceholder('Symbol').element())).toBe('');
+      expect(inputValue(screen.getByPlaceholder('Fruit').element())).toBe('');
     });
   });
 
   describe('ComboboxGroup()', () => {
     it('holds the items of its group', async () => {
       const screen = await render(<Groups />);
-      await screen.getByPlaceholder('Symbol').click();
-      const stocks = screen.getByRole('group', { name: 'Stocks' });
-      await expect.element(stocks.getByRole('option', { name: 'MSFT' })).toBeVisible();
-      await expect.element(stocks.getByRole('option', { name: 'SPY' })).not.toBeInTheDocument();
+      await screen.getByPlaceholder('Fruit').click();
+      const fruits = screen.getByRole('group', { name: 'Fruits' });
+      await expect.element(fruits.getByRole('option', { name: 'Cherry' })).toBeVisible();
+      await expect.element(fruits.getByRole('option', { name: 'Carrot' })).not.toBeInTheDocument();
     });
   });
 
   describe('ComboboxGroupLabel()', () => {
     it('shows over its group and names it', async () => {
       const screen = await render(<Groups />);
-      await screen.getByPlaceholder('Symbol').click();
-      await expect.element(screen.getByText('Funds')).toBeVisible();
-      await expect.element(screen.getByRole('group', { name: 'Funds' })).toBeInTheDocument();
+      await screen.getByPlaceholder('Fruit').click();
+      await expect.element(screen.getByText('Vegetables')).toBeVisible();
+      await expect.element(screen.getByRole('group', { name: 'Vegetables' })).toBeInTheDocument();
     });
   });
 
   describe('ComboboxCollection()', () => {
     it('renders the items of its group that match the typed text', async () => {
       const screen = await render(<Groups />);
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'a');
-      const stocks = screen.getByRole('group', { name: 'Stocks' });
-      await expect.element(stocks.getByRole('option', { name: 'AAPL' })).toBeVisible();
-      await expect.element(stocks.getByRole('option', { name: 'MSFT' })).not.toBeInTheDocument();
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'a');
+      const fruits = screen.getByRole('group', { name: 'Fruits' });
+      await expect.element(fruits.getByRole('option', { name: 'Apple' })).toBeVisible();
+      await expect.element(fruits.getByRole('option', { name: 'Cherry' })).not.toBeInTheDocument();
     });
   });
 
   describe('ComboboxEmpty()', () => {
     it('shows while no item matches', async () => {
-      const screen = await render(<Tickers />);
-      await screen.getByPlaceholder('Symbol').click();
-      await expect.element(screen.getByText('No such stock')).not.toBeInTheDocument();
+      const screen = await render(<Fruits />);
+      await screen.getByPlaceholder('Fruit').click();
+      await expect.element(screen.getByText('No such fruit')).not.toBeInTheDocument();
       // It stays in the page while items match, with no height.
       expect(slot('combobox-empty').getBoundingClientRect().height).toBe(0);
-      await userEvent.fill(screen.getByPlaceholder('Symbol'), 'zzz');
-      await expect.element(screen.getByText('No such stock')).toBeVisible();
+      await userEvent.fill(screen.getByPlaceholder('Fruit'), 'zzz');
+      await expect.element(screen.getByText('No such fruit')).toBeVisible();
     });
   });
 
   describe('ComboboxSeparator()', () => {
     it('draws a line between the groups', async () => {
       const screen = await render(<Groups />);
-      await screen.getByPlaceholder('Symbol').click();
+      await screen.getByPlaceholder('Fruit').click();
       await expect.element(screen.getByRole('listbox')).toBeVisible();
       const separator = slot('combobox-separator');
       // The layout's height, which the popup's zoom while it opens leaves alone.
@@ -698,18 +700,18 @@ describe('combobox', () => {
 
   describe('ComboboxChips()', () => {
     it('holds a chip for each picked value, and the input', async () => {
-      const screen = await render(<WatchList defaultValue={['AAPL', 'MSFT']} />);
+      const screen = await render(<Favorites defaultValue={['Apple', 'Cherry']} />);
       const chips = slot('combobox-chips');
       expect(chips.querySelectorAll('[data-slot="combobox-chip"]')).toHaveLength(2);
-      expect(chips.contains(screen.getByPlaceholder('Add a stock').element())).toBe(true);
+      expect(chips.contains(screen.getByPlaceholder('Add a fruit').element())).toBe(true);
     });
 
     it('gives its box to the ref it is given too', async () => {
       const chipsRef = createRef<HTMLDivElement>();
-      const screen = await render(<WatchList defaultValue={['AAPL']} chipsRef={chipsRef} />);
+      const screen = await render(<Favorites defaultValue={['Apple']} chipsRef={chipsRef} />);
       expect(chipsRef.current).toBe(slot('combobox-chips'));
       // The popup still stands below the box.
-      await screen.getByPlaceholder('Add a stock').click();
+      await screen.getByPlaceholder('Add a fruit').click();
       const popup = slot('combobox-content');
       const chips = slot('combobox-chips').getBoundingClientRect();
       await expect.poll(() => popup.getBoundingClientRect().top).toBeGreaterThan(chips.bottom);
@@ -720,21 +722,21 @@ describe('combobox', () => {
     it('shows its value, with a button that removes it', async () => {
       const onValueChange = vi.fn<(value: readonly string[]) => void>();
       const screen = await render(
-        <WatchList defaultValue={['AAPL', 'NVDA']} onValueChange={onValueChange} />,
+        <Favorites defaultValue={['Apple', 'Banana']} onValueChange={onValueChange} />,
       );
-      await expect.element(screen.getByText('NVDA')).toBeVisible();
-      const remove = screen.getByRole('button', { name: 'Remove NVDA' });
+      await expect.element(screen.getByText('Banana')).toBeVisible();
+      const remove = screen.getByRole('button', { name: 'Remove Banana' });
       await expect.element(remove).toBeVisible();
       await remove.click();
-      expect(onValueChange.mock.lastCall?.[0]).toStrictEqual(['AAPL']);
-      await expect.element(screen.getByText('NVDA')).not.toBeInTheDocument();
+      expect(onValueChange.mock.lastCall?.[0]).toStrictEqual(['Apple']);
+      await expect.element(screen.getByText('Banana')).not.toBeInTheDocument();
     });
 
     it('names its remove button Remove when removeLabel is left out', async () => {
       const screen = await render(
-        <Combobox items={TICKERS} multiple defaultValue={['AAPL']}>
+        <Combobox items={FRUITS} multiple defaultValue={['Apple']}>
           <ComboboxChips>
-            <ComboboxChip>AAPL</ComboboxChip>
+            <ComboboxChip>Apple</ComboboxChip>
           </ComboboxChips>
         </Combobox>,
       );
@@ -742,10 +744,10 @@ describe('combobox', () => {
     });
 
     it('has no button that removes it when showRemove is false', async () => {
-      const screen = await render(<WatchList defaultValue={['MSFT']} />);
-      await expect.element(screen.getByText('MSFT')).toBeVisible();
+      const screen = await render(<Favorites defaultValue={['Cherry']} />);
+      await expect.element(screen.getByText('Cherry')).toBeVisible();
       await expect
-        .element(screen.getByRole('button', { name: 'Remove MSFT' }))
+        .element(screen.getByRole('button', { name: 'Remove Cherry' }))
         .not.toBeInTheDocument();
     });
   });
@@ -754,12 +756,12 @@ describe('combobox', () => {
     it('filters the items, and a pick adds a chip', async () => {
       const onValueChange = vi.fn<(value: readonly string[]) => void>();
       const screen = await render(
-        <WatchList defaultValue={['AAPL']} onValueChange={onValueChange} />,
+        <Favorites defaultValue={['Apple']} onValueChange={onValueChange} />,
       );
-      await userEvent.fill(screen.getByPlaceholder('Add a stock'), 'nv');
-      await expect.element(screen.getByRole('option', { name: 'MSFT' })).not.toBeInTheDocument();
-      await screen.getByRole('option', { name: 'NVDA' }).click();
-      expect(onValueChange.mock.lastCall?.[0]).toStrictEqual(['AAPL', 'NVDA']);
+      await userEvent.fill(screen.getByPlaceholder('Add a fruit'), 'ba');
+      await expect.element(screen.getByRole('option', { name: 'Cherry' })).not.toBeInTheDocument();
+      await screen.getByRole('option', { name: 'Banana' }).click();
+      expect(onValueChange.mock.lastCall?.[0]).toStrictEqual(['Apple', 'Banana']);
       const chips = slot('combobox-chips');
       expect(chips.querySelectorAll('[data-slot="combobox-chip"]')).toHaveLength(2);
     });

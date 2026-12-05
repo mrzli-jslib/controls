@@ -245,12 +245,12 @@ describe('context-menu', () => {
           <ContextMenuTrigger>Chart</ContextMenuTrigger>
           <ContextMenuContent>
             <ContextMenuCheckboxItem onCheckedChange={onCheckedChange}>
-              Volume
+              Labels
             </ContextMenuCheckboxItem>
           </ContextMenuContent>
         </ContextMenu>,
       );
-      const item = screen.getByRole('menuitemcheckbox', { name: 'Volume' });
+      const item = screen.getByRole('menuitemcheckbox', { name: 'Labels' });
       await expect.element(item).toHaveAttribute('aria-checked', 'false');
       expect(item.element().querySelector('svg')).toBeNull();
       await item.click();
@@ -271,18 +271,18 @@ describe('context-menu', () => {
             <ContextMenuRadioGroup defaultValue='name' onValueChange={onValueChange}>
               <ContextMenuLabel>Sort by</ContextMenuLabel>
               <ContextMenuRadioItem value='name'>Name</ContextMenuRadioItem>
-              <ContextMenuRadioItem value='price'>Price</ContextMenuRadioItem>
+              <ContextMenuRadioItem value='size'>Size</ContextMenuRadioItem>
             </ContextMenuRadioGroup>
           </ContextMenuContent>
         </ContextMenu>,
       );
       const name = screen.getByRole('menuitemradio', { name: 'Name' });
-      const price = screen.getByRole('menuitemradio', { name: 'Price' });
+      const size = screen.getByRole('menuitemradio', { name: 'Size' });
       await expect.element(name).toHaveAttribute('aria-checked', 'true');
       expect(name.element().querySelector('svg')).not.toBeNull();
-      await price.click();
-      expect(onValueChange.mock.lastCall?.[0]).toBe('price');
-      await expect.element(price).toHaveAttribute('aria-checked', 'true');
+      await size.click();
+      expect(onValueChange.mock.lastCall?.[0]).toBe('size');
+      await expect.element(size).toHaveAttribute('aria-checked', 'true');
       await expect.element(name).toHaveAttribute('aria-checked', 'false');
       await expect.element(screen.getByRole('group', { name: 'Sort by' })).toBeVisible();
     });
@@ -298,7 +298,7 @@ describe('context-menu', () => {
             <ContextMenuSub>
               <ContextMenuSubTrigger>Move to</ContextMenuSubTrigger>
               <ContextMenuSubContent data-testid='sub'>
-                <ContextMenuItem>Watchlist</ContextMenuItem>
+                <ContextMenuItem>Favorites</ContextMenuItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
           </ContextMenuContent>
@@ -307,20 +307,20 @@ describe('context-menu', () => {
       const trigger = screen.getByRole('menuitem', { name: 'Move to' });
       await trigger.click();
       const sub = screen.getByTestId('sub');
-      await expect.element(screen.getByRole('menuitem', { name: 'Watchlist' })).toBeVisible();
+      await expect.element(screen.getByRole('menuitem', { name: 'Favorites' })).toBeVisible();
       await expect.element(trigger).toHaveAttribute('data-popup-open');
-      await screen.getByRole('menuitem', { name: 'Watchlist' }).hover();
+      await screen.getByRole('menuitem', { name: 'Favorites' }).hover();
       await expect.element(trigger).toHaveStyle({ backgroundColor: themeColor('--accent') });
       await expect
         .poll(() => sub.element().getBoundingClientRect().left)
         .toBeGreaterThanOrEqual(trigger.element().getBoundingClientRect().right);
       // As wide as its items, at least 128 px, though its trigger is wider.
       await expect.poll(() => sub.element().getBoundingClientRect().width).toBe(128);
-      const watchlist = screen.getByRole('menuitem', { name: 'Watchlist' }).element();
+      const favorites = screen.getByRole('menuitem', { name: 'Favorites' }).element();
       await expect
         .poll(() =>
           Math.abs(
-            watchlist.getBoundingClientRect().top - trigger.element().getBoundingClientRect().top,
+            favorites.getBoundingClientRect().top - trigger.element().getBoundingClientRect().top,
           ),
         )
         .toBeLessThanOrEqual(1);
@@ -334,7 +334,7 @@ describe('context-menu', () => {
             <ContextMenuSub>
               <ContextMenuSubTrigger disabled>Move to</ContextMenuSubTrigger>
               <ContextMenuSubContent>
-                <ContextMenuItem>Watchlist</ContextMenuItem>
+                <ContextMenuItem>Favorites</ContextMenuItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
           </ContextMenuContent>
@@ -345,7 +345,7 @@ describe('context-menu', () => {
       await expect.poll(() => effectiveOpacity(trigger.element())).toBe(0.5);
       await trigger.click({ force: true });
       await expect
-        .element(screen.getByRole('menuitem', { name: 'Watchlist' }))
+        .element(screen.getByRole('menuitem', { name: 'Favorites' }))
         .not.toBeInTheDocument();
     });
   });

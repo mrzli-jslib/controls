@@ -28,11 +28,11 @@ function Questions({ multiple, defaultValue, onValueChange, disabledHours }: Que
       <AccordionItem value='fees' data-testid='fees'>
         <AccordionTrigger>What are the fees?</AccordionTrigger>
         <AccordionContent className='italic' data-testid='fees-panel'>
-          None for a limit order.
+          None for a day pass.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value='hours' disabled={disabledHours} data-testid='hours'>
-        <AccordionTrigger>When does it trade?</AccordionTrigger>
+        <AccordionTrigger>When is it open?</AccordionTrigger>
         <AccordionContent>From 9:30 to 16:00.</AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -44,27 +44,27 @@ describe('accordion', () => {
     it('shows an item content when its trigger is clicked, and hides it on the next click', async () => {
       const screen = await render(<Questions />);
       const trigger = screen.getByRole('button', { name: 'What are the fees?' });
-      await expect.element(screen.getByText('None for a limit order.')).not.toBeInTheDocument();
+      await expect.element(screen.getByText('None for a day pass.')).not.toBeInTheDocument();
       await trigger.click();
-      await expect.element(screen.getByText('None for a limit order.')).toBeVisible();
+      await expect.element(screen.getByText('None for a day pass.')).toBeVisible();
       await trigger.click();
-      await expect.element(screen.getByText('None for a limit order.')).not.toBeInTheDocument();
+      await expect.element(screen.getByText('None for a day pass.')).not.toBeInTheDocument();
     });
 
     it('keeps one item open at a time', async () => {
       const screen = await render(<Questions />);
       await screen.getByRole('button', { name: 'What are the fees?' }).click();
-      await screen.getByRole('button', { name: 'When does it trade?' }).click();
+      await screen.getByRole('button', { name: 'When is it open?' }).click();
       await expect.element(screen.getByText('From 9:30 to 16:00.')).toBeVisible();
-      await expect.element(screen.getByText('None for a limit order.')).not.toBeInTheDocument();
+      await expect.element(screen.getByText('None for a day pass.')).not.toBeInTheDocument();
     });
 
     it('keeps several items open with multiple', async () => {
       const screen = await render(<Questions multiple />);
       await screen.getByRole('button', { name: 'What are the fees?' }).click();
-      await screen.getByRole('button', { name: 'When does it trade?' }).click();
+      await screen.getByRole('button', { name: 'When is it open?' }).click();
       await expect.element(screen.getByText('From 9:30 to 16:00.')).toBeVisible();
-      await expect.element(screen.getByText('None for a limit order.')).toBeVisible();
+      await expect.element(screen.getByText('None for a day pass.')).toBeVisible();
     });
 
     it('opens the items of defaultValue from the start', async () => {
@@ -75,7 +75,7 @@ describe('accordion', () => {
     it('calls onValueChange with the values of the open items', async () => {
       const onValueChange = vi.fn<(value: string[]) => void>();
       const screen = await render(<Questions onValueChange={onValueChange} />);
-      await screen.getByRole('button', { name: 'When does it trade?' }).click();
+      await screen.getByRole('button', { name: 'When is it open?' }).click();
       expect(onValueChange.mock.calls[0]?.[0]).toEqual(['hours']);
     });
 
@@ -99,7 +99,7 @@ describe('accordion', () => {
 
     it('ignores its trigger while it is disabled, and dims it', async () => {
       const screen = await render(<Questions disabledHours />);
-      const trigger = screen.getByRole('button', { name: 'When does it trade?' });
+      const trigger = screen.getByRole('button', { name: 'When is it open?' });
       expect(getComputedStyle(trigger.element()).opacity).toBe('0.5');
       await trigger.click({ force: true });
       await expect.element(screen.getByText('From 9:30 to 16:00.')).not.toBeInTheDocument();
@@ -184,7 +184,7 @@ describe('accordion', () => {
 
     it('gives its className to the box inside it, with a padding of 8 px below', async () => {
       const screen = await render(<Questions defaultValue={['fees']} />);
-      const inner = screen.getByText('None for a limit order.').element();
+      const inner = screen.getByText('None for a day pass.').element();
       expect(inner.classList.contains('italic')).toBe(true);
       expect(getComputedStyle(inner).paddingBottom).toBe('8px');
     });

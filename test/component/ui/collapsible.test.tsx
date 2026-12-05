@@ -14,7 +14,7 @@ function Details({ defaultOpen, disabled, onOpenChange }: DetailsProps) {
   return (
     <Collapsible defaultOpen={defaultOpen} disabled={disabled} onOpenChange={onOpenChange}>
       <CollapsibleTrigger render={<Button variant='ghost' />}>Details</CollapsibleTrigger>
-      <CollapsibleContent>Bought at 182.40.</CollapsibleContent>
+      <CollapsibleContent>Picked today.</CollapsibleContent>
     </Collapsible>
   );
 }
@@ -24,31 +24,31 @@ describe('collapsible', () => {
     it('hides its content until its trigger is clicked, and hides it again on the next click', async () => {
       const screen = await render(<Details />);
       const trigger = screen.getByRole('button', { name: 'Details' });
-      await expect.element(screen.getByText('Bought at 182.40.')).not.toBeInTheDocument();
+      await expect.element(screen.getByText('Picked today.')).not.toBeInTheDocument();
       await trigger.click();
-      await expect.element(screen.getByText('Bought at 182.40.')).toBeVisible();
+      await expect.element(screen.getByText('Picked today.')).toBeVisible();
       await trigger.click();
-      await expect.element(screen.getByText('Bought at 182.40.')).not.toBeInTheDocument();
+      await expect.element(screen.getByText('Picked today.')).not.toBeInTheDocument();
     });
 
     it('shows its content from the start with defaultOpen', async () => {
       const screen = await render(<Details defaultOpen />);
-      await expect.element(screen.getByText('Bought at 182.40.')).toBeVisible();
+      await expect.element(screen.getByText('Picked today.')).toBeVisible();
     });
 
     it('opens and closes as open says', async () => {
       const screen = await render(
         <Collapsible open>
-          <CollapsibleContent>Bought at 182.40.</CollapsibleContent>
+          <CollapsibleContent>Picked today.</CollapsibleContent>
         </Collapsible>,
       );
-      await expect.element(screen.getByText('Bought at 182.40.')).toBeVisible();
+      await expect.element(screen.getByText('Picked today.')).toBeVisible();
       await screen.rerender(
         <Collapsible open={false}>
-          <CollapsibleContent>Bought at 182.40.</CollapsibleContent>
+          <CollapsibleContent>Picked today.</CollapsibleContent>
         </Collapsible>,
       );
-      await expect.element(screen.getByText('Bought at 182.40.')).not.toBeInTheDocument();
+      await expect.element(screen.getByText('Picked today.')).not.toBeInTheDocument();
     });
 
     it('calls onOpenChange with whether it opens', async () => {
@@ -61,7 +61,7 @@ describe('collapsible', () => {
     it('ignores its trigger while it is disabled', async () => {
       const screen = await render(<Details disabled />);
       await screen.getByRole('button', { name: 'Details' }).click({ force: true });
-      await expect.element(screen.getByText('Bought at 182.40.')).not.toBeInTheDocument();
+      await expect.element(screen.getByText('Picked today.')).not.toBeInTheDocument();
     });
   });
 
@@ -80,10 +80,10 @@ describe('collapsible', () => {
       const screen = await render(
         <Collapsible>
           <CollapsibleTrigger>Details</CollapsibleTrigger>
-          <CollapsibleContent keepMounted>Bought at 182.40.</CollapsibleContent>
+          <CollapsibleContent keepMounted>Picked today.</CollapsibleContent>
         </Collapsible>,
       );
-      const content = screen.getByText('Bought at 182.40.');
+      const content = screen.getByText('Picked today.');
       await expect.element(content).toBeInTheDocument();
       await expect.element(content).not.toBeVisible();
     });

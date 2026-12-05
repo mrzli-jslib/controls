@@ -19,9 +19,9 @@ describe('navigation-menu-trigger-style', () => {
           <NavigationMenu>
             <NavigationMenuList>
               <NavigationMenuItem>
-                <NavigationMenuTrigger>Markets</NavigationMenuTrigger>
+                <NavigationMenuTrigger>Fruits</NavigationMenuTrigger>
                 <NavigationMenuContent>
-                  <NavigationMenuLink href='#stocks'>Stocks</NavigationMenuLink>
+                  <NavigationMenuLink href='#citrus'>Citrus</NavigationMenuLink>
                 </NavigationMenuContent>
               </NavigationMenuItem>
               <NavigationMenuItem>
@@ -34,7 +34,7 @@ describe('navigation-menu-trigger-style', () => {
         </div>,
       );
       const docs = screen.getByRole('link', { name: 'Docs' });
-      const trigger = screen.getByRole('button', { name: 'Markets' });
+      const trigger = screen.getByRole('button', { name: 'Fruits' });
       expect(docs.element().getBoundingClientRect().height).toBe(28);
       expect(docs.element().getBoundingClientRect().height).toBe(
         trigger.element().getBoundingClientRect().height,

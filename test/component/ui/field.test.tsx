@@ -22,11 +22,11 @@ describe('field', () => {
     it('lays out its parts in a column by default', async () => {
       const screen = await render(
         <Field>
-          <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
-          <Input id='symbol' />
+          <FieldLabel htmlFor='name'>Name</FieldLabel>
+          <Input id='name' />
         </Field>,
       );
-      const label = screen.getByText('Symbol').element().getBoundingClientRect();
+      const label = screen.getByText('Name').element().getBoundingClientRect();
       const input = screen.getByRole('textbox').element().getBoundingClientRect();
       expect(input.top).toBeGreaterThanOrEqual(label.bottom);
       expect(input.left).toBe(label.left);
@@ -35,14 +35,14 @@ describe('field', () => {
     it('lays out its parts in a row when it is horizontal', async () => {
       const screen = await render(
         <Field orientation='horizontal' data-testid='field'>
-          <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
-          <Input id='symbol' className='w-24' />
+          <FieldLabel htmlFor='name'>Name</FieldLabel>
+          <Input id='name' className='w-24' />
         </Field>,
       );
       await expect
         .element(screen.getByTestId('field'))
         .toHaveAttribute('data-orientation', 'horizontal');
-      const label = screen.getByText('Symbol').element().getBoundingClientRect();
+      const label = screen.getByText('Name').element().getBoundingClientRect();
       const input = screen.getByRole('textbox').element().getBoundingClientRect();
       expect(input.left).toBeGreaterThanOrEqual(label.right);
       expect(input.top).toBeLessThan(label.bottom);
@@ -111,7 +111,7 @@ describe('field', () => {
     it('takes the classes of its caller, such as a gap', async () => {
       const screen = await render(
         <Field data-testid='field' className='gap-6'>
-          <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
+          <FieldLabel htmlFor='name'>Name</FieldLabel>
         </Field>,
       );
       expect(getComputedStyle(screen.getByTestId('field').element()).rowGap).toBe('24px');
@@ -119,11 +119,11 @@ describe('field', () => {
 
     it('is a group that its aria-label names', async () => {
       const screen = await render(
-        <Field aria-label='Price'>
+        <Field aria-label='Amount'>
           <Input aria-label='Amount' />
         </Field>,
       );
-      await expect.element(screen.getByRole('group', { name: 'Price' })).toBeVisible();
+      await expect.element(screen.getByRole('group', { name: 'Amount' })).toBeVisible();
     });
   });
 
@@ -131,11 +131,11 @@ describe('field', () => {
     it('names the control it is for', async () => {
       const screen = await render(
         <Field>
-          <FieldLabel htmlFor='symbol'>Symbol</FieldLabel>
-          <Input id='symbol' />
+          <FieldLabel htmlFor='name'>Name</FieldLabel>
+          <Input id='name' />
         </Field>,
       );
-      await expect.element(screen.getByRole('textbox', { name: 'Symbol' })).toBeVisible();
+      await expect.element(screen.getByRole('textbox', { name: 'Name' })).toBeVisible();
     });
 
     it('dims in a disabled field', async () => {
@@ -175,8 +175,8 @@ describe('field', () => {
 
   describe('FieldDescription()', () => {
     it('is muted text', async () => {
-      const screen = await render(<FieldDescription>The ticker.</FieldDescription>);
-      expect(getComputedStyle(screen.getByText('The ticker.').element()).color).not.toBe(
+      const screen = await render(<FieldDescription>The fruit.</FieldDescription>);
+      expect(getComputedStyle(screen.getByText('The fruit.').element()).color).not.toBe(
         getComputedStyle(document.body).color,
       );
     });
@@ -315,8 +315,8 @@ describe('field', () => {
   describe('FieldError()', () => {
     describe('valid', () => {
       it('shows its children with the role alert', async () => {
-        const screen = await render(<FieldError>Enter a symbol</FieldError>);
-        await expect.element(screen.getByRole('alert')).toHaveTextContent('Enter a symbol');
+        const screen = await render(<FieldError>Enter a fruit</FieldError>);
+        await expect.element(screen.getByRole('alert')).toHaveTextContent('Enter a fruit');
       });
 
       it('shows the message of one error as text', async () => {

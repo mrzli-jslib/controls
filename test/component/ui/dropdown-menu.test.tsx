@@ -224,12 +224,12 @@ describe('dropdown-menu', () => {
           <DropdownMenuTrigger>View</DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuCheckboxItem onCheckedChange={onCheckedChange}>
-              Volume
+              Labels
             </DropdownMenuCheckboxItem>
           </DropdownMenuContent>
         </DropdownMenu>,
       );
-      const item = screen.getByRole('menuitemcheckbox', { name: 'Volume' });
+      const item = screen.getByRole('menuitemcheckbox', { name: 'Labels' });
       await expect.element(item).toHaveAttribute('aria-checked', 'false');
       expect(item.element().querySelector('svg')).toBeNull();
       await item.click();
@@ -250,18 +250,18 @@ describe('dropdown-menu', () => {
             <DropdownMenuRadioGroup defaultValue='name' onValueChange={onValueChange}>
               <DropdownMenuLabel>Sort by</DropdownMenuLabel>
               <DropdownMenuRadioItem value='name'>Name</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value='price'>Price</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value='size'>Size</DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>,
       );
       const name = screen.getByRole('menuitemradio', { name: 'Name' });
-      const price = screen.getByRole('menuitemradio', { name: 'Price' });
+      const size = screen.getByRole('menuitemradio', { name: 'Size' });
       await expect.element(name).toHaveAttribute('aria-checked', 'true');
       expect(name.element().querySelector('svg')).not.toBeNull();
-      await price.click();
-      expect(onValueChange.mock.lastCall?.[0]).toBe('price');
-      await expect.element(price).toHaveAttribute('aria-checked', 'true');
+      await size.click();
+      expect(onValueChange.mock.lastCall?.[0]).toBe('size');
+      await expect.element(size).toHaveAttribute('aria-checked', 'true');
       await expect.element(name).toHaveAttribute('aria-checked', 'false');
       await expect.element(screen.getByRole('group', { name: 'Sort by' })).toBeVisible();
     });
@@ -277,7 +277,7 @@ describe('dropdown-menu', () => {
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>Move to</DropdownMenuSubTrigger>
               <DropdownMenuSubContent data-testid='sub'>
-                <DropdownMenuItem>Watchlist</DropdownMenuItem>
+                <DropdownMenuItem>Favorites</DropdownMenuItem>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           </DropdownMenuContent>
@@ -286,9 +286,9 @@ describe('dropdown-menu', () => {
       const trigger = screen.getByRole('menuitem', { name: 'Move to' });
       await trigger.click();
       const sub = screen.getByTestId('sub');
-      await expect.element(screen.getByRole('menuitem', { name: 'Watchlist' })).toBeVisible();
+      await expect.element(screen.getByRole('menuitem', { name: 'Favorites' })).toBeVisible();
       await expect.element(trigger).toHaveAttribute('data-popup-open');
-      await screen.getByRole('menuitem', { name: 'Watchlist' }).hover();
+      await screen.getByRole('menuitem', { name: 'Favorites' }).hover();
       await expect.element(trigger).toHaveStyle({ backgroundColor: themeColor('--accent') });
       await expect
         .poll(() => sub.element().getBoundingClientRect().left)
@@ -305,7 +305,7 @@ describe('dropdown-menu', () => {
             <DropdownMenuSub>
               <DropdownMenuSubTrigger disabled>Move to</DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
-                <DropdownMenuItem>Watchlist</DropdownMenuItem>
+                <DropdownMenuItem>Favorites</DropdownMenuItem>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           </DropdownMenuContent>
@@ -316,7 +316,7 @@ describe('dropdown-menu', () => {
       await expect.poll(() => effectiveOpacity(trigger.element())).toBe(0.5);
       await trigger.click({ force: true });
       await expect
-        .element(screen.getByRole('menuitem', { name: 'Watchlist' }))
+        .element(screen.getByRole('menuitem', { name: 'Favorites' }))
         .not.toBeInTheDocument();
     });
   });

@@ -59,8 +59,8 @@ function AppMenus({ onSave, onShowGridChange }: AppMenusProps) {
               <Grid3x3 data-testid='grid-icon' />
               Show grid
             </MenubarCheckboxItem>
-            <MenubarRadioGroup defaultValue='candles'>
-              <MenubarRadioItem value='candles'>Candles</MenubarRadioItem>
+            <MenubarRadioGroup defaultValue='bars'>
+              <MenubarRadioItem value='bars'>Bars</MenubarRadioItem>
               <MenubarRadioItem value='line'>Line</MenubarRadioItem>
             </MenubarRadioGroup>
           </MenubarContent>
@@ -189,12 +189,12 @@ describe('menubar', () => {
     it('picks its value on a click, with a check mark', async () => {
       const screen = await render(<AppMenus />);
       await screen.getByRole('menuitem', { name: 'View' }).click();
-      const candles = screen.getByRole('menuitemradio', { name: 'Candles' });
+      const bars = screen.getByRole('menuitemradio', { name: 'Bars' });
       const line = screen.getByRole('menuitemradio', { name: 'Line' });
-      await expect.element(candles).toHaveAttribute('aria-checked', 'true');
+      await expect.element(bars).toHaveAttribute('aria-checked', 'true');
       await line.click();
       await expect.element(line).toHaveAttribute('aria-checked', 'true');
-      await expect.element(candles).toHaveAttribute('aria-checked', 'false');
+      await expect.element(bars).toHaveAttribute('aria-checked', 'false');
       // The check mark is in the indicator, the item's first <span>.
       await expect
         .poll(

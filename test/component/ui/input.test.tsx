@@ -9,8 +9,8 @@ describe('input', () => {
     it('takes typed text', async () => {
       const screen = await render(<Input aria-label='Name' />);
       const input = screen.getByRole('textbox', { name: 'Name' });
-      await userEvent.fill(input, 'Watch list');
-      await expect.element(input).toHaveValue('Watch list');
+      await userEvent.fill(input, 'Favorites');
+      await expect.element(input).toHaveValue('Favorites');
     });
 
     it('is as tall as a button, and a caller class wins over its own', async () => {

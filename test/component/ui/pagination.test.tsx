@@ -56,9 +56,9 @@ describe('pagination', () => {
     });
 
     it('is named by a caller aria-label instead', async () => {
-      const screen = await render(<Pagination aria-label='Orders pages' />);
+      const screen = await render(<Pagination aria-label='Recipe pages' />);
       await expect
-        .element(screen.getByRole('navigation', { name: 'Orders pages' }))
+        .element(screen.getByRole('navigation', { name: 'Recipe pages' }))
         .toBeInTheDocument();
     });
   });

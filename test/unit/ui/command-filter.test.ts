@@ -20,7 +20,7 @@ function matchesNothing(): boolean {
 }
 
 const GROUPS = [
-  { label: 'Stocks', items: ['AAPL', 'AMZN', 'MSFT'] },
+  { label: 'Fruits', items: ['Apple', 'Apricot', 'Cherry'] },
   { label: 'Pages', items: ['Settings'] },
 ] as const;
 
@@ -53,28 +53,28 @@ describe('command-filter', () => {
     const EXAMPLES: readonly Example[] = [
       {
         description: 'keeps the items that match',
-        input: { list: flat(['AAPL', 'MSFT', 'NVDA']), query: 'a', matches: containsText },
-        expected: ['AAPL', 'NVDA'],
+        input: { list: flat(['Apple', 'Cherry', 'Banana']), query: 'a', matches: containsText },
+        expected: ['Apple', 'Banana'],
       },
       {
         description: 'keeps nothing when no item matches',
-        input: { list: flat(['AAPL', 'MSFT']), query: 'zzz', matches: containsText },
+        input: { list: flat(['Apple', 'Cherry']), query: 'zzz', matches: containsText },
         expected: [],
       },
       {
         description: 'keeps every item while the text is empty',
-        input: { list: flat(['AAPL', 'MSFT']), query: '', matches: matchesNothing },
-        expected: ['AAPL', 'MSFT'],
+        input: { list: flat(['Apple', 'Cherry']), query: '', matches: matchesNothing },
+        expected: ['Apple', 'Cherry'],
       },
       {
         description: 'keeps every item while the text is only spaces',
-        input: { list: flat(['AAPL', 'MSFT']), query: '  ', matches: matchesNothing },
-        expected: ['AAPL', 'MSFT'],
+        input: { list: flat(['Apple', 'Cherry']), query: '  ', matches: matchesNothing },
+        expected: ['Apple', 'Cherry'],
       },
       {
         description: 'matches the text without the spaces at its ends',
-        input: { list: flat(['AAPL', 'MSFT']), query: ' ms ', matches: containsText },
-        expected: ['MSFT'],
+        input: { list: flat(['Apple', 'Cherry']), query: ' ch ', matches: containsText },
+        expected: ['Cherry'],
       },
       {
         description: 'keeps an empty list empty',
@@ -84,7 +84,7 @@ describe('command-filter', () => {
       {
         description: 'keeps each group with only its items that match',
         input: { list: grouped(GROUPS), query: 'a', matches: containsText },
-        expected: [{ label: 'Stocks', items: ['AAPL', 'AMZN'] }],
+        expected: [{ label: 'Fruits', items: ['Apple', 'Apricot'] }],
       },
       {
         description: 'drops the groups where no item matches',
@@ -99,7 +99,7 @@ describe('command-filter', () => {
       {
         description: 'drops a group without items while the text is empty',
         input: {
-          list: grouped([{ label: 'Stocks', items: [] }, ...GROUPS.slice(1)]),
+          list: grouped([{ label: 'Fruits', items: [] }, ...GROUPS.slice(1)]),
           query: '',
           matches: matchesNothing,
         },
@@ -114,10 +114,10 @@ describe('command-filter', () => {
     }
 
     it('copies a group it keeps, and leaves the given one as it is', () => {
-      const actual = filterCommandItems(grouped(GROUPS), 'msft', containsText);
-      expect(actual).toEqual([{ label: 'Stocks', items: ['MSFT'] }]);
+      const actual = filterCommandItems(grouped(GROUPS), 'cherry', containsText);
+      expect(actual).toEqual([{ label: 'Fruits', items: ['Cherry'] }]);
       expect(actual[0]).not.toBe(GROUPS[0]);
-      expect(GROUPS[0].items).toEqual(['AAPL', 'AMZN', 'MSFT']);
+      expect(GROUPS[0].items).toEqual(['Apple', 'Apricot', 'Cherry']);
     });
   });
 
@@ -131,8 +131,8 @@ describe('command-filter', () => {
       const EXAMPLES: readonly Example[] = [
         {
           description: 'gives a flat list of items',
-          input: ['AAPL', 'MSFT'],
-          expected: flat(['AAPL', 'MSFT']),
+          input: ['Apple', 'Cherry'],
+          expected: flat(['Apple', 'Cherry']),
         },
         { description: 'gives a list of groups', input: GROUPS, expected: grouped(GROUPS) },
         { description: 'gives an empty list as a flat one', input: [], expected: flat([]) },
@@ -148,17 +148,17 @@ describe('command-filter', () => {
     describe('throws', () => {
       it('rejects items that are not an array', () => {
         const call = () => {
-          checkCommandItems('AAPL');
+          checkCommandItems('Apple');
         };
-        const message = `'items' must be an array, got "AAPL"`;
+        const message = `'items' must be an array, got "Apple"`;
         expect(call).toThrow(new Error(message));
       });
 
       it('rejects a list of both groups and other entries', () => {
         const call = () => {
-          checkCommandItems([{ label: 'Stocks', items: ['AAPL'] }, 'MSFT']);
+          checkCommandItems([{ label: 'Fruits', items: ['Apple'] }, 'Cherry']);
         };
-        const message = `'items' must be all items or all groups with an 'items' array, got [{"label":"Stocks","items":["AAPL"]},"MSFT"]`;
+        const message = `'items' must be all items or all groups with an 'items' array, got [{"label":"Fruits","items":["Apple"]},"Cherry"]`;
         expect(call).toThrow(new Error(message));
       });
     });
@@ -171,10 +171,10 @@ describe('command-filter', () => {
         readonly input: CommandItemList;
       }
       const EXAMPLES: readonly Example[] = [
-        { description: 'accepts strings', input: flat(['AAPL', 'MSFT']) },
+        { description: 'accepts strings', input: flat(['Apple', 'Cherry']) },
         {
           description: 'accepts objects with a label',
-          input: flat([{ value: 'aapl', label: 'AAPL' }]),
+          input: flat([{ value: 'apple', label: 'Apple' }]),
         },
         { description: 'accepts groups whose items have a text', input: grouped(GROUPS) },
       ];
@@ -191,14 +191,14 @@ describe('command-filter', () => {
     describe('throws', () => {
       it('rejects an item without a text', () => {
         const call = () => {
-          checkCommandItemTexts(flat(['AAPL', { id: 1 }]));
+          checkCommandItemTexts(flat(['Apple', { id: 1 }]));
         };
         expect(call).toThrow(new Error(`${TEXT_MESSAGE}, got {"id":1}`));
       });
 
       it('rejects an item of a group without a text', () => {
         const call = () => {
-          checkCommandItemTexts(grouped([{ label: 'Stocks', items: ['AAPL', 5] }]));
+          checkCommandItemTexts(grouped([{ label: 'Fruits', items: ['Apple', 5] }]));
         };
         expect(call).toThrow(new Error(`${TEXT_MESSAGE}, got 5`));
       });
@@ -212,7 +212,7 @@ describe('command-filter', () => {
         readonly input: string | undefined;
       }
       const EXAMPLES: readonly Example[] = [
-        { description: 'accepts a text', input: 'ms' },
+        { description: 'accepts a text', input: 'ch' },
         { description: 'accepts an empty text', input: '' },
         { description: 'accepts undefined', input: undefined },
       ];
@@ -243,16 +243,16 @@ describe('command-filter', () => {
         readonly expected: string;
       }
       const EXAMPLES: readonly Example[] = [
-        { description: 'gives a string item itself', input: 'AAPL', expected: 'AAPL' },
+        { description: 'gives a string item itself', input: 'Apple', expected: 'Apple' },
         {
           description: 'gives the label of a { value, label } item',
-          input: { value: 'aapl', label: 'AAPL' },
-          expected: 'AAPL',
+          input: { value: 'apple', label: 'Apple' },
+          expected: 'Apple',
         },
         {
           description: 'gives the label of an item with more fields',
-          input: { id: 1, label: 'AAPL', price: 200 },
-          expected: 'AAPL',
+          input: { id: 1, label: 'Apple', weight: 200 },
+          expected: 'Apple',
         },
       ];
       for (const { description, input, expected } of EXAMPLES) {
@@ -273,13 +273,13 @@ describe('command-filter', () => {
         { description: 'rejects a number', input: 5, got: '5' },
         {
           description: 'rejects an object without a label',
-          input: { value: 'aapl' },
-          got: '{"value":"aapl"}',
+          input: { value: 'apple' },
+          got: '{"value":"apple"}',
         },
         {
           description: 'rejects an object whose label is not a string',
-          input: { value: 'aapl', label: 5 },
-          got: '{"value":"aapl","label":5}',
+          input: { value: 'apple', label: 5 },
+          got: '{"value":"apple","label":5}',
         },
       ];
       for (const { description, input, got } of INVALID_EXAMPLES) {
