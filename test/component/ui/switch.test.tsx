@@ -50,6 +50,20 @@ describe('switch', () => {
       );
     });
 
+    it('takes a height and a width of className over its size', async () => {
+      const screen = await render(
+        <>
+          <Switch aria-label='Default' className='h-8 w-12' />
+          <Switch aria-label='Small' size='sm' className='h-8 w-12' />
+        </>,
+      );
+      for (const name of ['Default', 'Small']) {
+        const rect = screen.getByRole('switch', { name }).element().getBoundingClientRect();
+        expect(rect.height).toBe(32);
+        expect(rect.width).toBe(48);
+      }
+    });
+
     it('merges a class of className over its own', async () => {
       const screen = await render(<Switch aria-label='Live' className='rounded-none' />);
       const element = screen.getByRole('switch', { name: 'Live' }).element();

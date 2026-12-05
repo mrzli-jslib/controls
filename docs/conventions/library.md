@@ -208,6 +208,9 @@ shadcn control" says.
   no `disabled:` classes, which a `<div>` never matches.
 - `Switch` has a track and a thumb whose corners follow the theme's radius,
   where shadcn's are `rounded-full`, and its sizes as the list `SWITCH_SIZES`.
+  Its root takes its height and width from its `size` prop, so that a height
+  or width in `className` wins over them, where shadcn's root has
+  `data-[size=…]` classes, which win over `className`.
 - `Textarea` has a padding of 6 px above and below, where shadcn's is 8 px.
 - `Toggle` has its looks and sizes as the lists `TOGGLE_VARIANTS` and
   `TOGGLE_SIZES`, with `toggleVariants` for the classes, as the button's are,

@@ -9,6 +9,13 @@ import type { SwitchSize } from './switch-sizes';
 // in switch-sizes.ts, and its track and thumb have corners that follow the
 // theme's radius, where shadcn's are rounded-full.
 
+// The track's size by the size prop, in code so that a height or a width in
+// className wins over it.
+const SIZE_CLASSES = {
+  default: 'h-[16.6px] w-[28px]',
+  sm: 'h-[14px] w-[24px]',
+} satisfies Record<SwitchSize, string>;
+
 /**
  * The props of `Switch`: Base UI's switch root's, and its size.
  *
@@ -40,7 +47,8 @@ export function Switch({ className, size = 'default', ...props }: SwitchProps): 
       data-slot='switch'
       data-size={size}
       className={cn(
-        'peer group/switch relative inline-flex shrink-0 items-center rounded-lg border border-transparent transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-checked:bg-primary data-disabled:cursor-not-allowed data-disabled:opacity-50 data-unchecked:bg-input data-[size=default]:h-[16.6px] data-[size=default]:w-[28px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 dark:data-unchecked:bg-input/80',
+        'peer group/switch relative inline-flex shrink-0 items-center rounded-lg border border-transparent transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-checked:bg-primary data-disabled:cursor-not-allowed data-disabled:opacity-50 data-unchecked:bg-input dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 dark:data-unchecked:bg-input/80',
+        SIZE_CLASSES[size],
         className,
       )}
       {...props}
