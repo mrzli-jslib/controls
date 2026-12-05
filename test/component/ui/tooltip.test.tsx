@@ -4,7 +4,6 @@ import { userEvent } from 'vitest/browser';
 
 import { Button } from '../../../src/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../../src/ui/tooltip';
-import { movePointerAway } from '../move-pointer-away';
 
 function Info() {
   return (
@@ -28,7 +27,6 @@ describe('tooltip', () => {
     });
 
     it('shows its content while its trigger has the focus', async () => {
-      await movePointerAway();
       const screen = await render(<Info />);
       await userEvent.tab();
       await expect.element(screen.getByRole('button', { name: 'Info' })).toHaveFocus();
@@ -36,7 +34,6 @@ describe('tooltip', () => {
     });
 
     it('shows nothing until then', async () => {
-      await movePointerAway();
       const screen = await render(<Info />);
       await expect.element(screen.getByText('What the list shows')).not.toBeInTheDocument();
     });
@@ -59,7 +56,6 @@ describe('tooltip', () => {
 
   describe('TooltipProvider()', () => {
     it('shows the tooltips inside it at once, with no delay by default', async () => {
-      await movePointerAway();
       const screen = await render(<Info />);
       await screen.getByRole('button', { name: 'Info' }).hover();
       await expect.element(screen.getByText('What the list shows'), { timeout: 200 }).toBeVisible();

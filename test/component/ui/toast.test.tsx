@@ -15,7 +15,6 @@ import {
   ToastViewport,
 } from '../../../src/ui/toast';
 import { createToastManager, useToastManager } from '../../../src/ui/toast-manager';
-import { movePointerAway } from '../move-pointer-away';
 import { themeColor } from '../theme-color';
 
 // A button that shows a toast through the provider around it.
@@ -258,7 +257,6 @@ describe('toast', () => {
     });
 
     it('takes the look and size of its variant and size', async () => {
-      await movePointerAway();
       const toasts = createToastManager();
       const screen = await render(<OwnToaster toastManager={toasts} variant='default' size='lg' />);
       toasts.add({ title: 'Deleted' });
@@ -343,7 +341,6 @@ describe('toast', () => {
     });
 
     it('is a 24 px square with an X, in the ghost look', async () => {
-      await movePointerAway();
       const toasts = createToastManager();
       const screen = await render(<Toaster toastManager={toasts} />);
       toasts.add({ title: 'Saved' });

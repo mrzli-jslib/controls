@@ -11,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from '../../../src/ui/table';
-import { movePointerAway } from '../move-pointer-away';
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
@@ -106,7 +105,6 @@ describe('table', () => {
 
   describe('TableRow()', () => {
     it('has a muted background while selected, and none otherwise', async () => {
-      await movePointerAway();
       const screen = await render(<Closes />);
       await expect
         .element(screen.getByRole('row', { name: /AAPL/ }))

@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 
 import { Toggle } from '../../../src/ui/toggle';
-import { movePointerAway } from '../move-pointer-away';
 import { themeColor } from '../theme-color';
 
 describe('toggle', () => {
@@ -19,7 +18,6 @@ describe('toggle', () => {
       });
 
       it('has the muted background while pressed', async () => {
-        await movePointerAway();
         const screen = await render(
           <>
             <Toggle data-testid='off'>A</Toggle>

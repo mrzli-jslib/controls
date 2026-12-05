@@ -54,24 +54,14 @@ function Site({ value, onValueChange, toolsDisabled }: SiteProps) {
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
-      <div data-testid='away' className='mt-40 h-10' />
     </div>
   );
-}
-
-// Renders the site with the pointer away from its triggers, where an earlier
-// test may have left it, which would open a content while the pointer rests
-// there.
-async function renderSite(props: SiteProps) {
-  const screen = await render(<Site {...props} />);
-  await screen.getByTestId('away').hover();
-  return screen;
 }
 
 describe('navigation-menu', () => {
   describe('NavigationMenu()', () => {
     it('is a navigation landmark with its triggers and links', async () => {
-      const screen = await renderSite({});
+      const screen = await render(<Site />);
       const navigation = screen.getByRole('navigation');
       await expect.element(navigation.getByRole('button', { name: 'Markets' })).toBeVisible();
       await expect.element(navigation.getByRole('link', { name: 'Docs' })).toBeVisible();
@@ -79,13 +69,13 @@ describe('navigation-menu', () => {
     });
 
     it('opens a content while the pointer rests on its trigger', async () => {
-      const screen = await renderSite({});
+      const screen = await render(<Site />);
       await screen.getByRole('button', { name: 'Markets' }).hover();
       await expect.element(screen.getByRole('link', { name: 'Stocks' })).toBeVisible();
     });
 
     it('keeps the content open as the pointer moves from the trigger to the popup', async () => {
-      const screen = await renderSite({});
+      const screen = await render(<Site />);
       await screen.getByRole('button', { name: 'Markets' }).hover();
       const stocks = screen.getByRole('link', { name: 'Stocks' });
       await expect.element(stocks).toBeVisible();
@@ -95,14 +85,14 @@ describe('navigation-menu', () => {
 
     it('opens the content of its value, and tells a click on another trigger', async () => {
       const onValueChange = vi.fn<(value: string | null) => void>();
-      const screen = await renderSite({ value: 'markets', onValueChange });
+      const screen = await render(<Site value='markets' onValueChange={onValueChange} />);
       await expect.element(screen.getByRole('link', { name: 'Stocks' })).toBeVisible();
       await screen.getByRole('button', { name: 'Tools' }).click();
       expect(onValueChange.mock.lastCall?.[0]).toBe('tools');
     });
 
     it('closes on Escape', async () => {
-      const screen = await renderSite({});
+      const screen = await render(<Site />);
       await screen.getByRole('button', { name: 'Markets' }).click();
       await expect.element(screen.getByRole('link', { name: 'Stocks' })).toBeVisible();
       await userEvent.keyboard('{Escape}');
@@ -112,14 +102,12 @@ describe('navigation-menu', () => {
 
   describe('NavigationMenuTrigger()', () => {
     it('is 28 px tall, and on the muted background with its chevron turned while open', async () => {
-      const screen = await renderSite({});
+      const screen = await render(<Site />);
       const trigger = screen.getByRole('button', { name: 'Markets' });
       expect(trigger.element().getBoundingClientRect().height).toBe(28);
       const chevron = trigger.element().querySelector('svg');
       expect(chevron).not.toBeNull();
-      // The chevron turns back over 300 ms when an earlier test left a content
-      // open.
-      await expect.poll(() => getComputedStyle(chevron ?? trigger.element()).rotate).toBe('none');
+      expect(getComputedStyle(chevron ?? trigger.element()).rotate).toBe('none');
       await trigger.click();
       await expect.element(trigger).toHaveAttribute('data-popup-open');
       await expect.poll(() => getComputedStyle(chevron ?? trigger.element()).rotate).toBe('180deg');
@@ -128,7 +116,7 @@ describe('navigation-menu', () => {
     });
 
     it('is dimmed and does not open while disabled', async () => {
-      const screen = await renderSite({ toolsDisabled: true });
+      const screen = await render(<Site toolsDisabled />);
       const trigger = screen.getByRole('button', { name: 'Tools' });
       await expect.element(trigger).toHaveAttribute('data-disabled');
       expect(effectiveOpacity(trigger.element())).toBe(0.5);
@@ -139,7 +127,7 @@ describe('navigation-menu', () => {
 
   describe('NavigationMenuContent()', () => {
     it('stands in a popup 8 px below its trigger, aligned with its start', async () => {
-      const screen = await renderSite({});
+      const screen = await render(<Site />);
       const trigger = screen.getByRole('button', { name: 'Markets' });
       await trigger.click();
       const content = screen.getByTestId('markets');
@@ -158,7 +146,7 @@ describe('navigation-menu', () => {
     });
 
     it('has a strip across the 8 px gap between its trigger and the popup', async () => {
-      const screen = await renderSite({});
+      const screen = await render(<Site />);
       await screen.getByRole('button', { name: 'Markets' }).click();
       const content = screen.getByTestId('markets');
       await expect.element(content).toBeVisible();
@@ -174,7 +162,7 @@ describe('navigation-menu', () => {
 
   describe('NavigationMenuLink()', () => {
     it('is on a muted background while it is the current page', async () => {
-      const screen = await renderSite({ value: 'markets' });
+      const screen = await render(<Site value='markets' />);
       const etfs = screen.getByRole('link', { name: 'ETFs' });
       await expect.element(etfs).toHaveAttribute('data-active');
       await expect.element(etfs).not.toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' });

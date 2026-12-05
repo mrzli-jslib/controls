@@ -33,6 +33,10 @@ Node's globals there, such as `process`, `Buffer` and `__dirname`, with
   `test/component/date-field.test.tsx`, with `describe('date-field')`. A
   component test has no `.browser.` suffix, because its folder already says
   where it runs.
+- Every component test starts with the pointer moved away, to the page's
+  bottom right corner, by a `beforeEach` in `test/component/setup.ts`. Without
+  it, the pointer stays where an earlier test left it, and an element that
+  renders under it is hovered. A test of hover then moves the pointer itself.
 - Stories are in `stories/`, beside `src/` and `test/`, one file per
   component, named after it: `src/date-field.tsx` has
   `stories/date-field.stories.tsx`. Storybook's Vitest add-on runs every
