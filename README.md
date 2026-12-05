@@ -1062,6 +1062,31 @@ keyboard focus, which a ring shows, so the keyboard can scroll it.
 </ScrollArea>
 ```
 
+### Resizable: `ResizablePanelGroup`, `ResizablePanel`, `ResizableHandle`
+
+Panels whose sizes the user changes by dragging the handles between them, or
+with the arrow keys on a handle, built on `react-resizable-panels`. A
+`ResizablePanelGroup` puts its panels side by side, or above each other with
+`orientation='vertical'`, and fills the box it is in, so the caller sizes that
+box: `react-resizable-panels` sets the group's size inline, which a class
+can't change. A panel's sizes, such as `defaultSize`, `minSize` and
+`maxSize`, are pixels as numbers and percentages of the group as strings,
+such as `'30%'`, and its `className` goes to the element inside it that holds
+its children. A `ResizableHandle` is a 1 px line, with a grip in its middle
+with `withHandle` (its props are `ResizableHandleProps`).
+
+```tsx
+<div className='h-48 border border-border'>
+  <ResizablePanelGroup>
+    <ResizablePanel defaultSize='30%' minSize='20%'>
+      Folders
+    </ResizablePanel>
+    <ResizableHandle withHandle />
+    <ResizablePanel>Files</ResizablePanel>
+  </ResizablePanelGroup>
+</div>
+```
+
 ### Direction: `DirectionProvider`, `useDirection`
 
 Base UI's direction provider, which sets the reading direction of the controls

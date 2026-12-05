@@ -279,6 +279,7 @@ export {
   ProgressValue,
 } from './progress';
 export { RadioGroup, RadioGroupItem } from './radio-group';
+export { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './resizable';
 export { ScrollArea } from './scroll-area';
 export {
   Select,
@@ -455,6 +456,7 @@ export type { NativeSelectSize } from './native-select-sizes';
 export type { NavigationMenuProps } from './navigation-menu';
 export type { PaginationLinkProps, PaginationStepProps } from './pagination';
 export type { PopoverContentProps } from './popover';
+export type { ResizableHandleProps } from './resizable';
 export type { SelectContentProps, SelectTriggerProps } from './select';
 export type { SelectSize } from './select-sizes';
 export type { SheetContentProps } from './sheet';

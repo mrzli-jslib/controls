@@ -9,6 +9,11 @@ they say so.
 - Base UI, `@base-ui/react`, for the headless parts.
 - shadcn's components, in their Base UI variant, for the basic controls.
 - Lucide, `lucide-react`, for the library's own icons. An app chooses its own.
+- For a control that shadcn builds on a package beyond Base UI, that package,
+  pinned exactly as the library's other dependencies are:
+  `react-resizable-panels` for the resizable panels. Every app that installs
+  the library installs these packages, and an app's bundler leaves out those
+  of the controls it doesn't import.
 
 The library doesn't use Radix (`radix-ui` or `@radix-ui/*`), directly or
 through a dependency that brings it in, such as `cmdk`. shadcn's components in
@@ -874,6 +879,24 @@ These controls differ from shadcn's in these ways:
   and turns while Base UI's `data-panel-open` is on the trigger, where
   shadcn's matches `aria-expanded`. A trigger, a content and a collapsible
   take `StyledProps`, so a function in `className` is not allowed.
+
+## The controls on other packages
+
+These controls are built on a package beyond Base UI, as shadcn's are, and
+rely only on what that package documents. They differ from shadcn's in these
+ways:
+
+- `ResizablePanelGroup` adds no classes: `react-resizable-panels` sets the
+  group's display, direction and size inline, which its docs say a class can't
+  override, so the caller sizes the box around the group. shadcn's group has
+  `flex-col` for an `aria-orientation` that the group never renders. A
+  `ResizableHandle`'s classes, and its grip's, are chosen in code from the
+  group's `orientation`, through a context, so that a caller's width or height
+  wins, where shadcn's match the handle's `aria-orientation`, which wins over a
+  caller's class, and turn the grip with a child selector. A handle has the
+  button's focus ring, 2 px where shadcn's is 1 px. `ResizablePanel` takes the
+  package's props as they are, whose `className` goes to the element inside
+  the panel.
 
 ## The theme's import
 
