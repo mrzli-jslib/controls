@@ -274,6 +274,41 @@ export {
   SheetTrigger,
 } from './sheet';
 export { SHEET_SIDES } from './sheet-sides';
+export {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInput,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+} from './sidebar';
+export { useSidebar } from './sidebar-context';
+export {
+  SIDEBAR_COLLAPSIBLES,
+  SIDEBAR_MENU_BUTTON_SIZES,
+  SIDEBAR_MENU_BUTTON_VARIANTS,
+  SIDEBAR_MENU_SUB_BUTTON_SIZES,
+  SIDEBAR_SIDES,
+  SIDEBAR_STATES,
+  SIDEBAR_VARIANTS,
+} from './sidebar-variants';
 export { Skeleton } from './skeleton';
 export { Slider } from './slider';
 export { Spinner } from './spinner';
@@ -310,6 +345,7 @@ export { ToggleGroup, ToggleGroupItem } from './toggle-group';
 export { TOGGLE_SIZES, TOGGLE_VARIANTS, toggleVariants } from './toggle-variants';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 export { useDirection } from './use-direction';
+export { useIsMobile } from './use-mobile';
 export type { AlertProps } from './alert';
 export type { AlertDialogCancelProps, AlertDialogContentProps } from './alert-dialog';
 export type { AlertDialogSize } from './alert-dialog-sizes';
@@ -367,6 +403,24 @@ export type { SelectContentProps, SelectTriggerProps } from './select';
 export type { SelectSize } from './select-sizes';
 export type { SheetContentProps } from './sheet';
 export type { SheetSide } from './sheet-sides';
+export type {
+  SidebarMenuActionProps,
+  SidebarMenuButtonProps,
+  SidebarMenuSkeletonProps,
+  SidebarMenuSubButtonProps,
+  SidebarProps,
+  SidebarProviderProps,
+} from './sidebar';
+export type { SidebarContextValue } from './sidebar-context';
+export type {
+  SidebarCollapsible,
+  SidebarMenuButtonSize,
+  SidebarMenuButtonVariant,
+  SidebarMenuSubButtonSize,
+  SidebarSide,
+  SidebarState,
+  SidebarVariant,
+} from './sidebar-variants';
 export type { SliderProps } from './slider';
 export type { SwitchProps } from './switch';
 export type { SwitchSize } from './switch-sizes';

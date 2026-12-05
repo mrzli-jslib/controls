@@ -576,6 +576,77 @@ These controls differ from shadcn's in these ways:
 
 These controls differ from shadcn's in these ways:
 
+- `Sidebar` and its parts are built on the library's `Sheet`, `Button`,
+  `Input`, `Separator`, `Skeleton` and `Tooltip`, and its trigger's icon is
+  Lucide's `PanelLeft`, without the `cn-rtl-flip` style hook. Its rows are
+  denser than shadcn's: a menu button is 28 px tall, 24 px when small and
+  44 px when large, where shadcn's are 32 px, 28 px and 48 px, a group label
+  and a skeleton 28 px, a submenu button 24 px and the input 28 px, where
+  shadcn's are 4 px taller, and the sidebar narrowed to its icons is 44 px
+  wide, where shadcn's is 48 px. The corners follow the theme's radius, where
+  shadcn's add or take 2 px. The panel's border has the sidebar's border
+  color, where shadcn's has the base style's. The theme has the variables
+  that the parts use, `--sidebar`, `--sidebar-foreground`, `--sidebar-accent`,
+  `--sidebar-accent-foreground`, `--sidebar-border` and `--sidebar-ring`, with
+  shadcn's neutral values, and leaves out `--sidebar-primary` and
+  `--sidebar-primary-foreground`, which none of them uses.
+- The sidebar reads no global at the module's level. `useIsMobile`, in
+  `src/ui/use-mobile.ts`, subscribes to the media query `(width < 48rem)`,
+  the opposite of Tailwind's `md` variant, with React's
+  `useSyncExternalStore`, where shadcn's sets a state from an effect, so that
+  it is `false` on the first render, and compares with 767 px.
+  `SidebarProvider` listens for Ctrl+B on the window in an effect, as
+  shadcn's does. Both depart from the shared rule that a unit reaches for no
+  global: nothing but the window tells the screen's width or receives a
+  page-wide shortcut, and both subscribe only while a component is mounted.
+  `SidebarProvider` keeps whether the sidebar is open in its state or in the
+  caller's `open`, and calls `onOpenChange` in both cases, where shadcn's also
+  writes a cookie and, given `onOpenChange` without `open`, never changes its
+  own state. An app that keeps the state saves it in `onOpenChange` and
+  passes it back in `defaultOpen`. `useSidebar` is in
+  `src/ui/sidebar-context.ts`, since a component file exports only
+  components, and its `setOpen` takes a boolean, as its types say, where
+  shadcn's also takes a function.
+- The classes that depend on the sidebar's side, look and collapsed state are
+  chosen in code, from the `Sidebar`'s props, and in its parts from a context
+  that the `Sidebar` gives them, so that a caller's class wins, where
+  shadcn's match the sidebar's data attributes and win over a caller's class.
+  The sidebar still sets those attributes on its outer element, a Tailwind
+  `group`, for an app's own classes. `SidebarInset` keeps shadcn's classes
+  that match the sidebar's `data-variant` and `data-state`, since it stands
+  beside the sidebar, outside its context. The provider's box takes the
+  sidebar's color beside an inset sidebar through the sidebar's own
+  `data-variant`, where shadcn's matches a `data-variant` of anything in it.
+  A `SidebarMenuAction` and a `SidebarMenuBadge` stand in the middle of the
+  menu button before them through a variable, set from the button's
+  `data-size`, that a caller's `top` class replaces, where shadcn's `top`
+  classes match the `data-size` and win over a caller's, and stand 4 px above
+  the middle of a large button. A `SidebarGroupAction` stands in the middle
+  of its label, where shadcn's stands 4 px below it. The sizes of a
+  `SidebarMenuSubButton` look the same, as shadcn's do, so its classes don't
+  match its `data-size`.
+- On a narrow screen, the `Sidebar`'s `className` and other props go to the
+  sheet's panel, as they go to the panel on a wide screen, where shadcn's
+  pass them to the sheet's root, which renders no element, and its sheet has
+  no close button through `showCloseButton={false}`, where shadcn's hides it
+  with a class. A `SidebarMenuButton`'s tooltip is off through Base UI's
+  `disabled` while the sidebar shows more than its icons, where shadcn's sets
+  `hidden` on the tooltip's content, which still opens.
+- `SidebarMenuButton`, `SidebarMenuAction`, `SidebarGroupAction` and
+  `SidebarRail` are plain buttons, with `type='button'`, when they render
+  their own `<button>`, where shadcn's would submit a form. A menu button and
+  a submenu button dim through `data-disabled:` too, which Base UI's parts
+  that their `render` prop gives them set, and a menu button leaves out
+  shadcn's `data-open:hover:` classes, which repeat its `hover:` ones. A
+  `SidebarMenuAction` with `showOnHover` shows while the menu it opens is
+  open through Base UI's `data-popup-open` and `data-panel-open`, where
+  shadcn's matches `aria-expanded`. `SidebarRail` runs a caller's `onClick`
+  before it toggles the sidebar, as `SidebarTrigger` does, where shadcn's
+  rail runs the caller's in place of its own.
+- `SidebarContent` hides its scrollbar with explicit classes, where shadcn's
+  uses the `no-scrollbar` utility of `shadcn/tailwind.css`.
+  `SidebarMenuSkeleton` takes the width of its text in `textWidth`, and fills
+  its row without it, where shadcn's picks a random width.
 - `DirectionProvider` and `useDirection` are Base UI's, each in a function of
   the library's, where shadcn's re-exports them as they are. `useDirection` is
   in `src/ui/use-direction.ts`, since a component file exports only

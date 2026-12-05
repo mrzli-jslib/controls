@@ -92,7 +92,9 @@ The theme holds the library's CSS variables, light in `:root` and dark in
   `--foreground`, `--card`, `--card-foreground`, `--popover`,
   `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`,
   `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`,
-  `--accent-foreground`, `--destructive`, `--border`, `--input` and `--ring`,
+  `--accent-foreground`, `--destructive`, `--border`, `--input`, `--ring`,
+  and the sidebar's `--sidebar`, `--sidebar-foreground`, `--sidebar-accent`,
+  `--sidebar-accent-foreground`, `--sidebar-border` and `--sidebar-ring`,
   which are also Tailwind colors of the same names, such as `bg-muted`;
 - the corners' radius, `--radius`, which is `0rem`, so that every control is
   square. Tailwind's radii, from `rounded-xs` to `rounded-4xl`, are multiples
@@ -876,6 +878,88 @@ reaches where an `<a>` without an `href` is skipped. The props of the links are
     </PaginationItem>
   </PaginationContent>
 </Pagination>
+```
+
+### Sidebar: `SidebarProvider`, `Sidebar`, `SidebarTrigger`, `SidebarRail`, `SidebarInset`, `SidebarInput`, `SidebarHeader`, `SidebarFooter`, `SidebarSeparator`, `SidebarContent`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarGroupAction`, `SidebarGroupContent`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuAction`, `SidebarMenuBadge`, `SidebarMenuSkeleton`, `SidebarMenuSub`, `SidebarMenuSubItem`, `SidebarMenuSubButton`, `useSidebar`, `SIDEBAR_SIDES`, `SIDEBAR_VARIANTS`, `SIDEBAR_COLLAPSIBLES`, `SIDEBAR_STATES`, `SIDEBAR_MENU_BUTTON_VARIANTS`, `SIDEBAR_MENU_BUTTON_SIZES`, `SIDEBAR_MENU_SUB_BUTTON_SIZES`
+
+A page's navigation panel. `SidebarProvider` is the box of the page, a row
+with the `Sidebar` and a `SidebarInset`, the page's `<main>`, and holds
+whether the sidebar is open: from `defaultOpen` (`true` when left out), or as
+`open` says while the app keeps it, and it calls `onOpenChange`. A
+`SidebarTrigger`, a `SidebarRail` on the sidebar's edge, or Ctrl+B (Cmd+B on a
+Mac) toggles it. `useSidebar()` gives the app's own parts its state and
+`toggleSidebar`, and throws outside a provider. The library keeps the state in
+no cookie: an app that keeps it between visits saves it in `onOpenChange` and
+passes it back in `defaultOpen`.
+
+On a screen at least 768 px wide, the `Sidebar` stands at its `side`
+(`'left'` when left out), as tall as the screen and 256 px wide. Collapsed, it
+slides off the page, or, with `collapsible='icon'`, narrows to 44 px, its menu
+buttons' icons, whose `tooltip`s then show; with `collapsible='none'` it stays.
+Its `variant` is a panel against the edge (`'sidebar'`), one floating inside
+it (`'floating'`), or a panel on the sidebar's color beside an inset that
+floats on it (`'inset'`). On a narrower screen, it is a sheet that the trigger
+opens. The variables `--sidebar-width` and `--sidebar-width-icon`, set in the
+provider's `style`, change the widths. The sidebar's outer element is a
+Tailwind `group` with `data-state`, `data-collapsible`, `data-side` and
+`data-variant`, so the app's own parts follow it, such as with
+`group-data-[collapsible=icon]:hidden`.
+
+In the sidebar, a `SidebarHeader` and a `SidebarFooter` stand around a
+`SidebarContent` that scrolls, with `SidebarSeparator`s and a `SidebarInput`.
+A `SidebarGroup` holds a `SidebarGroupLabel`, a `SidebarGroupAction` and a
+`SidebarGroupContent`. A `SidebarMenu` is a list of `SidebarMenuItem`s, each
+with a `SidebarMenuButton`, 28 px tall unless its `size` says otherwise, on
+the accent colors while `isActive`, and beside it a `SidebarMenuAction`, a
+`SidebarMenuBadge`, or a `SidebarMenuSub` of `SidebarMenuSubButton` links. A
+`SidebarMenuSkeleton` stands in for an item that is loading, its text as wide
+as `textWidth` says. The label, the actions and the buttons take Base UI's
+`render` prop, such as a router's link. The props are `SidebarProviderProps`,
+`SidebarProps`, `SidebarMenuButtonProps`, `SidebarMenuActionProps`,
+`SidebarMenuSkeletonProps` and `SidebarMenuSubButtonProps`, `useSidebar`
+returns a `SidebarContextValue`, and the types of the lists are `SidebarSide`,
+`SidebarVariant`, `SidebarCollapsible`, `SidebarState`,
+`SidebarMenuButtonVariant`, `SidebarMenuButtonSize` and
+`SidebarMenuSubButtonSize`.
+
+```tsx
+<SidebarProvider defaultOpen={saved} onOpenChange={save}>
+  <Sidebar collapsible='icon'>
+    <SidebarHeader>
+      <SidebarInput placeholder='Search' />
+    </SidebarHeader>
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupLabel>Files</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton render={<a href='/documents' />} isActive tooltip='Documents'>
+                <FileText />
+                <span>Documents</span>
+              </SidebarMenuButton>
+              <SidebarMenuBadge>12</SidebarMenuBadge>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    </SidebarContent>
+    <SidebarRail />
+  </Sidebar>
+  <SidebarInset>
+    <SidebarTrigger />
+  </SidebarInset>
+</SidebarProvider>
+```
+
+### `useIsMobile`
+
+Whether the screen is narrower than 768 px, Tailwind's `md` breakpoint, below
+which the sidebar is a sheet. A component that calls it renders again when
+that changes, and it is `false` when the page is rendered on a server.
+
+```tsx
+const isMobile = useIsMobile();
 ```
 
 ### `Separator`
