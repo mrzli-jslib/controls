@@ -788,6 +788,27 @@ These controls differ from shadcn's in these ways:
   shadcn's `has-` classes win over it. They lose it beside a ghost `Bubble`
   only, where shadcn's lose it beside any element with `data-variant="ghost"`,
   such as a ghost button.
+- `Bubble`'s looks, sides and the places of its reactions are the lists
+  `BUBBLE_VARIANTS`, `BUBBLE_ALIGNS`, `BUBBLE_REACTIONS_SIDES` and
+  `BUBBLE_REACTIONS_ALIGNS`. The colors of a look, and the side, are chosen in
+  code and put on the `BubbleContent` through a context, so that a caller's
+  class on the content wins, where shadcn's are child selectors on the bubble
+  (`*:data-[slot=bubble-content]:bg-primary`), which win over a caller's class.
+  A bubble in a `Message` at the end side stands at the end whatever its own
+  `align`, which shadcn's does through a class that matches the message's
+  `data-align`, and its `data-align` holds the side it stands on, where
+  shadcn's holds the prop. Its content has a padding of 8 px at its sides and
+  4 px above and below, where shadcn's are 10 px and 6 px. Its corners, and those of the
+  reactions, follow the theme's radius, where the reactions' are
+  `rounded-full` in shadcn's. The reactions lose their padding while they hold
+  a button through variables, as the message's header does, so that a
+  caller's padding wins. A link's or a button's hover looks are
+  `[&:where(button:hover,a:hover)]:` classes on the content, which has the
+  default look outside a `Bubble`. Its other classes for a link or a button,
+  such as `text-left`, are in `:where()` as a whole, so that a caller's class
+  wins. `BubbleReactions` stands 8 px from the corner, where
+  shadcn's stands 12 px. shadcn's `border-none` on the ghost look's bubble is
+  left out, since a bubble has no border.
 
 ## The theme's import
 

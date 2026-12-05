@@ -1417,6 +1417,28 @@ is. A `MessageGroup` stacks messages. Its types are `MessageProps` and
 </MessageGroup>
 ```
 
+### Bubble: `Bubble`, `BubbleContent`, `BubbleReactions`, `BubbleGroup`, `BUBBLE_VARIANTS`, `BUBBLE_ALIGNS`, `BUBBLE_REACTIONS_SIDES`, `BUBBLE_REACTIONS_ALIGNS`
+
+A bubble of a conversation: a `Bubble` holds a `BubbleContent` with the text,
+and `BubbleReactions` over one of its edges. Its `variant` is one of
+`BUBBLE_VARIANTS` and its `align` one of `BUBBLE_ALIGNS`; a bubble in a
+`Message` at the end side stands at the end whatever its `align`. The reactions'
+`side` is one of `BUBBLE_REACTIONS_SIDES` and their `align` one of
+`BUBBLE_REACTIONS_ALIGNS`. `BubbleContent`'s `render` prop renders it as
+another element, such as a link or a `<button>`, which then also shows the hover
+and the focus. A `BubbleGroup` stacks bubbles. Its types are `BubbleProps`,
+`BubbleReactionsProps`, `BubbleVariant`, `BubbleAlign`, `BubbleReactionsSide`
+and `BubbleReactionsAlign`.
+
+```tsx
+<Bubble variant='muted'>
+  <BubbleContent>The orange crate is in the kitchen.</BubbleContent>
+  <BubbleReactions>
+    <span>+2</span>
+  </BubbleReactions>
+</Bubble>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with
