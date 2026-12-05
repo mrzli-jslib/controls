@@ -411,8 +411,16 @@ examples use generic data, so later work keeps to it. The remaining batches
 control, as fits.
 
 Model: Sonnet (a decided sweep); review on Opus. Depends on items 8, 9 and
-20 (the last step, as the owner suggested). Status: in progress, started
-2026-12-05 06:24.
+20 (the last step, as the owner suggested). Status: in `master` and pushed
+(`08dd0b7` stories, `fc1f9ff` tests, `da64a49` README and JSDoc, `14fcbdf`
+the "Example data" rule in `library.md`): tickers became fruits, the table
+story fruit weights and crate counts. Times: started 06:24; implementer
+10.5 min; Opus fixer 8.1 min; merged 06:44, 20 min in all. Measurements:
+Sonnet; first `verify` failed (a name clash, tests keyed on the old
+tickers' letters, missed strings); its Opus review: 0 blocking, 3 major (a
+label test that couldn't fail, the table still a quote table, a ticker in
+an input story), 6 minor, 4 nits; the majors went to an Opus fixer, whose
+review found 0 blocking, 0 major, 3 minor, 5 nits, fixed as suggested.
 
 ## 20. A grouped child takes a caller's class
 
