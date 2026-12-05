@@ -79,7 +79,9 @@ group below that fits it, and new controls add no group of their own.
   navigation menu, tabs, breadcrumb, pagination, sidebar.
 - Data display: table, virtual list, card, item, badge, avatar, kbd, heading,
   empty, chart, carousel.
-- Feedback: alert, progress, skeleton, spinner, toast, Sonner.
+- Feedback: alert, progress, skeleton, spinner, toast. Sonner is left out
+  for now: its documented API is a module-level global store and it injects
+  its CSS at runtime, and the library's Base UI toast covers what it does.
 - Layout: separator, aspect ratio, scroll area, fading scroll, resizable,
   collapsible, accordion, direction.
 - Chat: the chat pieces.
