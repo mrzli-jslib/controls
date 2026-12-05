@@ -114,6 +114,21 @@ These add to `docs/conventions/react/shadcn.md`.
   caller's class the same way, so a part whose classes follow its place
   among its siblings sets a variable under that variant and uses it in a
   plain class, as `ToggleGroupItem` does.
+- A child selector, such as shadcn's `*:data-slot:self-end` or
+  `*:[a]:underline`, beats the child's own class, and so a caller's class on
+  the child. When the child is a part of the library, the part chooses the
+  class itself from a context, or the parent sets a property that the child's
+  class overrides, as `MessageContent` sets `items-end` in place of
+  `self-end` on each child. When the child is the caller's own element, such
+  as a link, the selector goes in `:where()`, as in
+  `[:where(&>a)]:underline`, so that it adds nothing to the class's
+  specificity. A class keyed on the element's own tag, such as
+  `[&:where(a)]:underline`, ties with a caller's class and comes later in the
+  CSS, so it goes in `:where()` as a whole, as in
+  `[:where(&:is(a))]:underline`. A condition beside a state, such as shadcn's
+  `has-[>a,>button]:hover:bg-muted/50`, goes in `:where()` the same way, so
+  that a caller's `hover:` class wins, while a class for a state alone, such
+  as a link's hover color, stays as it is.
 - A `role` that shadcn sets stays where it fits the element. When an Oxlint
   rule objects to it, such as `jsx-a11y/prefer-tag-over-role`, a comment that
   says why the role fits goes above an `oxlint-disable-next-line` for that
@@ -751,6 +766,28 @@ The parts differ from shadcn's in these ways:
   theme has `--accent` and `--accent-foreground`.
 - shadcn's `useComboboxAnchor` is left out, since the box of a
   `ComboboxChips` reaches the popup through the combobox's context.
+
+## The chat pieces
+
+These controls differ from shadcn's in these ways:
+
+- `Message`'s sides are the list `MESSAGE_ALIGNS`. Its direction, where its
+  content puts its children and where its footer puts its text come from the
+  `align` prop, through a context in the parts, so that a caller's class wins,
+  where shadcn's match `data-align`, which wins over a caller's class. At the
+  end side the content stands its children at the end through its own
+  `items-end`, which a child's `self-` class overrides, where shadcn's
+  `*:data-slot:self-end` wins over a child's class, and which also stands a
+  child without a `data-slot` at the end. The gap in its content is 6 px, where
+  shadcn's is 8 px, the header and the footer have a padding of 8 px at their
+  sides, where shadcn's is 10 px, and the avatar's corners follow the theme's
+  radius, where shadcn's is `rounded-full`. The avatar moves up while the
+  message has a footer, and the header and the footer lose their padding beside
+  a ghost bubble, through variables that the `has-` variants set and plain
+  classes read, as `ItemGroup` does, so that a caller's class wins, where
+  shadcn's `has-` classes win over it. They lose it beside a ghost `Bubble`
+  only, where shadcn's lose it beside any element with `data-variant="ghost"`,
+  such as a ghost button.
 
 ## The theme's import
 

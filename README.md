@@ -1382,6 +1382,41 @@ corner, and an `AvatarGroup` overlaps several, ending in an
 </Avatar>
 ```
 
+### Message: `Message`, `MessageGroup`, `MessageAvatar`, `MessageContent`, `MessageHeader`, `MessageFooter`, `MESSAGE_ALIGNS`
+
+One message of a conversation: a `MessageAvatar` beside a `MessageContent`,
+which holds a `MessageHeader`, the message's `Bubble`s or `Attachment`s, and a
+`MessageFooter`. Its `align` is one of `MESSAGE_ALIGNS` (`'start'` and
+`'end'`): at the end the message is mirrored, as a message that the user wrote
+is. A `MessageGroup` stacks messages. Its types are `MessageProps` and
+`MessageAlign`.
+
+```tsx
+<MessageGroup>
+  <Message>
+    <MessageAvatar>
+      <Avatar>
+        <AvatarFallback>AL</AvatarFallback>
+      </Avatar>
+    </MessageAvatar>
+    <MessageContent>
+      <MessageHeader>Ada, 10:41</MessageHeader>
+      <Bubble variant='muted'>
+        <BubbleContent>Which fruit is in season?</BubbleContent>
+      </Bubble>
+    </MessageContent>
+  </Message>
+  <Message align='end'>
+    <MessageContent>
+      <Bubble>
+        <BubbleContent>Plums.</BubbleContent>
+      </Bubble>
+      <MessageFooter>Read, 10:43</MessageFooter>
+    </MessageContent>
+  </Message>
+</MessageGroup>
+```
+
 ### Table: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`
 
 A table of compact rows, in a box that scrolls it when it is wider. A row with

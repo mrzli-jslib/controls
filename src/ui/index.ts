@@ -212,6 +212,15 @@ export {
   MenubarSubTrigger,
   MenubarTrigger,
 } from './menubar';
+export {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageGroup,
+  MessageHeader,
+} from './message';
+export { MESSAGE_ALIGNS } from './message-aligns';
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
 export { NATIVE_SELECT_SIZES } from './native-select-sizes';
 export {
@@ -394,6 +403,8 @@ export type { InputGroupButtonSize } from './input-group-button-sizes';
 export type { ItemMediaProps, ItemProps } from './item';
 export type { ItemMediaVariant, ItemSize, ItemVariant } from './item-variants';
 export type { MenuItemVariant } from './menu-item-variants';
+export type { MessageProps } from './message';
+export type { MessageAlign } from './message-aligns';
 export type { NativeSelectProps } from './native-select';
 export type { NativeSelectSize } from './native-select-sizes';
 export type { NavigationMenuProps } from './navigation-menu';
