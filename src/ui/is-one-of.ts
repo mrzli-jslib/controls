@@ -1,6 +1,7 @@
 /**
- * Whether a value is one of a list, for the checks of the looks and sizes that
- * a variants function makes.
+ * Whether a value is one of a list, for the checks of the props and options
+ * that must be one of a list, such as the looks and sizes that a variants
+ * function takes.
  *
  * @param value The value to look for.
  * @param values The list.

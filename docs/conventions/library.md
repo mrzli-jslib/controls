@@ -11,8 +11,8 @@ they say so.
 - Lucide, `lucide-react`, for the library's own icons. An app chooses its own.
 - For a control that shadcn builds on a package beyond Base UI, that package,
   pinned exactly as the library's other dependencies are:
-  `react-resizable-panels` for the resizable panels and `input-otp` for the
-  input OTP. Every app that installs
+  `react-resizable-panels` for the resizable panels, `input-otp` for the
+  input OTP and `embla-carousel-react` for the carousel. Every app that installs
   the library installs these packages, and an app's bundler leaves out those
   of the controls it doesn't import.
 
@@ -913,6 +913,22 @@ ways:
   `REGEXP_ONLY_DIGITS`, `REGEXP_ONLY_CHARS` and
   `REGEXP_ONLY_DIGITS_AND_CHARS`, so that an app takes them from the library
   rather than from a package it doesn't install itself.
+- `Carousel`'s orientations are the list `CAROUSEL_ORIENTATIONS`, and it
+  throws for another `orientation`, where shadcn's falls back to the vertical
+  axis, and `useCarousel` is in `src/ui/carousel-context.ts`, since a
+  component file exports only components. The gap between its slides is 8 px,
+  where shadcn's is 16 px, and its buttons stand 8 px outside it, where shadcn's stand 24 px
+  outside it. The buttons' corners follow the theme's radius, where shadcn's
+  are `rounded-full`, and their icons are Lucide's `ChevronLeft` and
+  `ChevronRight`, without the `cn-rtl-flip` style hook. A vertical carousel
+  moves with the up and down arrow keys, where shadcn's takes the left and
+  right ones in both orientations. The carousel runs a caller's
+  `onKeyDownCapture`, and its buttons a caller's `onClick`, before their own
+  action, which a caller's `preventDefault` stops, where shadcn's are replaced
+  by the caller's. It stops listening to Embla's `reInit` event when it
+  unmounts, as it does to `select`, where shadcn's stops only the latter. Its
+  `plugins` is a readonly list, and `useCarousel` leaves out the `opts` that
+  shadcn's returns.
 
 ## The theme's import
 

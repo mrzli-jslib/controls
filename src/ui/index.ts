@@ -72,6 +72,15 @@ export {
   CardTitle,
 } from './card';
 export { CARD_SIZES } from './card-sizes';
+export {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from './carousel';
+export { useCarousel } from './carousel-context';
+export { CAROUSEL_ORIENTATIONS } from './carousel-orientations';
 export { Checkbox } from './checkbox';
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
 export {
@@ -422,6 +431,14 @@ export type { ButtonSize, ButtonVariant, ButtonVariantsOptions } from './button-
 export type { CalendarProps } from './calendar';
 export type { CardProps } from './card';
 export type { CardSize } from './card-sizes';
+export type { CarouselProps } from './carousel';
+export type {
+  CarouselApi,
+  CarouselContextValue,
+  CarouselOptions,
+  CarouselPlugin,
+} from './carousel-context';
+export type { CarouselOrientation } from './carousel-orientations';
 export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type {

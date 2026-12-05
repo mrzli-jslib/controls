@@ -1193,6 +1193,35 @@ props are `CardProps`, and its size's type is `CardSize`.
 </Card>
 ```
 
+### Carousel: `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselPrevious`, `CarouselNext`, `useCarousel`, `CAROUSEL_ORIENTATIONS`
+
+A carousel built on Embla (`embla-carousel-react`): a row of slides, of which
+it shows as many as fit, and which the user swipes or drags, moves with the
+buttons, or moves with the arrow keys while the focus is in it, the up and
+down ones when it is vertical. A `CarouselItem` is as wide as the carousel
+unless a class gives it another size, such as `basis-1/3`, and the slides
+stand 8 px apart. `Carousel` takes Embla's options in `opts` and its plugins
+in `plugins`, moves up and down with `orientation='vertical'`, and gives
+Embla's API to `setApi` (its props are `CarouselProps`, and the types are
+`CarouselApi`, `CarouselOptions`, `CarouselPlugin` and
+`CarouselOrientation`). `CarouselPrevious` and `CarouselNext` take a
+`Button`'s props, stand outside the carousel and are disabled at its ends.
+`useCarousel` returns the state and the functions that move the carousel
+(`CarouselContextValue`), for controls of the app's own. `Carousel` throws
+for an `orientation` that is not one of `CAROUSEL_ORIENTATIONS`.
+
+```tsx
+<Carousel opts={{ loop: true }} className='w-48'>
+  <CarouselContent>
+    <CarouselItem>Monday</CarouselItem>
+    <CarouselItem>Tuesday</CarouselItem>
+    <CarouselItem>Wednesday</CarouselItem>
+  </CarouselContent>
+  <CarouselPrevious />
+  <CarouselNext />
+</Carousel>
+```
+
 ### Alert: `Alert`, `AlertTitle`, `AlertDescription`, `AlertAction`, `ALERT_VARIANTS`
 
 A box with the role `alert` that tells the user something. Its look, `variant`,
