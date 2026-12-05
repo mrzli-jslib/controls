@@ -6,7 +6,9 @@ import { userEvent } from 'vitest/browser';
 // button turns its hover color, and a tooltip or a hover card opens. A test of
 // how something looks or behaves without the pointer calls this before it
 // renders. It hovers a probe fixed in the corner, then removes it. The probe
-// is 16 px wide, since the pointer can't reach the page's outermost pixel.
+// is a 16 px square, so that its center, where the pointer goes, lies 8 px
+// inside the corner: on a 1 px probe at the very edge, the pointer landed on
+// the page's <html> instead.
 export async function movePointerAway(): Promise<void> {
   const probe = document.createElement('div');
   probe.style.position = 'fixed';
