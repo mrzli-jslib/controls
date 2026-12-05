@@ -20,8 +20,9 @@ helper that drops the conflicting class, such as tailwind-merge.
 `src/theme.css` is a plain CSS file. The library ships it as it is, never
 built, and exports it as `./theme.css` without a condition. It holds only the
 library's CSS variables, such as its colors and radius, light in `:root` and
-dark in `.dark`, the Tailwind classes made from them, in `@theme inline`, and
-Tailwind's `dark:` variant keyed on the same `dark` class:
+dark in `.dark`, the Tailwind classes made from them, in `@theme inline`, the
+custom properties that it registers, below, and Tailwind's `dark:` variant
+keyed on the same `dark` class:
 
 ```css
 @custom-variant dark (&:where(.dark, .dark *));
@@ -29,7 +30,25 @@ Tailwind's `dark:` variant keyed on the same `dark` class:
 
 So an app that imports the theme gets `dark:` classes that follow the `dark`
 class, as the theme's colors do, rather than Tailwind's default, the system's
-color scheme. The theme has no `@source` line and imports nothing.
+color scheme.
+
+Beside its variables, the theme may register a custom property that the
+components set and read, with an `@property` rule, such as one that a parent
+sets on its children and that must not reach the elements nested inside them:
+
+```css
+@property --<name> {
+  syntax: '*';
+  inherits: false;
+}
+```
+
+With the syntax `'*'` and no `initial-value`, the property has no value until
+a class sets it, so a `var()` that reads it falls back to its second argument
+elsewhere. A syntax such as `'<length>'` needs an `initial-value`, which
+`var()` would read in place of its fallback.
+
+The theme has no `@source` line and imports nothing.
 `package.json` lists it in `files` beside `dist`.
 
 ## Using the library in an app
