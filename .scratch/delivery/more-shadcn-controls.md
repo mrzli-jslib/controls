@@ -171,8 +171,10 @@ that installs the library install their packages, but an app that doesn't
 use them doesn't bundle them, which the owner accepts for now. Carousel
 (`embla-carousel-react`), chart (`recharts`), input OTP (`input-otp`),
 resizable (`react-resizable-panels`), Sonner (`sonner`, adapted so it needs
-no `next-themes`, which is for Next.js), and the chat pieces that use
-`@shadcn/react` (message scroller, questionnaire). Each package pinned
+no `next-themes`, which is for Next.js), the chat pieces that use
+`@shadcn/react` (message scroller, questionnaire), and the code block with
+its highlighting (`shiki`, through shadcn's `use-highlighted-code`; owner,
+2026-12-05, F1a, as item 8 left it out). Each package pinned
 exactly, as the library's dependencies are; none may bring in Radix or
 `cmdk` (`bun pm ls --all`); one that does is left out and reported.
 
