@@ -5,6 +5,8 @@ import { cn } from '../cn';
 
 // Adapted from shadcn's spinner (base-mira), fetched 2026-12-03. Its icon is
 // Lucide's LoaderCircle, which the registry's placeholder names Loader2Icon.
+// Its size falls back from --spinner-size, which a parent such as
+// AttachmentMedia sets on it, so that a caller's size class still wins.
 
 /**
  * A spinning circle that shows something is loading. It has the role
@@ -28,7 +30,7 @@ export function Spinner({ className, ...props }: ComponentProps<'svg'>): ReactNo
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role='status'
       aria-label='Loading'
-      className={cn('size-4 animate-spin', className)}
+      className={cn('size-[var(--spinner-size,--spacing(4))] animate-spin', className)}
       {...props}
     />
   );

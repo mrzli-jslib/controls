@@ -58,6 +58,11 @@
   inherits: false;
 }
 
+@property --spinner-size {
+  syntax: '*';
+  inherits: false;
+}
+
 :root {
   /* A length, not a plain 0, so that the radii's calc() stays a length. */
   --radius: 0rem;

@@ -94,10 +94,12 @@ const MEDIA_SIZE_CLASSES = {
 } as const satisfies Record<AttachmentSize, string>;
 
 // The classes of a media in each orientation: in a vertical one it fills the
-// card's width, and its icons and spinner are larger.
+// card's width, and its icons and spinner are larger. The spinner's size goes
+// through the variable that a Spinner reads, which a caller's size replaces.
 const MEDIA_ORIENTATION_CLASSES = {
   horizontal: '',
-  vertical: "w-full *:data-[slot=spinner]:size-6! [&_svg:not([class*='size-'])]:size-6",
+  vertical:
+    "w-full *:data-[slot=spinner]:[--spinner-size:--spacing(6)] [&_svg:not([class*='size-'])]:size-6",
 } as const satisfies Record<AttachmentOrientation, string>;
 
 // The classes of a media in each look. An image is dimmed unless the

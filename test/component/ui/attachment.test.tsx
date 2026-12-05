@@ -14,6 +14,7 @@ import {
   AttachmentTrigger,
 } from '../../../src/ui/attachment';
 import type { AttachmentSize, AttachmentState } from '../../../src/ui/attachment-variants';
+import { Spinner } from '../../../src/ui/spinner';
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
@@ -252,6 +253,40 @@ describe('attachment', () => {
   });
 
   describe('AttachmentMedia()', () => {
+    it('makes a spinner in it 24 px in a vertical attachment, unless a caller gives its size', async () => {
+      const screen = await render(
+        <>
+          <Attachment orientation='vertical'>
+            <AttachmentMedia>
+              <Spinner aria-label='Default' />
+            </AttachmentMedia>
+          </Attachment>
+          <Attachment orientation='vertical'>
+            <AttachmentMedia>
+              <Spinner aria-label='Sized' className='size-3' />
+            </AttachmentMedia>
+          </Attachment>
+        </>,
+      );
+      const sized = screen.getByRole('status', { name: 'Sized' }).element();
+      const unsized = screen.getByRole('status', { name: 'Default' }).element();
+      expect(unsized.getBoundingClientRect().width).toBe(24);
+      expect(sized.getBoundingClientRect().width).toBe(12);
+    });
+
+    it('leaves a spinner nested deeper in it at its own size', async () => {
+      const screen = await render(
+        <Attachment orientation='vertical'>
+          <AttachmentMedia>
+            <span>
+              <Spinner />
+            </span>
+          </AttachmentMedia>
+        </Attachment>,
+      );
+      expect(screen.getByRole('status').element().getBoundingClientRect().width).toBe(16);
+    });
+
     it('is a muted square, and in the destructive colors when the attachment has failed', async () => {
       const screen = await render(
         <>

@@ -198,6 +198,9 @@ doesn't reach the elements nested in a child, such as a `Button` inside a
   back to the control's own radius, written out as "Adapting a shadcn
   control" says, and a border to the control's 1 px. A new control that can
   sit in a group reads them through the same classes.
+- `AttachmentMedia` in a vertical attachment sets `--spinner-size` to 24 px on
+  a `Spinner` that is its direct child, and `Spinner` reads it as its size,
+  falling back to its own 16 px.
 
 ## The display controls
 
@@ -218,7 +221,10 @@ These controls differ from shadcn's in these ways:
   `data-slot` and `data-variant` are set through `useRender`'s `state`, which
   Base UI documents as becoming `data-*` attributes.
 - `Spinner` is Lucide's `LoaderCircle`, the icon that shadcn's registry names
-  `Loader2Icon` in its icon placeholder.
+  `Loader2Icon` in its icon placeholder. Its size comes from a variable that a
+  parent can set, as "Variables that a parent sets on its children" says, so
+  that a caller's size wins where shadcn's `AttachmentMedia` sets the size
+  with an important child selector.
 - `AspectRatio` throws for a `ratio` that is not a positive, finite number, and
   keeps a caller's `style` beside the ratio's variable, which shadcn's
   replaces.
