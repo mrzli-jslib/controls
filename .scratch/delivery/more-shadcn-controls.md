@@ -125,19 +125,26 @@ does (client-side routing; a pager without `href` reachable by keyboard).
 Sidebar (with its mobile hook) and direction.
 
 Model: Opus (a large composite); review on Opus. Depends on item 6.
-Status: paused 2026-12-05 02:01 for a session restart. Branch `batch-7` in
-`.claude/worktrees/batch-7`, three commits on `cab4ec9`: `d3f4aa0`
-(`PaginationLink`'s `render`), `4ca382e` (direction), `1ba93ed` (sidebar).
-Left: its Opus review of the whole diff against `cab4ec9` (it was running
-when stopped), the fixes, then merge and push. The owner's rule on generic
-example data (item 18) applies to its stories and tests.
+Status: in `master` (`109dcda` `PaginationLink`'s `render`, `351dc9d`
+direction, `54b5bbf` sidebar), not pushed yet (the owner's word on the
+earlier unpushed commits is open). `PaginationLink`'s `data-active` is now
+present only while active, with an empty value, as Base UI marks state
+(owner, 2026-12-05, E1a: accepted, a change from `"true"`/`"false"`).
+Times: paused 2026-12-05 02:01 for a session restart; resumed 02:53;
+merged 03:11. Measurements: Opus, an Opus finisher after the restart (10.6
+min); its Opus review: 0 blocking, 0 major, 3 minor (five tests of paths
+that differ from shadcn's, added; resting-look checks without the pointer
+moved away, settled by item 19; the `data-active` question), 4 nits; one
+fix round, its review clean; the rebase onto `master` had no conflict;
+`verify` passed on the first run after the fixes.
 
 ## 8. Chat pieces without extra packages
 
 Message, bubble, attachment, marker, trace, code block (left out if its
 highlighting needs another package).
 
-Model: Sonnet; review on Opus. Depends on item 7. Status: agreed.
+Model: Sonnet; review on Opus. Depends on item 7. Status: in progress,
+started 2026-12-05 03:12.
 
 ## 9. Controls that need another package
 
