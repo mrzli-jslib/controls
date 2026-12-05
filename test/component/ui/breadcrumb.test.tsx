@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { userEvent } from 'vitest/browser';
 
 import {
   Breadcrumb,
@@ -83,11 +82,10 @@ describe('breadcrumb', () => {
       const screen = await render(<Trail />);
       const link = screen.getByRole('link', { name: 'Home' });
       await expect.element(link).toHaveAttribute('href', '#home');
-      expect(getComputedStyle(link.element()).color).toBe(themeColor('--muted-foreground'));
-      await userEvent.hover(link);
-      await expect
-        .poll(() => getComputedStyle(link.element()).color)
-        .toBe(themeColor('--foreground'));
+      await expect.element(link).toHaveStyle({ color: themeColor('--muted-foreground') });
+      // The color eases in, so it is the hover color once the transition ends.
+      await link.hover();
+      await expect.element(link).toHaveStyle({ color: themeColor('--foreground') });
     });
 
     it('renders as the element of render', async () => {
