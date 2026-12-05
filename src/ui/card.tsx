@@ -5,7 +5,10 @@ import type { CardSize } from './card-sizes';
 
 // Adapted from shadcn's card (base-mira), fetched 2026-12-03. Its sizes are in
 // card-sizes.ts. Its title takes no cn-font-heading, the shadcn CLI's style
-// hook, and its corners follow the theme's radius.
+// hook, and its corners follow the theme's radius. The corners of a first or
+// last image go through selectors in :where(), and the padding above a first
+// image through a variable, so a caller's class wins, where shadcn's child
+// selector and has- class win over it.
 
 /**
  * The props of `Card`: the `<div>`'s, and its size.
@@ -45,7 +48,7 @@ export function Card({ className, size = 'default', ...props }: CardProps): Reac
       data-slot='card'
       data-size={size}
       className={cn(
-        'group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-lg bg-card py-(--card-spacing) text-xs/relaxed text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg',
+        'group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-lg bg-card py-(--card-spacing) pt-(--card-top-spacing) text-xs/relaxed text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] [--card-top-spacing:var(--card-spacing)] has-[>img:first-child]:[--card-top-spacing:0px] data-[size=sm]:[--card-spacing:--spacing(3)] [:where(&>img:first-child)]:rounded-t-lg [:where(&>img:last-child)]:rounded-b-lg',
         className,
       )}
       {...props}

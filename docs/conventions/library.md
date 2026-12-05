@@ -225,7 +225,12 @@ These controls differ from shadcn's in these ways:
 - `Card` takes no `cn-font-heading`, the shadcn CLI's style hook, on its
   title. Its sizes are the list `CARD_SIZES`. It needs the theme's `--card` and
   `--card-foreground`, which hold shadcn's neutral values, so the theme has
-  them with `bg-card` and `text-card-foreground`.
+  them with `bg-card` and `text-card-foreground`. The rounded corners of an
+  image that is its first or last child go through selectors in `:where()`,
+  since the image is the caller's own element, which reads no variable, and
+  the card's padding above a first image through a variable that a caller's
+  padding replaces, so that a caller's class wins, where shadcn's child
+  selectors and `has-` class win over it.
 - `Alert` has the theme's border color on its box, and its looks are the list
   `ALERT_VARIANTS`.
 - `Table`'s heads and cells are 28 px tall, where shadcn's heads are 40 px,
