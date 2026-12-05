@@ -440,8 +440,14 @@ the pin can leave the range the library promises apps without a warning.
 `libs check` reports each peer whose dev pin doesn't satisfy its range, with
 a test; `.meta`'s docs and the owner folder's `AGENTS.md` paragraph on
 `libs check` say so; the backlog item goes in the same change. Model: Sonnet
-(decided, contained); review on Opus. Branch `peer-pins` in `.meta`. Status:
-in progress.
+(decided, contained); review on Opus. Status: in `.meta`'s `master` and
+pushed (`9b29833`): `libs check` has a `peer dependencies` section, not
+limited by `--only`; a non-exact pin is checked, a `link:` pin or a peer
+without a pin is skipped; it found no problem in the six libraries. Times:
+started 2026-12-05 05:33; merged about 05:40. Measurements: Sonnet, no
+restarts; first `verify` failed (lint on short test names, two tests
+expecting the old output); its Opus review: 0 blocking, 0 major, 2 minor,
+3 nits, one fix round, folded into one commit.
 
 ## 19. Every component test starts with the pointer moved away
 
