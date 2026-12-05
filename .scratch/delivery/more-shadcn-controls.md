@@ -321,18 +321,21 @@ can't know the value, as `ItemGroup` does), as `Slider`, `Separator` and
 caller's class wins, failing without the fix; update `library.md`'s entries.
 
 Model: Sonnet (a decided fix following an existing pattern); review on Opus.
-Status: paused 2026-12-05 02:01. Branch `caller-class` in
-`.claude/worktrees/caller-class`, three commits on `85dc356`: `f4a4900`
-(Switch), `b00feff` (ToggleGroup), `2494daa` (review fixes). Left, from its
-review (blocking): in a joined `ToggleGroup` (`spacing` 0), the end items'
-`first:`/`last:` corner and border classes still beat a caller's plain
-class; set the end values through CSS variables under `first:`/`last:` and
-use them in plain classes, as `ItemGroup` does, folded into `b00feff`;
+Status: in `master` (`aecf915` Switch, `50539ee` ToggleGroup, review fixes
+folded in). A joined `ToggleGroup`'s end corners and start border go
+through CSS variables set under `first:`/`last:` and read by plain classes,
+so a caller's plain class wins; the corners use `var(--radius-md)`.
 `ButtonGroup`'s child selectors (such as
-`[&>[data-slot]~[data-slot]]:rounded-l-none`) have the same cause, its own
-commit; tests with a plain caller class, `library.md` entries; then review
-and merge. The Opus fixer was investigating when stopped; nothing of it is
-committed.
+`[&>[data-slot]~[data-slot]]:rounded-l-none`) have the same cause but no
+fix inside the group, since only the child's tailwind-merge tells its own
+default from a caller's class; left for the owner (CN D: children read
+position variables, or record an exception); `Card`'s
+`*:[img:first-child]:rounded-t-lg` is the same case. Times: paused
+2026-12-05 02:01 for a session restart; resumed 02:53; merged 03:04.
+Measurements: Sonnet, then Opus fixers (the first review's blocking
+finding; after the restart, 9.5 min); the second Opus review: 0 blocking,
+0 major, 3 minor, 2 nits, one fix round; `verify` failed twice on the
+icon button's hover test (item 15's flake, the branch predating its fix).
 
 ## 18. Generic example data
 
