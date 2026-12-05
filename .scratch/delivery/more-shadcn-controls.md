@@ -162,12 +162,15 @@ in the runners' results): it landed in project-tooling's `8a0e025`. In
 `.meta`: sync its tooling to project-tooling, then make `capturedRead` in
 `tools/src/libs.ts` report the signal's name again, with a test. Model:
 Sonnet (decided, small); review on Opus. Branch `signal-name` in `.meta`.
-Status: blocked since 03:29. project-tooling's `bin/dev sync --only .meta`
-(run by the owner; the permission check refuses it for agents) refuses
-until project-tooling's `template/tools/docs/conventions/shared/` is
-refreshed from `.meta` (`code-style.md`, `testing.md` differ): a handoff
-for project-tooling asks for that. Then the owner reruns the sync, and the
-`signal-name` worktree takes its branch and adds the `capturedRead` change.
+Status: in `.meta`'s `master` and pushed (`1a305c7`, the sync with the
+three test fixtures it needed; `2ed9c41`, `capturedRead` reports the
+step's `problem`, such as `ended by SIGKILL`). project-tooling first
+refreshed its copy of `.meta`'s shared conventions (handoff); the owner
+ran the sync, as the permission check refuses it for agents. Times:
+started 03:29; blocked on project-tooling until about 03:45; merged 03:50.
+Measurements: Sonnet, no restarts; first `verify` failed, as expected, on
+the sync's type errors; its Opus review: 0 blocking, 0 major, 0 minor, 1
+nit (a fallback real runners never reach, kept as the type needs it).
 
 ## 9. Controls that need another package
 
