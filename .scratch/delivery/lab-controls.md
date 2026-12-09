@@ -29,8 +29,10 @@ Branch: `lab-controls`. The lab's sources are in
   `README.md`, `stories/ui/combobox.stories.tsx`,
   `test/component/ui/combobox.test.tsx`.
 - Depends on: none.
-- Status: in progress.
-- Times: started 2026-12-09 13:17.
+- Status: integrated.
+- Commits: 3cd8d90, ae2f382, 4bfce3d, ea64483.
+- Times: started 2026-12-09 13:17, integrated 2026-12-09 13:54; implementer 17 min, two fix rounds 11 and 3 min.
+- Measurements: implementer opus, no restarts; first full verify passed. Its Opus review: 1 major (popup press re-expanded), fixed. Main session's Opus review: 1 major (focus leaving from the popup), 2 minor, 1 nit, fixed by the implementer; its Opus review of that fix: 2 minor, 2 nits, applied as suggested. ~264k tokens.
 
 ### 2. A sticky table header whose bottom line stays
 
@@ -46,8 +48,10 @@ Branch: `lab-controls`. The lab's sources are in
 - Model: sonnet; review opus.
 - Footprint: `src/ui/table.tsx`, `README.md` (Table), table story and test.
 - Depends on: none.
-- Status: in progress.
-- Times: started 2026-12-09 13:18.
+- Status: integrated.
+- Commits: 4ea936f, 13cec58, 03aaf6b.
+- Times: started 2026-12-09 13:18, integrated 2026-12-09 13:31; implementer 3 min, Opus fix 7 min.
+- Measurements: implementer sonnet, no restarts; first verify failed (format). Opus review: 2 major (doubled line; per-th sticky limits to one row), 1 minor, 1 nit; Opus fixer made the whole thead sticky; its Opus review: 1 minor, 2 nits, fixed. First integration verify hit a select flake under load; rerun passed. ~88k + 103k tokens.
 
 ### 3. `Slider`: a visible track, value text and thumb labels
 
@@ -63,8 +67,10 @@ Branch: `lab-controls`. The lab's sources are in
 - Footprint: `src/ui/slider.tsx`, `README.md` (Slider), slider story and
   test.
 - Depends on: none.
-- Status: in progress.
-- Times: started 2026-12-09 13:18.
+- Status: integrated.
+- Commits: e550fe5, b320f5a.
+- Times: started 2026-12-09 13:18, integrated 2026-12-09 13:24; implementer 5 min.
+- Measurements: implementer sonnet, no restarts; first verify failed (format, lint, a hover test). Opus review: 2 minor, 2 nits; fixed as suggested; 1 nit open (no drag test). Dark-theme look of the track not checked by eye. ~72k tokens.
 
 ### 4. `SortableHead`, `DraftField` and `TextButton`
 
@@ -82,13 +88,30 @@ Branch: `lab-controls`. The lab's sources are in
 - Footprint: new files in `src/`, `src/index.ts`, `README.md`, new
   stories and tests; table story and README section.
 - Depends on: 1 (`src/index.ts`), 2 (table).
-- Status: agreed.
+- Status: integrated.
+- Commits: 00a20b5, dde364d, a092dc2, cb58e49, 0edf3db, ff247f0.
+- Times: started 2026-12-09 13:55, integrated 2026-12-09 14:02, 7 min; implementer 6 min, fix 1 min.
+- Measurements: implementer sonnet, no restarts; first verify failed (lint). Opus review: 2 minor, 2 nits; M1 (disabled TextButton look) and N1 fixed as suggested, M2 fixed, N2 open. DateField cannot build on DraftField without changing its interface. ~136k tokens.
 
-### 5. A height cap on `DialogContent`
+### 5. A height cap on `DialogContent`, with a scrolling body
 
-- Decision: open for the owner: the cap
-  (`max-h-[calc(100%-2rem)] overflow-y-auto`, from the lab's
-  `scrolling-dialog-content.tsx`) as a default of `DialogContent`, or an
-  option.
-- Depends on: the owner's answer.
-- Status: waiting on the owner.
+- Decision (owner, 2026-12-09): the cap is a default. `DialogContent` stops
+  at the window's height (`max-h-[calc(100%-2rem)]`, from the lab's
+  `scrolling-dialog-content.tsx`) and scrolls as a whole when needed. A
+  caller sets another maximum height with a class (`max-h-[60vh]`), as with
+  width; no prop. A new part, `DialogBody`, goes between `DialogHeader` and
+  `DialogFooter`: when the dialog reaches its cap, only the body scrolls,
+  and the header, the footer and the close button stay in view. A dialog
+  without a `DialogBody` keeps working and scrolls as a whole. The alert
+  dialog and the sheet get the same treatment (`AlertDialogBody`,
+  `SheetBody`; the sheet's height is the window's already). Check that
+  content that overflows the dialog without a portal is not clipped in a
+  way that matters, and that the dialog, alert dialog and sheet stories
+  still look right. README, stories (a long-content story per control),
+  component tests.
+- Model: sonnet; review opus.
+- Footprint: `src/ui/dialog.tsx`, `src/ui/alert-dialog.tsx`,
+  `src/ui/sheet.tsx`, `src/index.ts`, `README.md`, their stories and tests.
+- Depends on: 1 to 4 (integrated).
+- Status: in progress.
+- Times: started 2026-12-09 14:24.
