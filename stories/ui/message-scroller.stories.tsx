@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { type ReactNode, useState } from 'react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import {
@@ -29,26 +29,18 @@ const TURNS: readonly Turn[] = FRUITS.flatMap((fruit, index) => [
   { id: `a${index}`, fromUser: false, text: `Yes, ${fruit} are in season in the autumn.` },
 ]);
 
-interface TranscriptProps {
+// The provider's settings, and the turns and the content below the scroller,
+// which are the story's own.
+interface TranscriptProps extends Omit<ComponentProps<typeof MessageScrollerProvider>, 'children'> {
   readonly turns: readonly Turn[];
-  readonly defaultScrollPosition?: 'start' | 'end' | 'last-anchor';
-  readonly autoScroll?: boolean;
   readonly children?: ReactNode;
 }
 
-function Transcript({
-  turns,
-  defaultScrollPosition,
-  autoScroll,
-  children,
-}: TranscriptProps): ReactNode {
+function Transcript({ turns, children, ...settings }: TranscriptProps): ReactNode {
   return (
     <div className='flex h-72 w-80 flex-col gap-2'>
       <div className='min-h-0 flex-1 border border-border'>
-        <MessageScrollerProvider
-          defaultScrollPosition={defaultScrollPosition}
-          autoScroll={autoScroll}
-        >
+        <MessageScrollerProvider {...settings}>
           <MessageScroller>
             <MessageScrollerViewport>
               <MessageScrollerContent className='p-2'>
@@ -79,16 +71,21 @@ function Transcript({
   );
 }
 
-const meta: Meta<typeof Transcript> = {
+// The provider applies `defaultScrollPosition` when its messages first
+// render, so the tree is keyed on it, and a change in the panel mounts it
+// again from the new position.
+const meta: Meta<typeof MessageScrollerProvider> = {
   title: 'Chat/Message scroller',
-  component: Transcript,
-  args: { turns: TURNS },
+  component: MessageScrollerProvider,
+  args: { defaultScrollPosition: 'end', autoScroll: false },
   argTypes: {
-    turns: { control: false },
     children: { control: false },
     defaultScrollPosition: { control: 'inline-radio', options: ['start', 'end', 'last-anchor'] },
+    autoScroll: { control: 'boolean' },
   },
-  render: (args) => <Transcript {...args} />,
+  render: ({ children: _children, ...settings }) => (
+    <Transcript key={settings.defaultScrollPosition} turns={TURNS} {...settings} />
+  ),
 };
 
 export default meta;
@@ -132,4 +129,7 @@ function Growing(): ReactNode {
   );
 }
 
-export const FollowingNewMessages: Story = { render: () => <Growing /> };
+export const FollowingNewMessages: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => <Growing />,
+};
