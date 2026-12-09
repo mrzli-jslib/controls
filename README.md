@@ -226,6 +226,33 @@ class gives another.
 <Textarea defaultValue='Notes' className='w-96' />
 ```
 
+### `DraftField`
+
+An `Input` that edits a draft of its `value` and applies it: the text typed
+applies, through `onApply`, on Enter and when the field loses the focus, not
+while it is typed, and only when it differs from `value`. Esc drops the draft
+and shows the applied text again. Enter and Esc take the focus away, and
+`onDone` is called once the editing has ended. A caller's `onBlur` and
+`onKeyDown` run first, and a key handler that calls `preventDefault()` keeps
+the field's own Enter and Esc from acting. The field shows the page's `value`
+whenever it is not being edited, so a page that does not accept the text
+applied leaves the field showing the old one. It throws when `value` is not a
+string. Its props are `DraftFieldProps`, an `Input`'s without `value`,
+`defaultValue` and `onChange`.
+
+```tsx
+<DraftField
+  aria-label='Crates'
+  value={String(count)}
+  onApply={(text) => {
+    const crates = Number.parseInt(text, 10);
+    if (Number.isInteger(crates)) {
+      setCount(crates);
+    }
+  }}
+/>
+```
+
 ### Input group: `InputGroup`, `InputGroupInput`, `InputGroupTextarea`, `InputGroupAddon`, `InputGroupButton`, `InputGroupText`, `INPUT_GROUP_ADDON_ALIGNS`, `INPUT_GROUP_BUTTON_SIZES`
 
 The box of a field with addons beside it, in the look of an `Input`, with a

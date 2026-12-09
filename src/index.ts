@@ -1,5 +1,6 @@
 export { cn } from './cn';
 export { clampDay, DateField, parseDayOrUndefined } from './date';
+export { DraftField } from './draft-field';
 export { FadingScroll } from './fading-scroll';
 export { Heading } from './heading';
 export { IconButton } from './icon-button';
@@ -445,6 +446,7 @@ export {
 export { TextButton } from './text-button';
 export { VirtualList } from './virtual-list';
 export type { DateFieldProps } from './date';
+export type { DraftFieldProps } from './draft-field';
 export type { FadingScrollProps } from './fading-scroll';
 export type { HeadingProps } from './heading';
 export type { IconButtonProps } from './icon-button';
