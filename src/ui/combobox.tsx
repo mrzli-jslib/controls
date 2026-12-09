@@ -10,6 +10,7 @@ import {
   type RefObject,
   useCallback,
   useContext,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -171,46 +172,71 @@ export function Combobox<TValue, TMultiple extends boolean | undefined = false, 
 // focus events bubble, and a blur whose relatedTarget, the element that gets
 // the focus, is in neither leaves them, as React documents for focus that
 // enters and leaves a parent. The popup is in a portal, outside the box, so it
-// reports its own focus events. A popup can leave the page with the focus in
-// it, which then moves to the document's body, and React documents no blur
-// event for that, so when React calls the popup's callback ref with null, a
-// microtask after the commit checks where the focus went.
+// reports its own focus events. When a focused element leaves the page, the
+// HTML spec moves the focus to the body without a blur event. React calls a
+// callback ref with null before it updates the DOM, and with the new element
+// after, as it documents, so a microtask after the commit checks where the
+// focus is, which also lets a changed ref put the popup back first. A focused
+// element that leaves the open popup, such as a button that adds the typed
+// item, is caught by a MutationObserver on the popup.
 function useFieldFocus(fieldBox: HTMLElement | undefined): FieldFocus {
   const [focused, setFocused] = useState(false);
   const popup = useRef<HTMLElement | null>(null);
+  const popupObserver = useRef<MutationObserver | undefined>(undefined);
+  // The box, read in the handlers, so that a box that changed in the same
+  // commit is the one checked.
+  const fieldBoxRef = useRef(fieldBox);
+  useLayoutEffect(() => {
+    fieldBoxRef.current = fieldBox;
+  }, [fieldBox]);
   const onFocus = useCallback(() => {
     setFocused(true);
   }, []);
-  const onBlur = useCallback(
-    (event: FocusEvent) => {
-      if (!isIn(fieldBox, event.relatedTarget) && !isIn(popup.current, event.relatedTarget)) {
-        setFocused(false);
-      }
-    },
-    [fieldBox],
-  );
-  const popupRef = useCallback(
-    (element: HTMLElement | null) => {
-      const previous = popup.current;
-      popup.current = element;
-      if (element === null && previous !== null) {
+  const onBlur = useCallback((event: FocusEvent) => {
+    if (
+      !isIn(fieldBoxRef.current, event.relatedTarget) &&
+      !isIn(popup.current, event.relatedTarget)
+    ) {
+      setFocused(false);
+    }
+  }, []);
+  const popupRef = useCallback((element: HTMLElement | null) => {
+    const previous = popup.current;
+    popup.current = element;
+    if (element === null) {
+      popupObserver.current?.disconnect();
+      popupObserver.current = undefined;
+      if (previous !== null) {
         const { ownerDocument } = previous;
-        // After React's commit, a popup that left the page has left the focus
-        // on the body, while a changed ref has the popup back in popup.
         queueMicrotask(() => {
-          const active = ownerDocument.activeElement;
-          if (!isIn(fieldBox, active) && !isIn(popup.current, active)) {
+          if (!holdsFocus(fieldBoxRef.current, popup.current, ownerDocument.activeElement)) {
             setFocused(false);
           }
         });
       }
-    },
-    [fieldBox],
-  );
+    } else {
+      const observer = new MutationObserver(() => {
+        if (!holdsFocus(fieldBoxRef.current, popup.current, element.ownerDocument.activeElement)) {
+          setFocused(false);
+        }
+      });
+      observer.observe(element, { childList: true, subtree: true });
+      popupObserver.current = observer;
+    }
+  }, []);
   return useMemo(
     () => ({ focused, onFocus, onBlur, popupRef }),
     [focused, onFocus, onBlur, popupRef],
   );
+}
+
+// Whether the focus, on active, is in the field's box or in the popup.
+function holdsFocus(
+  fieldBox: HTMLElement | undefined,
+  popup: HTMLElement | null,
+  active: Element | null,
+): boolean {
+  return isIn(fieldBox, active) || isIn(popup, active);
 }
 
 // Whether target is container or inside it.

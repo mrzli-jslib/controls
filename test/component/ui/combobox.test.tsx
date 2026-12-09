@@ -252,6 +252,45 @@ function ClosingPopup() {
   );
 }
 
+// A combobox of picked fruits whose popup, while no fruit matches, has a
+// button that removes itself and leaves the popup open, so a focused element
+// leaves the open popup.
+function VanishingButton() {
+  const [hidden, setHidden] = useState(false);
+  return (
+    <Combobox items={FRUITS} multiple defaultValue={['Apple', 'Banana', 'Cherry']}>
+      <ComboboxChips className='w-64'>
+        <ComboboxChipList limit={1}>
+          {(value) => <ComboboxChip>{value}</ComboboxChip>}
+        </ComboboxChipList>
+        <ComboboxChipsInput placeholder='Add a fruit' />
+      </ComboboxChips>
+      <ComboboxContent>
+        <ComboboxEmpty>
+          {hidden ? (
+            'Hidden'
+          ) : (
+            <Button
+              onClick={() => {
+                setHidden(true);
+              }}
+            >
+              Hide
+            </Button>
+          )}
+        </ComboboxEmpty>
+        <ComboboxList>
+          {(fruit: string) => (
+            <ComboboxItem key={fruit} value={fruit}>
+              {fruit}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
 // The texts of the chips in the page.
 function chipTexts(): string[] {
   return [...document.querySelectorAll('[data-slot="combobox-chip"]')].map(
@@ -994,6 +1033,15 @@ describe('combobox', () => {
       await userEvent.fill(screen.getByPlaceholder('Add a fruit'), 'zz');
       await screen.getByRole('button', { name: 'Close' }).click();
       await expect.element(screen.getByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+      await expect.poll(chipTexts).toStrictEqual(['Apple']);
+    });
+
+    it('collapses once a focused element leaves the open popup', async () => {
+      const screen = await render(<VanishingButton />);
+      await userEvent.fill(screen.getByPlaceholder('Add a fruit'), 'zz');
+      await screen.getByRole('button', { name: 'Hide' }).click();
+      await expect.element(screen.getByRole('button', { name: 'Hide' })).not.toBeInTheDocument();
+      await expect.element(screen.getByText('Hidden')).toBeInTheDocument();
       await expect.poll(chipTexts).toStrictEqual(['Apple']);
     });
 

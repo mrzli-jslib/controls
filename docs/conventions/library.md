@@ -898,11 +898,14 @@ The parts differ from shadcn's in these ways:
   `ComboboxChips`, or in its popup, from the focus events of both, which
   React's bubble, and `relatedTarget`, as React documents for focus that
   enters and leaves a parent. The popup is in a portal, outside the box, so
-  `ComboboxContent` reports its focus events and its element. A popup that
-  leaves the page with the focus in it may report no blur, as React documents
-  none for it, so when React calls its callback ref with `null`, a microtask
-  after the commit checks where the focus went. A
-  press in the box that would move the focus out of the box focuses
+  `ComboboxContent` reports its focus events and its element. When a focused element
+  leaves the page, the HTML spec moves the focus to the body without a blur
+  event. React calls a callback ref with `null` before it updates the DOM, and
+  with the new element after, as it documents, so a microtask after the commit
+  checks where the focus is, which also lets a changed ref put the popup back
+  first. A focused element that leaves the open popup, such as a button that
+  adds the typed item, is caught by a `MutationObserver` on the popup. A press
+  in the box that would move the focus out of the box focuses
   `ComboboxChipsInput`, which gives the box its element through a context.
   Base UI's chips do the same, but its docs don't say so.
 
