@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page } from 'vitest/browser';
@@ -10,6 +10,7 @@ import {
   AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
+  type AlertDialogContentProps,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
@@ -422,26 +423,37 @@ describe('alert-dialog', () => {
 
   describe('AlertDialogContent() height', () => {
     // An alert dialog with lines that are taller than the window.
+    // With `wrapped`, a <div> holds its header, its body and its footer.
     function LongDialog({
       className,
       body,
+      wrapped = false,
+      render: renderContent,
     }: {
       readonly className?: string;
       readonly body: boolean;
+      readonly wrapped?: boolean;
+      readonly render?: AlertDialogContentProps['render'];
     }) {
       const lines = Array.from({ length: 60 }, (_unused, index) => (
         <p key={index}>Line {index + 1}</p>
       ));
+      const parts = (
+        <>
+          <AlertDialogHeader data-testid='header'>
+            <AlertDialogTitle>Delete the lists?</AlertDialogTitle>
+          </AlertDialogHeader>
+          {body ? <AlertDialogBody data-testid='body'>{lines}</AlertDialogBody> : lines}
+          <AlertDialogFooter data-testid='footer'>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction type='submit'>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </>
+      );
       return (
         <AlertDialog open>
-          <AlertDialogContent className={className} data-testid='content'>
-            <AlertDialogHeader data-testid='header'>
-              <AlertDialogTitle>Delete the lists?</AlertDialogTitle>
-            </AlertDialogHeader>
-            {body ? <AlertDialogBody data-testid='body'>{lines}</AlertDialogBody> : lines}
-            <AlertDialogFooter data-testid='footer'>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-            </AlertDialogFooter>
+          <AlertDialogContent className={className} render={renderContent} data-testid='content'>
+            {wrapped ? <div data-testid='wrapper'>{parts}</div> : parts}
           </AlertDialogContent>
         </AlertDialog>
       );
@@ -484,6 +496,42 @@ describe('alert-dialog', () => {
       expect(getComputedStyle(content).overflowY).toBe('auto');
       content.scrollTop = 200;
       expect(content.scrollTop).toBeGreaterThan(0);
+    });
+
+    it('scrolls as a whole with its body inside another element', async () => {
+      const screen = await render(<LongDialog body wrapped />);
+      const content = screen.getByTestId('content').element();
+      const body = screen.getByTestId('body').element();
+      await expect.poll(() => content.scrollHeight > content.clientHeight).toBe(true);
+      expect(getComputedStyle(content).overflowY).toBe('auto');
+      expect(body.scrollHeight).toBe(body.clientHeight);
+      content.scrollTop = content.scrollHeight;
+      const frame = content.getBoundingClientRect();
+      const footer = screen.getByTestId('footer').element().getBoundingClientRect();
+      expect(footer.bottom).toBeLessThanOrEqual(frame.bottom);
+    });
+
+    it('scrolls its body in a content rendered as a form', async () => {
+      const onSubmit = vi.fn<(event: FormEvent) => void>((event) => {
+        event.preventDefault();
+      });
+      const screen = await render(<LongDialog body render={<form onSubmit={onSubmit} />} />);
+      const content = screen.getByTestId('content').element();
+      const body = screen.getByTestId('body').element();
+      expect(content.tagName).toBe('FORM');
+      await expect.poll(() => body.scrollHeight > body.clientHeight).toBe(true);
+      body.scrollTop = 200;
+      expect(body.scrollTop).toBeGreaterThan(0);
+      expect(content.scrollTop).toBe(0);
+      const frame = content.getBoundingClientRect();
+      const header = screen.getByTestId('header').element().getBoundingClientRect();
+      const footer = screen.getByTestId('footer').element().getBoundingClientRect();
+      expect(header.top).toBeGreaterThanOrEqual(frame.top);
+      expect(footer.bottom).toBeLessThanOrEqual(frame.bottom);
+      await screen.getByRole('button', { name: 'Cancel' }).click();
+      expect(onSubmit).not.toHaveBeenCalled();
+      await screen.getByRole('button', { name: 'Delete' }).click();
+      expect(onSubmit).toHaveBeenCalledOnce();
     });
   });
 });

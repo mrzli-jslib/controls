@@ -127,10 +127,14 @@ export interface DialogContentProps extends StyledProps<DialogPrimitive.Popup.Pr
  * `DialogFooter`.
  *
  * It is at most as tall as the page less 1 rem above and below, and what does
- * not fit scrolls: the whole content, or, when it has a `DialogBody`, only the
- * body, while the header, the footer and the close button stay in view. A
- * `className` with another maximum height, such as `max-h-[60vh]`, replaces
- * the cap, as `max-w-lg` replaces the width.
+ * not fit scrolls: the whole content, or, when a `DialogBody` is one of its
+ * children, only the body, while the header, the footer and the close button
+ * stay in view. A body inside another element, such as a `<form>` around the
+ * header, the body and the footer, does not count, so the whole content
+ * scrolls. For a form, Base UI's `render` prop renders the content itself as
+ * the `<form>`, so the body stays one of its children. A `className` with
+ * another maximum height, such as `max-h-[60vh]`, replaces the cap, as
+ * `max-w-lg` replaces the width.
  *
  * @param props The popup's props.
  * @returns The backdrop and the popup, in a portal.
@@ -147,6 +151,19 @@ export interface DialogContentProps extends StyledProps<DialogPrimitive.Popup.Pr
  *   </DialogHeader>
  *   <DialogBody>{terms}</DialogBody>
  * </DialogContent>
+ *
+ * @example
+ * <DialogContent render={<form onSubmit={save} />}>
+ *   <DialogHeader>
+ *     <DialogTitle>Rename the list</DialogTitle>
+ *   </DialogHeader>
+ *   <DialogBody>
+ *     <Input name='name' defaultValue='Favorites' />
+ *   </DialogBody>
+ *   <DialogFooter>
+ *     <Button type='submit'>Save</Button>
+ *   </DialogFooter>
+ * </DialogContent>
  */
 export function DialogContent({
   className,
@@ -160,7 +177,7 @@ export function DialogContent({
       <DialogPrimitive.Popup
         data-slot='dialog-content'
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100%-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-xl bg-popover p-3 text-xs/relaxed text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none has-data-[slot=dialog-body]:flex has-data-[slot=dialog-body]:flex-col has-data-[slot=dialog-body]:overflow-hidden data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 sm:max-w-sm',
+          'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100%-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-xl bg-popover p-3 text-xs/relaxed text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none has-[>[data-slot=dialog-body]]:flex has-[>[data-slot=dialog-body]]:flex-col has-[>[data-slot=dialog-body]]:overflow-hidden data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 sm:max-w-sm',
           className,
         )}
         {...props}
@@ -201,9 +218,10 @@ export function DialogHeader({ className, ...props }: ComponentProps<'div'>): Re
 
 /**
  * The middle of a dialog's content, between its `DialogHeader` and its
- * `DialogFooter`. When the `DialogContent` reaches its maximum height, the
- * body takes the room that is left and scrolls, so the header, the footer and
- * the close button stay in view. A dialog without a body scrolls as a whole.
+ * `DialogFooter`, as a child of the `DialogContent`. When the content reaches
+ * its maximum height, the body takes the room that is left and scrolls, so
+ * the header, the footer and the close button stay in view. A dialog without
+ * a body, or with one inside another element, scrolls as a whole.
  *
  * @param props The `<div>`'s props.
  * @returns The body.

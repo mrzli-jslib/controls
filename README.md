@@ -401,23 +401,27 @@ a close button unless `showCloseButton` is `false` (its props are
 with `showCloseButton` (`DialogFooterProps`). `DialogContent` is at most as
 tall as the page less 1 rem above and below, and scrolls what does not fit; a
 `className` such as `max-h-[60vh]` sets another maximum. A `DialogBody` between
-the header and the footer scrolls alone then, so the header, the footer and the
-close button stay in view. `DialogPortal` and
-`DialogOverlay` are the portal and the backdrop that `DialogContent` brings,
-for a dialog that builds its own box.
+the header and the footer, as a child of `DialogContent`, scrolls alone then, so
+the header, the footer and the close button stay in view. A body inside another
+element, such as a `<form>`, scrolls with the whole content, so for a form,
+Base UI's `render` prop renders the content itself as the `<form>`, as below.
+`DialogPortal` and `DialogOverlay` are the portal and the backdrop that
+`DialogContent` brings, for a dialog that builds its own box.
 
 ```tsx
 <Dialog>
   <DialogTrigger render={<Button variant='outline' />}>Rename</DialogTrigger>
-  <DialogContent>
+  <DialogContent render={<form onSubmit={save} />}>
     <DialogHeader>
       <DialogTitle>Rename the list</DialogTitle>
       <DialogDescription>The name shows in the menu.</DialogDescription>
     </DialogHeader>
-    <Input defaultValue='Favorites' />
+    <DialogBody>
+      <Input name='name' defaultValue='Favorites' />
+    </DialogBody>
     <DialogFooter>
       <DialogClose render={<Button variant='outline' />}>Cancel</DialogClose>
-      <Button onClick={save}>Save</Button>
+      <Button type='submit'>Save</Button>
     </DialogFooter>
   </DialogContent>
 </Dialog>
@@ -435,8 +439,10 @@ that closes the dialog, outlined unless its `variant` says otherwise.
 `AlertDialogAction` is a `Button` that does not close it, as shadcn's does not,
 so its caller keeps the dialog's `open` and closes it there. As the dialog's,
 `AlertDialogContent` is at most as tall as the page less 1 rem above and
-below, a `className` such as `max-h-[60vh]` sets another maximum, and an `AlertDialogBody`
-scrolls alone when it reaches it. Its types are
+below, a `className` such as `max-h-[60vh]` sets another maximum, and an
+`AlertDialogBody` that is a child of `AlertDialogContent` scrolls alone when
+it reaches it; for a form, `render={<form onSubmit={submit} />}` on the content
+keeps the body its child. Its types are
 `AlertDialogContentProps`, `AlertDialogCancelProps` and `AlertDialogSize`.
 
 ```tsx

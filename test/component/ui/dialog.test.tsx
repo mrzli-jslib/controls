@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import type { FormEvent } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 
@@ -8,6 +9,7 @@ import {
   DialogBody,
   DialogClose,
   DialogContent,
+  type DialogContentProps,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -203,26 +205,36 @@ describe('dialog', () => {
 
   describe('DialogContent() height', () => {
     // A dialog with lines that are taller than the window.
+    // With `wrapped`, a <div> holds its header, its body and its footer.
     function LongDialog({
       className,
       body,
+      wrapped = false,
+      render: renderContent,
     }: {
       readonly className?: string;
       readonly body: boolean;
+      readonly wrapped?: boolean;
+      readonly render?: DialogContentProps['render'];
     }) {
       const lines = Array.from({ length: 60 }, (_unused, index) => (
         <p key={index}>Line {index + 1}</p>
       ));
+      const parts = (
+        <>
+          <DialogHeader data-testid='header'>
+            <DialogTitle>Terms</DialogTitle>
+          </DialogHeader>
+          {body ? <DialogBody data-testid='body'>{lines}</DialogBody> : lines}
+          <DialogFooter data-testid='footer'>
+            <Button type='submit'>Accept</Button>
+          </DialogFooter>
+        </>
+      );
       return (
         <Dialog open>
-          <DialogContent className={className} data-testid='content'>
-            <DialogHeader data-testid='header'>
-              <DialogTitle>Terms</DialogTitle>
-            </DialogHeader>
-            {body ? <DialogBody data-testid='body'>{lines}</DialogBody> : lines}
-            <DialogFooter data-testid='footer'>
-              <Button>Accept</Button>
-            </DialogFooter>
+          <DialogContent className={className} render={renderContent} data-testid='content'>
+            {wrapped ? <div data-testid='wrapper'>{parts}</div> : parts}
           </DialogContent>
         </Dialog>
       );
@@ -265,6 +277,42 @@ describe('dialog', () => {
       expect(getComputedStyle(content).overflowY).toBe('auto');
       content.scrollTop = 200;
       expect(content.scrollTop).toBeGreaterThan(0);
+    });
+
+    it('scrolls as a whole with its body inside another element', async () => {
+      const screen = await render(<LongDialog body wrapped />);
+      const content = screen.getByTestId('content').element();
+      const body = screen.getByTestId('body').element();
+      await expect.poll(() => content.scrollHeight > content.clientHeight).toBe(true);
+      expect(getComputedStyle(content).overflowY).toBe('auto');
+      expect(body.scrollHeight).toBe(body.clientHeight);
+      content.scrollTop = content.scrollHeight;
+      const box = content.getBoundingClientRect();
+      const footer = screen.getByTestId('footer').element().getBoundingClientRect();
+      expect(footer.bottom).toBeLessThanOrEqual(box.bottom);
+    });
+
+    it('scrolls its body in a content rendered as a form', async () => {
+      const onSubmit = vi.fn<(event: FormEvent) => void>((event) => {
+        event.preventDefault();
+      });
+      const screen = await render(<LongDialog body render={<form onSubmit={onSubmit} />} />);
+      const content = screen.getByTestId('content').element();
+      const body = screen.getByTestId('body').element();
+      expect(content.tagName).toBe('FORM');
+      await expect.poll(() => body.scrollHeight > body.clientHeight).toBe(true);
+      body.scrollTop = 200;
+      expect(body.scrollTop).toBeGreaterThan(0);
+      expect(content.scrollTop).toBe(0);
+      const box = content.getBoundingClientRect();
+      const header = screen.getByTestId('header').element().getBoundingClientRect();
+      const footer = screen.getByTestId('footer').element().getBoundingClientRect();
+      expect(header.top).toBeGreaterThanOrEqual(box.top);
+      expect(footer.bottom).toBeLessThanOrEqual(box.bottom);
+      await userEvent.click(screen.getByRole('button', { name: 'Close', exact: true }));
+      expect(onSubmit).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole('button', { name: 'Accept' }));
+      expect(onSubmit).toHaveBeenCalledOnce();
     });
   });
 });
