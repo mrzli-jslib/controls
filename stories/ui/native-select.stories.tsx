@@ -53,6 +53,25 @@ export const Playground: Story = {
   },
 };
 
+// The select in every size.
+export const AllLooks: Story = {
+  render: (args) => (
+    <div className='grid w-fit grid-cols-[auto_auto] items-center gap-2'>
+      {NATIVE_SELECT_SIZES.map((size) => (
+        <div key={size} className='contents'>
+          <span className='text-xs text-muted-foreground'>{size}</span>
+          <NativeSelect
+            {...args}
+            size={size}
+            defaultValue='weight'
+            aria-label={`Measure, ${size}`}
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const Disabled: Story = { args: { disabled: true, defaultValue: 'weight' } };
 
 export const Invalid: Story = { args: { 'aria-invalid': true, defaultValue: 'weight' } };

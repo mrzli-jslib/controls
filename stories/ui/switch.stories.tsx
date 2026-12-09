@@ -1,23 +1,26 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Fragment, type ReactElement } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
-import { SWITCH_SIZES, Switch } from '../../src';
+import { SWITCH_SIZES, Switch, type SwitchProps } from '../../src';
+
+// A switch named by the label around it, as Base UI documents.
+function renderSwitch(args: SwitchProps, label: string): ReactElement {
+  return (
+    <label className='flex items-center gap-1.5 text-xs'>
+      <Switch {...args} />
+      {label}
+    </label>
+  );
+}
 
 const meta: Meta<typeof Switch> = {
   title: 'Inputs/Switch',
   component: Switch,
   args: { onCheckedChange: fn() },
   argTypes: { size: { control: 'inline-radio', options: SWITCH_SIZES } },
-  // Named by the label around it, as Base UI documents. The rule does not know
-  // that a Switch is a control.
-  render: (args) => (
-    // oxlint-disable-next-line jsx-a11y/label-has-associated-control
-    <label className='flex items-center gap-1.5 text-xs'>
-      <Switch {...args} />
-      Live updates
-    </label>
-  ),
+  render: (args) => renderSwitch(args, 'Live updates'),
 };
 
 export default meta;
@@ -28,18 +31,15 @@ export const Playground: Story = {
   args: { checked: false },
   render: function Render(args) {
     const [, updateArgs] = useArgs();
-    return (
-      // oxlint-disable-next-line jsx-a11y/label-has-associated-control
-      <label className='flex items-center gap-1.5 text-xs'>
-        <Switch
-          {...args}
-          onCheckedChange={(checked, eventDetails) => {
-            args.onCheckedChange?.(checked, eventDetails);
-            updateArgs({ checked });
-          }}
-        />
-        Live updates
-      </label>
+    return renderSwitch(
+      {
+        ...args,
+        onCheckedChange: (checked, eventDetails) => {
+          args.onCheckedChange?.(checked, eventDetails);
+          updateArgs({ checked });
+        },
+      },
+      'Live updates',
     );
   },
 };
@@ -51,6 +51,24 @@ export const TurnsOnWhenClicked: Story = {
     await expect(control).toBeChecked();
     await expect(args.onCheckedChange).toHaveBeenCalled();
   },
+};
+
+// The switch in every size, off and on.
+export const AllLooks: Story = {
+  render: (args) => (
+    <div className='grid w-fit grid-cols-[repeat(2,auto)] items-center gap-x-4 gap-y-2'>
+      {SWITCH_SIZES.flatMap((size) =>
+        [false, true].map((checked) => (
+          <Fragment key={`${size}-${String(checked)}`}>
+            {renderSwitch(
+              { ...args, size, defaultChecked: checked },
+              `${size}, ${checked ? 'on' : 'off'}`,
+            )}
+          </Fragment>
+        )),
+      )}
+    </div>
+  ),
 };
 
 export const Disabled: Story = { args: { disabled: true, defaultChecked: true } };

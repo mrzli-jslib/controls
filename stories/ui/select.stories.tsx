@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps, ReactElement } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
 import {
+  SELECT_SIZES,
   Select,
   SelectContent,
   SelectGroup,
@@ -11,7 +13,11 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
+  type SelectSize,
+  type SelectTriggerProps,
 } from '../../src';
+
+type SelectProps = ComponentProps<typeof Select<string>>;
 
 const meta: Meta<typeof Select<string>> = {
   title: 'Inputs/Select',
@@ -46,29 +52,43 @@ function UnitItems() {
   );
 }
 
+// A select of the units, with the props of the select and of its trigger.
+function renderUnitSelect(props: SelectProps, triggerProps: SelectTriggerProps): ReactElement {
+  return (
+    <Select items={UNITS} {...props}>
+      <SelectTrigger aria-label='Unit' className='w-32' {...triggerProps}>
+        <SelectValue placeholder='Pick a unit' />
+      </SelectTrigger>
+      <SelectContent>
+        <UnitItems />
+      </SelectContent>
+    </Select>
+  );
+}
+
+// The size belongs to the trigger, so the Playground adds it to the select's args.
+type PlaygroundArgs = SelectProps & { readonly size?: SelectSize };
+
 // No unit is picked at first, so the trigger shows its placeholder.
-export const Playground: Story = {
+export const Playground: StoryObj<PlaygroundArgs> = {
   // Base UI's `null` means no pick, while `undefined` leaves the select uncontrolled.
   // oxlint-disable-next-line unicorn/no-null
   args: { items: UNITS, value: null, onValueChange: fn() },
-  render: function Render(args) {
+  argTypes: { size: { control: 'inline-radio', options: SELECT_SIZES } },
+  render: function Render({ size, ...args }) {
     const [, updateArgs] = useArgs();
     return (
       <div className='m-4'>
-        <Select
-          {...args}
-          onValueChange={(value, eventDetails) => {
-            args.onValueChange?.(value, eventDetails);
-            updateArgs({ value });
-          }}
-        >
-          <SelectTrigger aria-label='Unit' className='w-32'>
-            <SelectValue placeholder='Pick a unit' />
-          </SelectTrigger>
-          <SelectContent>
-            <UnitItems />
-          </SelectContent>
-        </Select>
+        {renderUnitSelect(
+          {
+            ...args,
+            onValueChange: (value, eventDetails) => {
+              args.onValueChange?.(value, eventDetails);
+              updateArgs({ value });
+            },
+          },
+          { size },
+        )}
       </div>
     );
   },
@@ -77,18 +97,7 @@ export const Playground: Story = {
 // A click on the trigger opens the list, and a click on an item picks it and
 // closes the list.
 export const PicksTheClickedItem: Story = {
-  render: () => (
-    <div className='m-4'>
-      <Select items={UNITS} defaultValue='day'>
-        <SelectTrigger aria-label='Unit' className='w-32'>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <UnitItems />
-        </SelectContent>
-      </Select>
-    </div>
-  ),
+  render: () => <div className='m-4'>{renderUnitSelect({ defaultValue: 'day' }, {})}</div>,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Unit' });
     await userEvent.click(trigger);
@@ -100,17 +109,25 @@ export const PicksTheClickedItem: Story = {
   },
 };
 
+// The trigger in every size, with a unit picked and with its placeholder.
+export const AllLooks: Story = {
+  render: () => (
+    <div className='m-4 grid w-fit grid-cols-[auto_repeat(2,auto)] items-center gap-2'>
+      {SELECT_SIZES.map((size) => (
+        <div key={size} className='contents'>
+          <span className='text-xs text-muted-foreground'>{size}</span>
+          {renderUnitSelect({ defaultValue: 'week' }, { size, 'aria-label': `Unit, ${size}` })}
+          {renderUnitSelect({}, { size, 'aria-label': `Unit, ${size}, empty` })}
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const Invalid: Story = {
   render: () => (
     <div className='m-4'>
-      <Select items={UNITS} defaultValue='week'>
-        <SelectTrigger aria-label='Unit' aria-invalid className='w-32'>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <UnitItems />
-        </SelectContent>
-      </Select>
+      {renderUnitSelect({ defaultValue: 'week' }, { 'aria-invalid': true })}
     </div>
   ),
 };
@@ -118,16 +135,7 @@ export const Invalid: Story = {
 // Disabled: dimmed, and a click doesn't open it.
 export const Disabled: Story = {
   render: () => (
-    <div className='m-4'>
-      <Select items={UNITS} defaultValue='week' disabled>
-        <SelectTrigger aria-label='Unit' className='w-32'>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <UnitItems />
-        </SelectContent>
-      </Select>
-    </div>
+    <div className='m-4'>{renderUnitSelect({ defaultValue: 'week', disabled: true }, {})}</div>
   ),
 };
 
