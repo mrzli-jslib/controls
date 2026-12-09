@@ -442,6 +442,7 @@ export {
   useSidebar,
   useToastManager,
 } from './ui';
+export { TextButton } from './text-button';
 export { VirtualList } from './virtual-list';
 export type { DateFieldProps } from './date';
 export type { FadingScrollProps } from './fading-scroll';
@@ -611,4 +612,5 @@ export type {
   TraceLineProps,
   TraceStatus,
 } from './ui';
+export type { TextButtonProps } from './text-button';
 export type { VirtualListProps } from './virtual-list';
