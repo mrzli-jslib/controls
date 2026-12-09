@@ -89,10 +89,8 @@ group below that fits it, and new controls add no group of their own.
 ## Playground stories
 
 An interactive control, one a user drags, types in, clicks or picks from, has
-a story named `Playground` as the first export of its story file. The
-Playground is the control as a user meets it, with its settings editable in
-the Controls panel. A pure display, such as badge, separator or skeleton, has
-none.
+a story named `Playground` as the first export of its story file. A pure
+display, such as badge, separator or skeleton, has none.
 
 - In the Playground the control works as it does on a page, and its settings
   are args that Storybook's Controls panel edits. Where Storybook's inference
@@ -107,10 +105,10 @@ none.
   moves it into a small inner component, which the render function returns.
 - A state gets its own story when it looks or behaves differently and no `play`
   story already ends in it: disabled, invalid, vertical, a range value, several
-  items open, a pattern. Looks from a closed set, such as `variant` and `size`,
-  share one story that shows every combination as a grid, not one story each. Values along a scale (`min`, `max`,
-  `step`, a count), label text and placement (`side`, `align`) are left to the
-  Playground.
+  items open, a pattern. Looks from a closed set, such as `variant` and
+  `size`, share one story that shows every combination as a grid, not one
+  story each. Values along a scale (`min`, `max`, `step`, a count), label
+  text and placement (`side`, `align`) are left to the Playground.
 - A generic first story that only passes args through becomes the Playground.
   A story whose `play` checks behavior keeps its test, named for what `play`
   does, such as `CallsOnClickWhenClicked`, beside a separate Playground.
