@@ -435,7 +435,7 @@ that closes the dialog, outlined unless its `variant` says otherwise.
 `AlertDialogAction` is a `Button` that does not close it, as shadcn's does not,
 so its caller keeps the dialog's `open` and closes it there. As the dialog's,
 `AlertDialogContent` is at most as tall as the page less 1 rem above and
-below, set by a `className` such as `max-h-[60vh]`, and an `AlertDialogBody`
+below, a `className` such as `max-h-[60vh]` sets another maximum, and an `AlertDialogBody`
 scrolls alone when it reaches it. Its types are
 `AlertDialogContentProps`, `AlertDialogCancelProps` and `AlertDialogSize`.
 

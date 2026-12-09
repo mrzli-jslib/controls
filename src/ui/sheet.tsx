@@ -188,7 +188,7 @@ export function SheetBody({ className, ...props }: ComponentProps<'div'>): React
   return (
     <div
       data-slot='sheet-body'
-      className={cn('min-h-0 flex-1 overflow-y-auto px-3', className)}
+      className={cn('-my-1 min-h-0 flex-1 overflow-y-auto px-3 py-1', className)}
       {...props}
     />
   );

@@ -5,8 +5,8 @@ import { expect, screen, waitFor } from 'storybook/test';
 import {
   Button,
   Dialog,
-  DialogClose,
   DialogBody,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
