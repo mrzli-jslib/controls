@@ -13,7 +13,7 @@ import {
   navigationMenuTriggerStyle,
 } from '../../src';
 
-const meta: Meta<typeof NavigationMenu> = {
+const meta: Meta<NavigationMenuProps<string>> = {
   title: 'Menus and navigation/Navigation menu',
   component: NavigationMenu,
   parameters: { layout: 'fullscreen' },
@@ -87,18 +87,18 @@ export const Playground: Story = {
   // Base UI's `null` is a controlled menu with no content open.
   // oxlint-disable-next-line unicorn/no-null
   args: { value: null },
-  argTypes: { align: { control: 'inline-radio', options: ['start', 'center', 'end'] } },
-  render: function Render({ value, align, delay, closeDelay }) {
+  argTypes: {
+    align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
+    // oxlint-disable-next-line unicorn/no-null
+    value: { control: 'select', options: [null, 'fruits', 'tools'] },
+  },
+  render: function Render(args) {
     const [, updateArgs] = useArgs();
     return (
       <SiteNavigation
-        align={align}
-        delay={delay}
-        closeDelay={closeDelay}
-        // oxlint-disable-next-line unicorn/no-null
-        value={typeof value === 'string' ? value : null}
-        onValueChange={(newValue) => {
-          updateArgs({ value: newValue });
+        {...args}
+        onValueChange={(value) => {
+          updateArgs({ value });
         }}
       />
     );

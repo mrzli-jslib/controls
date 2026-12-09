@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
@@ -20,10 +20,8 @@ interface ViewsArgs extends ComponentProps<typeof Tabs> {
   readonly disabledTable?: boolean;
 }
 
-const meta: Meta<ViewsArgs> = {
-  title: 'Menus and navigation/Tabs',
-  component: Tabs,
-  render: ({ variant, disabledTable, ...args }) => (
+function renderViews({ variant, disabledTable, ...args }: ViewsArgs): ReactElement {
+  return (
     <Tabs defaultValue='chart' className='w-72' {...args}>
       <TabsList variant={variant} aria-label='Views'>
         <TabsTrigger value='chart'>Chart</TabsTrigger>
@@ -36,7 +34,13 @@ const meta: Meta<ViewsArgs> = {
       <TabsContent value='table'>The table.</TabsContent>
       <TabsContent value='notes'>The notes.</TabsContent>
     </Tabs>
-  ),
+  );
+}
+
+const meta: Meta<ViewsArgs> = {
+  title: 'Menus and navigation/Tabs',
+  component: Tabs,
+  render: renderViews,
 };
 
 export default meta;
@@ -51,28 +55,14 @@ export const Playground: Story = {
     variant: { control: 'inline-radio', options: TABS_LIST_VARIANTS },
     orientation: { control: 'inline-radio', options: TABS_ORIENTATIONS },
   },
-  render: function Render({ variant, disabledTable, ...args }) {
+  render: function Render(args) {
     const [, updateArgs] = useArgs();
-    return (
-      <Tabs
-        className='w-72'
-        {...args}
-        onValueChange={(value) => {
-          updateArgs({ value });
-        }}
-      >
-        <TabsList variant={variant} aria-label='Views'>
-          <TabsTrigger value='chart'>Chart</TabsTrigger>
-          <TabsTrigger value='table' disabled={disabledTable}>
-            Table
-          </TabsTrigger>
-          <TabsTrigger value='notes'>Notes</TabsTrigger>
-        </TabsList>
-        <TabsContent value='chart'>The chart.</TabsContent>
-        <TabsContent value='table'>The table.</TabsContent>
-        <TabsContent value='notes'>The notes.</TabsContent>
-      </Tabs>
-    );
+    return renderViews({
+      ...args,
+      onValueChange: (value) => {
+        updateArgs({ value });
+      },
+    });
   },
 };
 

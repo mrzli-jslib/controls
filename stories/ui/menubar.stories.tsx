@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
+  cn,
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
@@ -30,9 +31,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-function AppMenus(props: ComponentProps<typeof Menubar>) {
+function AppMenus({ className, ...props }: ComponentProps<typeof Menubar>) {
   return (
-    <Menubar className='m-4 w-fit' {...props}>
+    <Menubar className={cn('m-4 w-fit', className)} {...props}>
       <MenubarMenu>
         <MenubarTrigger>File</MenubarTrigger>
         <MenubarContent>

@@ -175,7 +175,10 @@ export const Variants: Story = {
   render: () => (
     <div className='flex flex-col gap-4'>
       {(['floating', 'inset'] as const).map((variant) => (
-        <div key={variant} className='relative h-96 transform-gpu overflow-hidden'>
+        <div
+          key={variant}
+          className='relative h-96 transform-gpu overflow-hidden [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-0'
+        >
           <FilesPage variant={variant} />
         </div>
       ))}
