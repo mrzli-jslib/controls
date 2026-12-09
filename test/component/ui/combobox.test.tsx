@@ -7,6 +7,7 @@ import { Button } from '../../../src/ui/button';
 import {
   Combobox,
   ComboboxChip,
+  ComboboxChipList,
   ComboboxChips,
   ComboboxChipsInput,
   ComboboxCollection,
@@ -178,6 +179,43 @@ function Favorites({ defaultValue, onValueChange, chipsRef, anchor }: FavoritesP
       </ComboboxContent>
       <div ref={anchor} data-testid='anchor' className='mt-4 h-4 w-80' />
     </Combobox>
+  );
+}
+
+interface PickedProps {
+  readonly values: readonly string[];
+  readonly limit: number | undefined;
+  readonly moreLabel?: (count: number) => string;
+}
+
+// A combobox that picks several fruits, its chips in a ComboboxChipList.
+function Picked({ values, limit, moreLabel }: PickedProps) {
+  return (
+    <Combobox items={FRUITS} multiple defaultValue={[...values]}>
+      <ComboboxChips className='w-64'>
+        <ComboboxChipList limit={limit} moreLabel={moreLabel}>
+          {(value) => <ComboboxChip removeLabel={`Remove ${value}`}>{value}</ComboboxChip>}
+        </ComboboxChipList>
+        <ComboboxChipsInput placeholder='Add a fruit' />
+      </ComboboxChips>
+      <ComboboxContent>
+        <ComboboxEmpty>No such fruit</ComboboxEmpty>
+        <ComboboxList>
+          {(fruit: string) => (
+            <ComboboxItem key={fruit} value={fruit}>
+              {fruit}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
+// The texts of the chips in the page.
+function chipTexts(): string[] {
+  return [...document.querySelectorAll('[data-slot="combobox-chip"]')].map(
+    (chip) => chip.textContent,
   );
 }
 
@@ -749,6 +787,156 @@ describe('combobox', () => {
       await expect
         .element(screen.getByRole('button', { name: 'Remove Cherry' }))
         .not.toBeInTheDocument();
+    });
+  });
+
+  describe('ComboboxChipList()', () => {
+    it('shows a chip for each picked value without a limit', async () => {
+      const screen = await render(
+        <Picked values={['Apple', 'Banana', 'Cherry']} limit={undefined} />,
+      );
+      await expect.element(screen.getByText('Cherry')).toBeVisible();
+      expect(chipTexts()).toStrictEqual(['Apple', 'Banana', 'Cherry']);
+      expect(document.querySelector('[data-slot="combobox-chip-more"]')).toBeNull();
+    });
+
+    it('shows the first chips and a chip of the others while the field has no focus', async () => {
+      const screen = await render(
+        <Picked values={['Apple', 'Apricot', 'Banana', 'Cherry']} limit={2} />,
+      );
+      await expect.element(screen.getByText('Apricot')).toBeVisible();
+      expect(chipTexts()).toStrictEqual(['Apple', 'Apricot']);
+      const more = slot('combobox-chip-more');
+      await expect.element(screen.getByText('+2', { exact: true })).toBeVisible();
+      await expect.element(screen.getByText('2 more', { exact: true })).toBeInTheDocument();
+      // It has the look of a chip.
+      const chip = getComputedStyle(slot('combobox-chip'));
+      expect(getComputedStyle(more).backgroundColor).toBe(chip.backgroundColor);
+      expect(getComputedStyle(more).height).toBe(chip.height);
+    });
+
+    it('shows no chip of the others while the picked values are within the limit', async () => {
+      const screen = await render(<Picked values={['Apple', 'Banana']} limit={2} />);
+      await expect.element(screen.getByText('Banana')).toBeVisible();
+      expect(document.querySelector('[data-slot="combobox-chip-more"]')).toBeNull();
+    });
+
+    it('shows every chip while the field has the focus, and hides them again after it', async () => {
+      const screen = await render(
+        <>
+          {/* Above the field, so that the popup below it doesn't cover it. */}
+          <Button>Elsewhere</Button>
+          <Picked values={['Apple', 'Apricot', 'Banana', 'Cherry']} limit={1} />
+        </>,
+      );
+      await screen.getByPlaceholder('Add a fruit').click();
+      await expect.poll(chipTexts).toStrictEqual(['Apple', 'Apricot', 'Banana', 'Cherry']);
+      expect(document.querySelector('[data-slot="combobox-chip-more"]')).toBeNull();
+      // The popup closes first, since the button isn't found by its role
+      // while the popup is open.
+      await userEvent.keyboard('{Escape}');
+      await screen.getByRole('button', { name: 'Elsewhere' }).click();
+      await expect.poll(chipTexts).toStrictEqual(['Apple']);
+      await expect.element(screen.getByText('+3', { exact: true })).toBeVisible();
+    });
+
+    it('shows every chip after a press on the chip of the others, with the input focused', async () => {
+      const screen = await render(<Picked values={['Apple', 'Banana', 'Cherry']} limit={1} />);
+      await userEvent.click(slot('combobox-chip-more'));
+      await expect.poll(chipTexts).toStrictEqual(['Apple', 'Banana', 'Cherry']);
+      await expect.element(screen.getByPlaceholder('Add a fruit')).toHaveFocus();
+    });
+
+    it('keeps every chip while the focus moves from the input to a chip', async () => {
+      const screen = await render(<Picked values={['Apple', 'Banana', 'Cherry']} limit={1} />);
+      await screen.getByPlaceholder('Add a fruit').click();
+      await userEvent.keyboard('{Escape}{ArrowLeft}');
+      await expect
+        .poll(() => document.activeElement?.getAttribute('data-slot'))
+        .toBe('combobox-chip');
+      expect(chipTexts()).toStrictEqual(['Apple', 'Banana', 'Cherry']);
+    });
+
+    it('keeps every chip while a press in the popup passes the focus through it', async () => {
+      const screen = await render(<Picked values={['Apple', 'Banana', 'Cherry']} limit={1} />);
+      await userEvent.fill(screen.getByPlaceholder('Add a fruit'), 'zz');
+      await expect.poll(chipTexts).toStrictEqual(['Apple', 'Banana', 'Cherry']);
+      // Records each chip of the others that shows, however briefly.
+      let collapsed = false;
+      const observer = new MutationObserver(() => {
+        collapsed ||= document.querySelector('[data-slot="combobox-chip-more"]') !== null;
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      await screen.getByText('No such fruit').click();
+      await expect.element(screen.getByPlaceholder('Add a fruit')).toHaveFocus();
+      observer.disconnect();
+      expect(collapsed).toBe(false);
+      expect(chipTexts()).toStrictEqual(['Apple', 'Banana', 'Cherry']);
+    });
+
+    it('names the chip of the others by moreLabel', async () => {
+      const screen = await render(
+        <Picked
+          values={['Apple', 'Banana', 'Cherry']}
+          limit={0}
+          moreLabel={(count) => `and ${count} others`}
+        />,
+      );
+      await expect.element(screen.getByText('and 3 others')).toBeInTheDocument();
+      expect(chipTexts()).toStrictEqual([]);
+    });
+
+    it('renders a chip for each picked object, at its index', async () => {
+      const screen = await render(
+        <Combobox items={GROUPS[0]?.items} multiple defaultValue={GROUPS[0]?.items}>
+          <ComboboxChips>
+            <ComboboxChipList>
+              {(entry: Entry, index: number) => (
+                <ComboboxChip>{`${index + 1}. ${entry.label}`}</ComboboxChip>
+              )}
+            </ComboboxChipList>
+          </ComboboxChips>
+        </Combobox>,
+      );
+      await expect.element(screen.getByText('2. Cherry')).toBeVisible();
+      expect(chipTexts()).toStrictEqual(['1. Apple', '2. Cherry']);
+    });
+
+    it('keeps the chip of a value that stays picked, by its value', async () => {
+      const screen = await render(
+        <Picked values={['Apple', 'Banana', 'Cherry']} limit={undefined} />,
+      );
+      const banana = slot('combobox-chip').nextElementSibling;
+      await screen.getByRole('button', { name: 'Remove Apple' }).click();
+      await expect.element(screen.getByText('Apple')).not.toBeInTheDocument();
+      expect(slot('combobox-chip')).toBe(banana);
+    });
+
+    it('keeps the chip of an object that stays picked, by its identity', async () => {
+      const screen = await render(
+        <Combobox items={GROUPS[0]?.items} multiple defaultValue={GROUPS[0]?.items}>
+          <ComboboxChips>
+            <ComboboxChipList>
+              {(entry: Entry) => (
+                <ComboboxChip removeLabel={`Remove ${entry.label}`}>{entry.label}</ComboboxChip>
+              )}
+            </ComboboxChipList>
+          </ComboboxChips>
+        </Combobox>,
+      );
+      const cherry = slot('combobox-chip').nextElementSibling;
+      await screen.getByRole('button', { name: 'Remove Apple' }).click();
+      await expect.poll(chipTexts).toStrictEqual(['Cherry']);
+      expect(slot('combobox-chip')).toBe(cherry);
+    });
+
+    it.each([-1, 1.5, Number.NaN])('throws for a limit of %s', async (limit) => {
+      const call = async () => {
+        await render(<Picked values={['Apple']} limit={limit} />);
+      };
+      await expect(call()).rejects.toThrow(
+        new Error(`'limit' must be undefined or a non-negative integer, got ${String(limit)}`),
+      );
     });
   });
 

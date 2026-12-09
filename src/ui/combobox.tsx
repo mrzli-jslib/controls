@@ -1,6 +1,17 @@
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
+import { formatValue } from '@mrzli-jslib/inspect';
 import { Check, ChevronDown, X } from 'lucide-react';
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  Fragment,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { cn } from '../cn';
 import { Button } from './button';
@@ -18,7 +29,8 @@ import type { StyledProps } from './styled-props';
 // shown, the item's highlight uses the theme's accent colors, and a chip's
 // corners follow the theme's radius.
 // shadcn's useComboboxAnchor is left out: the box of a chips field, as of any
-// field, reaches the popup through a context.
+// field, reaches the popup through a context. ComboboxChipList is the
+// library's own.
 
 // Sets the box of a combobox's field, which its popup stands against.
 type SetFieldBox = (element: HTMLElement | undefined) => void;
@@ -30,6 +42,19 @@ const SetFieldBoxContext = createContext<SetFieldBox | undefined>(undefined);
 
 // The box of a combobox's field, which ComboboxContent stands against.
 const FieldBoxContext = createContext<HTMLElement | undefined>(undefined);
+
+// The ref of a Combobox's popup, which ComboboxContent gives its popup to.
+const PopupRefContext = createContext<RefObject<HTMLDivElement | null> | undefined>(undefined);
+
+// Whether the focus is in a ComboboxChips, its input or one of its chips,
+// which ComboboxChipList shows every chip for.
+const ChipsFocusedContext = createContext(false);
+
+// The ref of a ComboboxChips that ComboboxChipsInput gives its input to, so
+// that a press elsewhere in the box focuses the input.
+const ChipsInputRefContext = createContext<RefObject<HTMLInputElement | null> | undefined>(
+  undefined,
+);
 
 /**
  * A combobox, Base UI's: a field whose typed text filters a popup list of
@@ -91,21 +116,26 @@ export function Combobox<TValue, TMultiple extends boolean | undefined = false, 
   // Base UI's positioner as its anchor, as Base UI documents, so that the
   // popup stands against the whole field.
   const [fieldBox, setFieldBox] = useState<HTMLElement | undefined>(undefined);
+  // The popup, which ComboboxContent gives it, so that ComboboxChips counts
+  // the focus in it as the field's.
+  const popupRef = useRef<HTMLDivElement | null>(null);
   return (
     <SetFieldBoxContext value={setFieldBox}>
       <FieldBoxContext value={fieldBox}>
-        <ComboboxPrimitive.Root
-          {...props}
-          filter={filter === undefined ? contains : filter}
-          onValueChange={(next, eventDetails) => {
-            onValueChange?.(next, eventDetails);
-            // A change that the caller cancels leaves the value as it is, as Base
-            // UI documents for its change events.
-            if (!eventDetails.isCanceled) {
-              setOwnValue(next);
-            }
-          }}
-        />
+        <PopupRefContext value={popupRef}>
+          <ComboboxPrimitive.Root
+            {...props}
+            filter={filter === undefined ? contains : filter}
+            onValueChange={(next, eventDetails) => {
+              onValueChange?.(next, eventDetails);
+              // A change that the caller cancels leaves the value as it is, as Base
+              // UI documents for its change events.
+              if (!eventDetails.isCanceled) {
+                setOwnValue(next);
+              }
+            }}
+          />
+        </PopupRefContext>
       </FieldBoxContext>
     </SetFieldBoxContext>
   );
@@ -294,9 +324,16 @@ export function ComboboxContent({
   align = 'start',
   alignOffset = 0,
   anchor,
+  ref,
   ...props
 }: ComboboxContentProps): ReactNode {
   const fieldBox = useContext(FieldBoxContext);
+  // The combobox's ref gets the popup, and the caller's ref gets it too.
+  const comboboxPopupRef = useContext(PopupRefContext);
+  const popupRef = useMemo(
+    () => mergeRefs<HTMLDivElement>([comboboxPopupRef, ref]),
+    [comboboxPopupRef, ref],
+  );
   return (
     <ComboboxPrimitive.Portal>
       <ComboboxPrimitive.Positioner
@@ -309,6 +346,7 @@ export function ComboboxContent({
       >
         <SetFieldBoxContext value={undefined}>
           <ComboboxPrimitive.Popup
+            ref={popupRef}
             data-slot='combobox-content'
             className={cn(
               'group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-7 *:data-[slot=input-group]:border-none *:data-[slot=input-group]:bg-input/20 *:data-[slot=input-group]:shadow-none dark:bg-popover',
@@ -516,33 +554,32 @@ export function ComboboxSeparator({
 
 /**
  * The field of a `Combobox` with `multiple`, in the look of an input: a box
- * that holds a `ComboboxChip` for each picked value and a
- * `ComboboxChipsInput`. The combobox's popup stands below the whole box.
+ * that holds a `ComboboxChipList`, with a `ComboboxChip` for each picked
+ * value, and a `ComboboxChipsInput`. A press in the box away from its chips'
+ * buttons focuses the input. The combobox's popup stands below the whole box.
  *
  * @param props The props of Base UI's combobox chips, such as `ref`.
  * @returns The box.
  *
  * @example
  * <ComboboxChips>
- *   <ComboboxValue>
- *     {(values: string[]) => (
- *       <>
- *         {values.map((value) => (
- *           <ComboboxChip key={value} removeLabel={`Remove ${value}`}>
- *             {value}
- *           </ComboboxChip>
- *         ))}
- *         <ComboboxChipsInput placeholder='Add a framework' />
- *       </>
- *     )}
- *   </ComboboxValue>
+ *   <ComboboxChipList limit={3}>
+ *     {(value: string) => <ComboboxChip removeLabel={`Remove ${value}`}>{value}</ComboboxChip>}
+ *   </ComboboxChipList>
+ *   <ComboboxChipsInput placeholder='Add a framework' />
  * </ComboboxChips>
  */
 export function ComboboxChips({
   className,
   ref,
+  onFocus,
+  onBlur,
+  onMouseDown,
   ...props
 }: StyledProps<ComboboxPrimitive.Chips.Props>): ReactNode {
+  const [focused, setFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const popupRef = useContext(PopupRefContext);
   const setFieldBox = useContext(SetFieldBoxContext);
   // The box is the field's, which the popup stands against, and the caller's
   // ref gets it too.
@@ -557,17 +594,66 @@ export function ComboboxChips({
     [setFieldBox, ref],
   );
   return (
-    <ComboboxPrimitive.Chips
-      ref={boxRef}
-      data-slot='combobox-chips'
-      className={cn(
-        'flex min-h-7 flex-wrap items-center gap-1 rounded-md border border-input bg-input/20 bg-clip-padding px-2 py-0.5 text-xs/relaxed transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-2 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40',
-        className,
-      )}
-      {...props}
-    />
+    <ChipsFocusedContext value={focused}>
+      <ChipsInputRefContext value={inputRef}>
+        <ComboboxPrimitive.Chips
+          ref={boxRef}
+          data-slot='combobox-chips'
+          className={cn(
+            'flex min-h-7 flex-wrap items-center gap-1 rounded-md border border-input bg-input/20 bg-clip-padding px-2 py-0.5 text-xs/relaxed transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-2 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 has-data-[slot=combobox-chip-more]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40',
+            className,
+          )}
+          onFocus={(event) => {
+            onFocus?.(event);
+            setFocused(true);
+          }}
+          // React's focus events bubble, and the focus stays in the box while
+          // the element that gets it is inside it, as React documents for
+          // focus that enters and leaves a parent. The focus in the
+          // combobox's popup, such as after a press on its empty text, counts
+          // as the field's, so that the chips don't collapse while it passes
+          // through the popup.
+          onBlur={(event) => {
+            onBlur?.(event);
+            const next = event.relatedTarget;
+            const popup = popupRef?.current;
+            if (
+              !event.currentTarget.contains(next) &&
+              !(popup !== null && popup !== undefined && popup.contains(next))
+            ) {
+              setFocused(false);
+            }
+          }}
+          onMouseDown={(event) => {
+            onMouseDown?.(event);
+            if (!pressesFocusable(event.currentTarget, event.target)) {
+              // The press would move the focus out of the box, so the input
+              // takes it instead.
+              event.preventDefault();
+              inputRef.current?.focus();
+            }
+          }}
+          {...props}
+        />
+      </ChipsInputRefContext>
+    </ChipsFocusedContext>
   );
 }
+
+// Whether a press on target, inside box, lands on an element of the box that
+// takes the focus itself, such as the input, a chip or a chip's button.
+function pressesFocusable(box: HTMLElement, target: EventTarget): boolean {
+  if (!(target instanceof Element)) {
+    return false;
+  }
+  const focusable = target.closest('input, textarea, select, button, a[href], [tabindex]');
+  return focusable !== null && focusable !== box && box.contains(focusable);
+}
+
+// The look of a chip, which ComboboxChipList's chip of the hidden values
+// shares.
+const CHIP_CLASSES =
+  'flex h-[calc(--spacing(4.75))] w-fit items-center justify-center gap-1 rounded-xs bg-muted-foreground/10 px-1.5 text-xs/relaxed font-medium whitespace-nowrap text-foreground';
 
 /**
  * The props of `ComboboxChip`: Base UI's combobox chip's, whether it has a
@@ -608,7 +694,8 @@ export function ComboboxChip({
     <ComboboxPrimitive.Chip
       data-slot='combobox-chip'
       className={cn(
-        'flex h-[calc(--spacing(4.75))] w-fit items-center justify-center gap-1 rounded-xs bg-muted-foreground/10 px-1.5 text-xs/relaxed font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0',
+        CHIP_CLASSES,
+        'has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0',
         className,
       )}
       {...props}
@@ -629,6 +716,129 @@ export function ComboboxChip({
 }
 
 /**
+ * The props of `ComboboxChipList`: how many chips it shows while its field
+ * doesn't have the focus, the name of the chip of the others, and how it
+ * renders a chip.
+ *
+ * @template TValue The type of a picked value.
+ *
+ * @example
+ * const props: ComboboxChipListProps<string> = {
+ *   limit: 3,
+ *   children: (value) => <ComboboxChip>{value}</ComboboxChip>,
+ * };
+ */
+export interface ComboboxChipListProps<TValue> {
+  /**
+   * How many chips show while the focus is outside the field, a non-negative
+   * integer, every chip when left out.
+   */
+  readonly limit?: number;
+  /**
+   * The name of the chip of the hidden values, for assistive technology, from
+   * how many they are, `'2 more'` for 2 when left out.
+   */
+  readonly moreLabel?: (count: number) => string;
+  /** Renders the chip of a picked value, at its index among the picked values. */
+  readonly children: (value: TValue, index: number) => ReactNode;
+}
+
+/**
+ * The chips of a `Combobox` with `multiple`, in its `ComboboxChips`: its
+ * child, a function, renders a `ComboboxChip` for each picked value, which
+ * needs no `key`. With `limit`, the first `limit` chips show, and a chip `+2`,
+ * in the chips' look, stands for 2 more, named by `moreLabel`, while the focus
+ * is outside the field. While the field has the focus, such as after a press in
+ * it, every chip shows, so that each can be seen and removed. The field is the
+ * `ComboboxChips` it is in, which tells it where the focus is, with the
+ * combobox's popup.
+ *
+ * @template TValue The type of a picked value, `string` unless the child's
+ * parameter says another, such as an object of the combobox's items.
+ * @param props The list's props.
+ * @returns The chips.
+ * @throws {Error} When `limit` is not undefined or a non-negative integer.
+ *
+ * @example
+ * <ComboboxChipList limit={3}>
+ *   {(value: string) => <ComboboxChip removeLabel={`Remove ${value}`}>{value}</ComboboxChip>}
+ * </ComboboxChipList>
+ */
+export function ComboboxChipList<TValue = string>({
+  limit,
+  moreLabel = defaultMoreLabel,
+  children,
+}: ComboboxChipListProps<TValue>): ReactNode {
+  if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0)) {
+    throw new Error(
+      `'limit' must be undefined or a non-negative integer, got ${formatValue(limit)}`,
+    );
+  }
+  const focused = useContext(ChipsFocusedContext);
+  const [objectKeys] = useState(() => new ObjectKeys());
+  return (
+    <ComboboxPrimitive.Value>
+      {(values: readonly TValue[]) => {
+        const shown = focused || limit === undefined ? values : values.slice(0, limit);
+        const hidden = values.length - shown.length;
+        const keys = chipKeys(shown, objectKeys);
+        return (
+          <>
+            {shown.map((value, index) => (
+              <Fragment key={keys[index]}>{children(value, index)}</Fragment>
+            ))}
+            {hidden > 0 && (
+              <span data-slot='combobox-chip-more' className={CHIP_CLASSES}>
+                <span aria-hidden='true'>+{hidden}</span>
+                <span className='sr-only'>{moreLabel(hidden)}</span>
+              </span>
+            )}
+          </>
+        );
+      }}
+    </ComboboxPrimitive.Value>
+  );
+}
+
+function defaultMoreLabel(count: number): string {
+  return `${count} more`;
+}
+
+// The keys of objects by identity: an object keeps the key it first got, so a
+// picked object keeps its chip while it stays picked. It is a cache, which
+// adds a key the first time it meets an object.
+class ObjectKeys {
+  readonly #keys = new WeakMap<object, string>();
+  #next = 0;
+
+  keyOf(value: object): string {
+    const known = this.#keys.get(value);
+    if (known !== undefined) {
+      return known;
+    }
+    const key = `object:${this.#next}`;
+    this.#next += 1;
+    this.#keys.set(value, key);
+    return key;
+  }
+}
+
+// A key for each value: a primitive's type and text, or an object's key in
+// objectKeys, with a count after a value that came before.
+function chipKeys(values: readonly unknown[], objectKeys: ObjectKeys): string[] {
+  const seen = new Map<string, number>();
+  return values.map((value) => {
+    const key =
+      (typeof value === 'object' && value !== null) || typeof value === 'function'
+        ? objectKeys.keyOf(value)
+        : `${typeof value}:${String(value)}`;
+    const count = seen.get(key) ?? 0;
+    seen.set(key, count + 1);
+    return count === 0 ? key : `${key}#${count}`;
+  });
+}
+
+/**
  * The text field of a `ComboboxChips`, after its chips, which fills the rest
  * of its line. What is typed in it filters the combobox's items. The
  * `Combobox`'s `disabled` disables it.
@@ -642,10 +852,19 @@ export function ComboboxChip({
  */
 export function ComboboxChipsInput({
   className,
+  ref,
   ...props
 }: Omit<StyledProps<ComboboxPrimitive.Input.Props>, 'disabled'>): ReactNode {
+  // The box's ref gets the input, so that a press in the box focuses it, and
+  // the caller's ref gets it too.
+  const boxInputRef = useContext(ChipsInputRefContext);
+  const inputRef = useMemo(
+    () => mergeRefs<HTMLInputElement>([boxInputRef, ref]),
+    [boxInputRef, ref],
+  );
   return (
     <ComboboxPrimitive.Input
+      ref={inputRef}
       data-slot='combobox-chip-input'
       className={cn('min-w-16 flex-1 outline-none', className)}
       {...props}

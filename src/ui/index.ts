@@ -109,6 +109,7 @@ export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsib
 export {
   Combobox,
   ComboboxChip,
+  ComboboxChipList,
   ComboboxChips,
   ComboboxChipsInput,
   ComboboxCollection,
@@ -514,7 +515,12 @@ export type {
   CodeHighlighterTokens,
   CodeHighlighterTokensOptions,
 } from './code-highlighter';
-export type { ComboboxChipProps, ComboboxContentProps, ComboboxInputProps } from './combobox';
+export type {
+  ComboboxChipListProps,
+  ComboboxChipProps,
+  ComboboxContentProps,
+  ComboboxInputProps,
+} from './combobox';
 export type { CommandDialogProps, CommandGroupedProps, CommandProps } from './command';
 export type {
   ContextMenuCheckboxItemProps,

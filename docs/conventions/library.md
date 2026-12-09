@@ -883,6 +883,22 @@ The parts differ from shadcn's in these ways:
   theme has `--accent` and `--accent-foreground`.
 - shadcn's `useComboboxAnchor` is left out, since the box of a
   `ComboboxChips` reaches the popup through the combobox's context.
+- `ComboboxChipList` is the library's own: it renders the chips of the picked
+  values in a `ComboboxChips`, through Base UI's `Combobox.Value`, and keys
+  each chip, a primitive by its type and text and an object by its identity.
+  With `limit`, while the field doesn't have the focus, it shows that many and
+  a chip of the others in the chips' look. That chip is not a Base UI chip,
+  which the arrow keys would reach and Backspace would remove as if it were a
+  picked value. Its count is hidden from assistive technology, which reads
+  `moreLabel` in its place, since ARIA gives no name to a plain element.
+- `ComboboxChips` knows whether it has the focus from React's focus events,
+  which bubble, and `relatedTarget`, as React documents for focus that enters
+  and leaves a parent. Focus that moves into the combobox's popup, which
+  `ComboboxContent` hands `Combobox` through a context, stays the field's, so
+  that the chips don't collapse while a press on the popup's empty text passes
+  the focus through it. A press in the box that would move the focus out of
+  the box focuses `ComboboxChipsInput`, which gives the box its element
+  through a context. Base UI's chips do the same, but its docs don't say so.
 
 ## The chat pieces
 

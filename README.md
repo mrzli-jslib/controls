@@ -630,7 +630,7 @@ export function GoTo({ onGo }: { readonly onGo: (value: string) => void }) {
 }
 ```
 
-### Combobox: `Combobox`, `ComboboxInput`, `ComboboxContent`, `ComboboxList`, `ComboboxItem`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxGroupLabel`, `ComboboxCollection`, `ComboboxSeparator`, `ComboboxTrigger`, `ComboboxValue`, `ComboboxChips`, `ComboboxChip`, `ComboboxChipsInput`
+### Combobox: `Combobox`, `ComboboxInput`, `ComboboxContent`, `ComboboxList`, `ComboboxItem`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxGroupLabel`, `ComboboxCollection`, `ComboboxSeparator`, `ComboboxTrigger`, `ComboboxValue`, `ComboboxChips`, `ComboboxChipList`, `ComboboxChip`, `ComboboxChipsInput`
 
 Base UI's combobox: a field whose typed text filters a popup list of items to
 pick from. `Combobox` takes the props of Base UI's root as they are, such as
@@ -656,11 +656,17 @@ group. A group is a `ComboboxGroup` with the group's items, a
 `ComboboxItem` shows a check mark while it is picked.
 
 `ComboboxTrigger` and `ComboboxValue` make a button that shows the picked item
-and opens a popup that holds the field. `ComboboxChips`, `ComboboxChip` and
-`ComboboxChipsInput` are the field of a combobox with `multiple`, a chip for
-each picked item, whose remove button `removeLabel` names, such as
-`Remove Astro`, and `ComboboxContent` stands below the chips' box. The props
-of the parts are `ComboboxInputProps`, `ComboboxContentProps` and
+and opens a popup that holds the field. `ComboboxChips`, `ComboboxChipList`,
+`ComboboxChip` and `ComboboxChipsInput` are the field of a combobox with
+`multiple`, and `ComboboxContent` stands below the chips' box. A press in the
+box focuses its input. `ComboboxChipList`'s child renders a `ComboboxChip` for
+each picked item, without a `key`, and a chip's remove button is named by
+`removeLabel`, such as `Remove Astro`. With `limit`, the list shows that many
+chips and a chip such as `+2` for the others while the field has no focus,
+and every chip while it has. `moreLabel` names that chip for assistive
+technology, `2 more` by default. The child's parameter is a `string` unless
+it states another type, such as an object of the items. The props of the parts
+are `ComboboxInputProps`, `ComboboxContentProps`, `ComboboxChipListProps` and
 `ComboboxChipProps`.
 
 ```tsx
@@ -671,6 +677,30 @@ export function FrameworkPicker() {
   return (
     <Combobox items={FRAMEWORKS} value={framework} onValueChange={setFramework}>
       <ComboboxInput placeholder='Pick a framework' showClear className='w-48' />
+      <ComboboxContent>
+        <ComboboxEmpty>No framework found.</ComboboxEmpty>
+        <ComboboxList>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
+export function FrameworksPicker() {
+  const [frameworks, setFrameworks] = useState<string[]>([]);
+  return (
+    <Combobox items={FRAMEWORKS} multiple value={frameworks} onValueChange={setFrameworks}>
+      <ComboboxChips className='w-64'>
+        <ComboboxChipList limit={3}>
+          {(value) => <ComboboxChip removeLabel={`Remove ${value}`}>{value}</ComboboxChip>}
+        </ComboboxChipList>
+        <ComboboxChipsInput placeholder='Add a framework' />
+      </ComboboxChips>
       <ComboboxContent>
         <ComboboxEmpty>No framework found.</ComboboxEmpty>
         <ComboboxList>
