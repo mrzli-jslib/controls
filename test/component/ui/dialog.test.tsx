@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser';
 import { Button } from '../../../src/ui/button';
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -197,6 +198,73 @@ describe('dialog', () => {
       const backdrop = screen.getByTestId('backdrop');
       await expect.element(backdrop).toBeVisible();
       await expect.element(backdrop).toHaveStyle({ position: 'fixed' });
+    });
+  });
+
+  describe('DialogContent() height', () => {
+    // A dialog with lines that are taller than the window.
+    function LongDialog({
+      className,
+      body,
+    }: {
+      readonly className?: string;
+      readonly body: boolean;
+    }) {
+      const lines = Array.from({ length: 60 }, (_unused, index) => (
+        <p key={index}>Line {index + 1}</p>
+      ));
+      return (
+        <Dialog open>
+          <DialogContent className={className} data-testid='content'>
+            <DialogHeader data-testid='header'>
+              <DialogTitle>Terms</DialogTitle>
+            </DialogHeader>
+            {body ? <DialogBody data-testid='body'>{lines}</DialogBody> : lines}
+            <DialogFooter data-testid='footer'>
+              <Button>Accept</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      );
+    }
+
+    it('is at most as tall as the window less 1 rem above and below', async () => {
+      const screen = await render(<LongDialog body />);
+      const content = screen.getByTestId('content').element();
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      await expect
+        .poll(() => content.getBoundingClientRect().height)
+        .toBe(window.innerHeight - 2 * rem);
+    });
+
+    it('takes another maximum height from a class', async () => {
+      const screen = await render(<LongDialog body className='max-h-[300px]' />);
+      const content = screen.getByTestId('content').element();
+      await expect.poll(() => content.getBoundingClientRect().height).toBe(300);
+    });
+
+    it('scrolls its body while the header and the footer stay in view', async () => {
+      const screen = await render(<LongDialog body />);
+      const content = screen.getByTestId('content').element();
+      const body = screen.getByTestId('body').element();
+      await expect.poll(() => body.scrollHeight > body.clientHeight).toBe(true);
+      body.scrollTop = 200;
+      expect(body.scrollTop).toBeGreaterThan(0);
+      expect(content.scrollTop).toBe(0);
+      const box = content.getBoundingClientRect();
+      const header = screen.getByTestId('header').element().getBoundingClientRect();
+      const footer = screen.getByTestId('footer').element().getBoundingClientRect();
+      expect(header.top).toBeGreaterThanOrEqual(box.top);
+      expect(footer.bottom).toBeLessThanOrEqual(box.bottom);
+    });
+
+    it('scrolls as a whole without a body', async () => {
+      const screen = await render(<LongDialog body={false} />);
+      const content = screen.getByTestId('content').element();
+      await expect.poll(() => content.scrollHeight > content.clientHeight).toBe(true);
+      expect(getComputedStyle(content).overflowY).toBe('auto');
+      content.scrollTop = 200;
+      expect(content.scrollTop).toBeGreaterThan(0);
     });
   });
 });

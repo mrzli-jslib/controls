@@ -7,6 +7,7 @@ import { expect, screen, waitFor } from 'storybook/test';
 import {
   AlertDialog,
   AlertDialogAction,
+  AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -144,4 +145,45 @@ export const OpenSmall: Story = {
       </AlertDialogContent>
     </AlertDialog>
   ),
+};
+
+// Content taller than the window: the body scrolls, and the header and the
+// footer stay in view.
+export const LongContent: Story = {
+  render: () => (
+    <AlertDialog defaultOpen>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete these lists?</AlertDialogTitle>
+          <AlertDialogDescription>Their fruits stay in the other lists.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogBody data-testid='body'>
+          {Array.from({ length: 60 }, (_unused, index) => (
+            <p key={index}>Line {index + 1}</p>
+          ))}
+        </AlertDialogBody>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction variant='destructive'>Delete</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  ),
+  play: async () => {
+    const content = await screen.findByRole('alertdialog', { name: 'Delete these lists?' });
+    const scroller = screen.getByTestId('body');
+    await waitFor(async () => {
+      await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    });
+    scroller.scrollTop = 300;
+    await expect(scroller.scrollTop).toBeGreaterThan(0);
+    await expect(content.scrollTop).toBe(0);
+    const box = content.getBoundingClientRect();
+    await expect(
+      screen.getByText('Delete these lists?').getBoundingClientRect().top,
+    ).toBeGreaterThanOrEqual(box.top);
+    await expect(
+      screen.getByRole('button', { name: 'Delete' }).getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(box.bottom);
+  },
 };

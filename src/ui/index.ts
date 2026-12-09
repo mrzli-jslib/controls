@@ -3,6 +3,7 @@ export { Alert, AlertAction, AlertDescription, AlertTitle } from './alert';
 export {
   AlertDialog,
   AlertDialogAction,
+  AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -156,6 +157,7 @@ export {
 } from './context-menu';
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -362,6 +364,7 @@ export { SELECT_SIZES } from './select-sizes';
 export { Separator } from './separator';
 export {
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,

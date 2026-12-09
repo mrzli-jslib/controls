@@ -393,12 +393,16 @@ Base UI's checkbox, named by a `<label>` around it.
 </label>
 ```
 
-### Dialog: `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`, `DialogPortal`, `DialogOverlay`
+### Dialog: `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogBody`, `DialogFooter`, `DialogClose`, `DialogPortal`, `DialogOverlay`
 
 Base UI's dialog. `DialogContent` is the box over a backdrop, in a portal, with
 a close button unless `showCloseButton` is `false` (its props are
 `DialogContentProps`). `DialogFooter` holds the buttons and adds a Close button
-with `showCloseButton` (`DialogFooterProps`). `DialogPortal` and
+with `showCloseButton` (`DialogFooterProps`). `DialogContent` is at most as
+tall as the page less 1 rem above and below, and scrolls what does not fit; a
+`className` such as `max-h-[60vh]` sets another maximum. A `DialogBody` between
+the header and the footer scrolls alone then, so the header, the footer and the
+close button stay in view. `DialogPortal` and
 `DialogOverlay` are the portal and the backdrop that `DialogContent` brings,
 for a dialog that builds its own box.
 
@@ -419,7 +423,7 @@ for a dialog that builds its own box.
 </Dialog>
 ```
 
-### Alert dialog: `AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogMedia`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogFooter`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogPortal`, `AlertDialogOverlay`, `ALERT_DIALOG_SIZES`
+### Alert dialog: `AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogMedia`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogBody`, `AlertDialogFooter`, `AlertDialogAction`, `AlertDialogCancel`, `AlertDialogPortal`, `AlertDialogOverlay`, `ALERT_DIALOG_SIZES`
 
 Base UI's alert dialog: a dialog that needs the user's answer before they go
 on, such as to confirm an action. `AlertDialogContent` is the box over a
@@ -429,7 +433,10 @@ dialog puts its media beside the title on a screen at least 640 px wide, and
 an `'sm'` one puts its buttons side by side. `AlertDialogCancel` is a `Button`
 that closes the dialog, outlined unless its `variant` says otherwise.
 `AlertDialogAction` is a `Button` that does not close it, as shadcn's does not,
-so its caller keeps the dialog's `open` and closes it there. Its types are
+so its caller keeps the dialog's `open` and closes it there. As the dialog's,
+`AlertDialogContent` is at most as tall as the page less 1 rem above and
+below, set by a `className` such as `max-h-[60vh]`, and an `AlertDialogBody`
+scrolls alone when it reaches it. Its types are
 `AlertDialogContentProps`, `AlertDialogCancelProps` and `AlertDialogSize`.
 
 ```tsx
@@ -459,7 +466,7 @@ so its caller keeps the dialog's `open` and closes it there. Its types are
 </AlertDialog>
 ```
 
-### Sheet: `Sheet`, `SheetTrigger`, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetFooter`, `SheetClose`, `SHEET_SIDES`
+### Sheet: `Sheet`, `SheetTrigger`, `SheetContent`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetBody`, `SheetFooter`, `SheetClose`, `SHEET_SIDES`
 
 Base UI's dialog shown as a panel at a side of the page, for content that adds
 to the page, such as settings. `SheetContent` stands at the side that its
@@ -467,7 +474,9 @@ to the page, such as settings. `SheetContent` stands at the side that its
 with a close button unless `showCloseButton` is `false`. At the left or the
 right it is as tall as the page and three quarters as wide, at most 384 px on
 a screen at least 640 px wide; at the top or the bottom it is as wide as the
-page. `SheetFooter` stands at its end. Its types are `SheetContentProps` and
+page. A `SheetBody` between the header and the footer scrolls when its
+content is taller, so the header, the footer and the close button stay in
+view. `SheetFooter` stands at its end. Its types are `SheetContentProps` and
 `SheetSide`.
 
 ```tsx

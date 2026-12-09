@@ -6,6 +6,7 @@ import {
   Button,
   Dialog,
   DialogClose,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -95,4 +96,48 @@ export const Open: Story = {
       </DialogContent>
     </Dialog>
   ),
+};
+
+// Content taller than the window: the body scrolls, and the header, the footer
+// and the close button stay in view.
+export const LongContent: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Terms of use</DialogTitle>
+          <DialogDescription>Read them to the end.</DialogDescription>
+        </DialogHeader>
+        <DialogBody data-testid='body'>
+          {Array.from({ length: 60 }, (_unused, index) => (
+            <p key={index}>Line {index + 1}</p>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose render={<Button variant='outline' />}>Decline</DialogClose>
+          <Button>Accept</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    const content = await screen.findByRole('dialog', { name: 'Terms of use' });
+    const scroller = screen.getByTestId('body');
+    await waitFor(async () => {
+      await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    });
+    scroller.scrollTop = 300;
+    await expect(scroller.scrollTop).toBeGreaterThan(0);
+    await expect(content.scrollTop).toBe(0);
+    const box = content.getBoundingClientRect();
+    await expect(
+      screen.getByText('Terms of use').getBoundingClientRect().top,
+    ).toBeGreaterThanOrEqual(box.top);
+    await expect(
+      screen.getByRole('button', { name: 'Accept' }).getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(box.bottom);
+    await waitFor(async () => {
+      await expect(screen.getByRole('button', { name: 'Close' })).toBeVisible();
+    });
+  },
 };

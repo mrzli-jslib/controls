@@ -157,8 +157,15 @@ export interface AlertDialogContentProps extends StyledProps<AlertDialogPrimitiv
 
 /**
  * The box of an open `AlertDialog`, in the middle of the page over its
- * backdrop. Its content is laid out in a grid, such as an `AlertDialogHeader`
- * and an `AlertDialogFooter`, whose layouts follow its `size`.
+ * backdrop. Its content is laid out in a grid, such as an `AlertDialogHeader`,
+ * an `AlertDialogBody` and an `AlertDialogFooter`, whose layouts follow its
+ * `size`.
+ *
+ * It is at most as tall as the page less 1 rem above and below, and what does
+ * not fit scrolls: the whole content, or, when it has an `AlertDialogBody`,
+ * only the body, while the header and the footer stay in view. A `className`
+ * with another maximum height, such as `max-h-[60vh]`, replaces the cap, as
+ * `max-w-lg` replaces the width.
  *
  * @param props The popup's props.
  * @returns The backdrop and the popup, in a portal.
@@ -183,7 +190,7 @@ export function AlertDialogContent({
         data-slot='alert-dialog-content'
         data-size={size}
         className={cn(
-          'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-3 rounded-xl bg-popover p-3 text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95',
+          'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100%-2rem)] w-full -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto rounded-xl bg-popover p-3 text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none has-data-[slot=alert-dialog-body]:flex has-data-[slot=alert-dialog-body]:flex-col has-data-[slot=alert-dialog-body]:overflow-hidden data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95',
           CONTENT_SIZE_CLASSES[size],
           className,
         )}
@@ -248,6 +255,30 @@ export function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>
         FOOTER_SIZE_CLASSES[size],
         className,
       )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * The middle of an alert dialog's content, between its `AlertDialogHeader` and
+ * its `AlertDialogFooter`. When the `AlertDialogContent` reaches its maximum
+ * height, the body takes the room that is left and scrolls, so the header and
+ * the footer stay in view. An alert dialog without a body scrolls as a whole.
+ *
+ * @param props The `<div>`'s props.
+ * @returns The body.
+ *
+ * @example
+ * <AlertDialogBody>
+ *   <ul>{affectedFruits}</ul>
+ * </AlertDialogBody>
+ */
+export function AlertDialogBody({ className, ...props }: ComponentProps<'div'>): ReactNode {
+  return (
+    <div
+      data-slot='alert-dialog-body'
+      className={cn('-m-1 min-h-0 flex-1 overflow-y-auto p-1', className)}
       {...props}
     />
   );

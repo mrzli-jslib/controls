@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import { Button } from '../../../src/ui/button';
 import {
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,
@@ -244,6 +245,41 @@ describe('sheet', () => {
       await expect
         .element(screen.getByRole('dialog'))
         .toHaveAccessibleDescription('For every list.');
+    });
+  });
+
+  describe('SheetBody()', () => {
+    it('scrolls while the header, the footer and the close button stay in view', async () => {
+      const lines = Array.from({ length: 60 }, (_unused, index) => (
+        <p key={index}>Line {index + 1}</p>
+      ));
+      const screen = await render(
+        <Sheet open>
+          <SheetContent data-testid='content'>
+            <SheetHeader data-testid='header'>
+              <SheetTitle>Settings</SheetTitle>
+            </SheetHeader>
+            <SheetBody data-testid='body'>{lines}</SheetBody>
+            <SheetFooter data-testid='footer'>
+              <Button>Save</Button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>,
+      );
+      const content = screen.getByTestId('content').element();
+      const body = screen.getByTestId('body').element();
+      await settledRect(content, 'left', window.innerWidth * 0.25);
+      await expect.poll(() => body.scrollHeight > body.clientHeight).toBe(true);
+      body.scrollTop = 200;
+      expect(body.scrollTop).toBeGreaterThan(0);
+      const box = content.getBoundingClientRect();
+      const header = screen.getByTestId('header').element().getBoundingClientRect();
+      const footer = screen.getByTestId('footer').element().getBoundingClientRect();
+      expect(header.top).toBe(box.top);
+      expect(footer.bottom).toBe(box.bottom);
+      await expect
+        .element(screen.getByRole('button', { name: 'Close', exact: true }))
+        .toBeVisible();
     });
   });
 });

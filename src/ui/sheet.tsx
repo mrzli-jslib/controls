@@ -99,8 +99,8 @@ export interface SheetContentProps extends StyledProps<SheetPrimitive.Popup.Prop
  * as the page and three quarters as wide, at most 384 px on a screen at least
  * 640 px wide; at the top or the bottom it is as wide as the page and as tall
  * as its content. It has a button that closes it, unless `showCloseButton` is
- * `false`. Its content is laid out in a column, such as a `SheetHeader`, the
- * body and a `SheetFooter`.
+ * `false`. Its content is laid out in a column, such as a `SheetHeader`, a
+ * `SheetBody` and a `SheetFooter`.
  *
  * @param props The panel's props.
  * @returns The backdrop and the panel, in a portal.
@@ -166,6 +166,31 @@ export function SheetContent({
 export function SheetHeader({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
     <div data-slot='sheet-header' className={cn('flex flex-col gap-1 p-3', className)} {...props} />
+  );
+}
+
+/**
+ * The middle of a sheet's content, between its `SheetHeader` and its
+ * `SheetFooter`. It takes the room that is left in the sheet and scrolls when
+ * its content is taller, so the header, the footer and the close button stay
+ * in view.
+ *
+ * @param props The `<div>`'s props.
+ * @returns The body.
+ *
+ * @example
+ * <SheetBody>
+ *   <Label htmlFor='name'>Name</Label>
+ *   <Input id='name' />
+ * </SheetBody>
+ */
+export function SheetBody({ className, ...props }: ComponentProps<'div'>): ReactNode {
+  return (
+    <div
+      data-slot='sheet-body'
+      className={cn('min-h-0 flex-1 overflow-y-auto px-3', className)}
+      {...props}
+    />
   );
 }
 
