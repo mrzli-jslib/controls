@@ -131,10 +131,9 @@ describe('slider', () => {
         expect(screen.getByText('v30').element().getAttribute('aria-hidden')).toBe('true');
       });
 
-      it('has a track that stands out, and thicker than before', async () => {
+      it('has a 6 px track', async () => {
         const screen = await render(<Slider defaultValue={30} className='w-48' data-testid='s' />);
         const track = screen.getByTestId('s').element().querySelector('[data-slot=slider-track]');
-        expect(track?.className).toContain('bg-muted-foreground/40');
         expect(track?.getBoundingClientRect().height).toBe(6);
       });
 

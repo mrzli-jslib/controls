@@ -30,7 +30,7 @@ export const Playground: Story = {
     return (
       <Slider
         {...args}
-        className='w-48'
+        className='mt-10 w-48'
         onValueChange={writeBack('value', { action: args.onValueChange })}
       />
     );
