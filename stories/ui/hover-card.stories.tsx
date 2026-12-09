@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../../src';
 import type { HoverCardContentProps } from '../../src';
+import { POPUP_ALIGNS, POPUP_SIDES, useWriteBack } from '../playground';
 
 // The hover card's props, and where its content stands beside the link.
 type HoverCardArgs = ComponentProps<typeof HoverCard> &
@@ -15,8 +15,8 @@ const meta: Meta<HoverCardArgs> = {
   component: HoverCard,
   parameters: { layout: 'fullscreen' },
   argTypes: {
-    side: { control: 'select', options: ['top', 'right', 'bottom', 'left'] },
-    align: { control: 'select', options: ['start', 'center', 'end'] },
+    side: { control: 'select', options: POPUP_SIDES },
+    align: { control: 'select', options: POPUP_ALIGNS },
   },
 };
 
@@ -47,15 +47,8 @@ function FruitHoverCard({ side, align, ...props }: HoverCardArgs): ReactNode {
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function HoverCardPlayground(args: HoverCardArgs): ReactElement {
-  const [, updateArgs] = useArgs();
-  return (
-    <FruitHoverCard
-      {...args}
-      onOpenChange={(open) => {
-        updateArgs({ open });
-      }}
-    />
-  );
+  const writeBack = useWriteBack();
+  return <FruitHoverCard {...args} onOpenChange={writeBack('open')} />;
 }
 
 // Starts closed. Resting the pointer on the link and the Open control in the

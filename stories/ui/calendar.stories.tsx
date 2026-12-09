@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactElement, useState } from 'react';
 import type { DateRange, DayButtonProps } from 'react-day-picker';
-import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
 import { Calendar, CalendarDayButton } from '../../src';
+import { useWriteBack } from '../playground';
 
 const FEBRUARY_2024 = new Date(2024, 1, 1);
 
@@ -53,7 +53,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     },
   },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
       <Calendar
         mode='single'
@@ -65,9 +65,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         startMonth={new Date(2023, 2, 1)}
         endMonth={new Date(2024, 5, 1)}
         selected={args.selected === undefined ? undefined : new Date(args.selected)}
-        onSelect={(selected) => {
-          updateArgs({ selected: selected?.getTime() });
-        }}
+        onSelect={writeBack('selected', undefined, (selected) => selected?.getTime())}
       />
     );
   },

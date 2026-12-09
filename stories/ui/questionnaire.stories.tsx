@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactNode, useState } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, userEvent } from 'storybook/test';
 
 import {
@@ -20,6 +19,7 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from '../../src';
+import { useWriteBack } from '../playground';
 
 interface SurveyProps {
   readonly shortcuts?: 'letters' | 'numbers';
@@ -112,16 +112,8 @@ export const Playground: Story = {
     shortcuts: { control: 'inline-radio', options: ['letters', 'numbers'] },
   },
   render: function Render({ shortcuts, item }) {
-    const [, updateArgs] = useArgs();
-    return (
-      <Survey
-        shortcuts={shortcuts}
-        item={item}
-        onItemChange={(next) => {
-          updateArgs({ item: next });
-        }}
-      />
-    );
+    const writeBack = useWriteBack();
+    return <Survey shortcuts={shortcuts} item={item} onItemChange={writeBack('item')} />;
   },
 };
 

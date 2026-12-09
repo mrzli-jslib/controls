@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
 import { Slider } from '../../src';
+import { useWriteBack } from '../playground';
 
 const meta: Meta<typeof Slider<number>> = {
   title: 'Inputs/Slider',
@@ -18,16 +18,9 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { defaultValue: undefined, value: 30, min: 0, max: 100, step: 1 },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
-      <Slider
-        {...args}
-        className='w-48'
-        onValueChange={(value, eventDetails) => {
-          args.onValueChange?.(value, eventDetails);
-          updateArgs({ value });
-        }}
-      />
+      <Slider {...args} className='w-48' onValueChange={writeBack('value', args.onValueChange)} />
     );
   },
 };

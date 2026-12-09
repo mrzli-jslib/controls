@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -18,6 +17,7 @@ import {
   AlertDialogTrigger,
   Button,
 } from '../../src';
+import { useWriteBack } from '../playground';
 
 const meta: Meta<typeof AlertDialog> = {
   title: 'Overlays/Alert dialog',
@@ -75,16 +75,8 @@ function StatefulDeleteDialog(): ReactNode {
 
 // Keeps whether the dialog is open in the args, so that the panel shows it.
 function AlertDialogPlayground(args: ComponentProps<typeof AlertDialog>): ReactElement {
-  const [, updateArgs] = useArgs();
-  return (
-    <DeleteDialog
-      {...args}
-      open={args.open ?? false}
-      onOpenChange={(open) => {
-        updateArgs({ open });
-      }}
-    />
-  );
+  const writeBack = useWriteBack();
+  return <DeleteDialog {...args} open={args.open ?? false} onOpenChange={writeBack('open')} />;
 }
 
 // Starts closed. The trigger and the Open control in the panel both open it.

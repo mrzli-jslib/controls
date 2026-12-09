@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
 import { RadioGroup, RadioGroupItem } from '../../src';
+import { useWriteBack } from '../playground';
 
 const OPTIONS = [
   { value: 'small', label: 'Small' },
@@ -45,14 +45,11 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: 'small' },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return renderRadioGroup(
       {
         ...args,
-        onValueChange: (value, eventDetails) => {
-          args.onValueChange?.(value, eventDetails);
-          updateArgs({ value });
-        },
+        onValueChange: writeBack('value', args.onValueChange),
       },
       {},
     );

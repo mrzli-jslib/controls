@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -21,6 +20,7 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from '../../src';
+import { useWriteBack } from '../playground';
 
 const meta: Meta<typeof Combobox> = {
   title: 'Inputs/Combobox',
@@ -59,15 +59,10 @@ export const Playground: Story = {
     value: { control: 'select', options: [NO_PICK, ...FRAMEWORKS] },
   },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
       <div className='m-4'>
-        <Combobox
-          {...args}
-          onValueChange={(value) => {
-            updateArgs({ value });
-          }}
-        >
+        <Combobox {...args} onValueChange={writeBack('value')}>
           <ComboboxInput placeholder='Pick a framework' showClear className='w-48' />
           <ComboboxContent>
             <ComboboxEmpty>No framework found.</ComboboxEmpty>

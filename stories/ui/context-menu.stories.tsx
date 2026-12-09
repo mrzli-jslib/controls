@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Copy, Trash2 } from 'lucide-react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -19,6 +18,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from '../../src';
+import { useWriteBack } from '../playground';
 
 const meta: Meta<typeof ContextMenu> = {
   title: 'Menus and navigation/Context menu',
@@ -85,15 +85,10 @@ function ChartActions() {
 export const Playground: Story = {
   args: { open: false },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
       <div className='m-4'>
-        <ContextMenu
-          {...args}
-          onOpenChange={(open) => {
-            updateArgs({ open });
-          }}
-        >
+        <ContextMenu {...args} onOpenChange={writeBack('open')}>
           <ChartArea />
           <ChartActions />
         </ContextMenu>

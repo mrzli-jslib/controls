@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, userEvent } from 'storybook/test';
 
 import {
@@ -12,6 +11,7 @@ import {
   REGEXP_ONLY_DIGITS_AND_CHARS,
 } from '../../src';
 import type { InputOTPProps } from '../../src';
+import { useWriteBack } from '../playground';
 
 // The props of a field that takes its slots as children, the form that the
 // stories use, rather than input-otp's render function.
@@ -52,15 +52,8 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: '' },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
-    return (
-      <SixSlots
-        {...args}
-        onChange={(value) => {
-          updateArgs({ value });
-        }}
-      />
-    );
+    const writeBack = useWriteBack();
+    return <SixSlots {...args} onChange={writeBack('value')} />;
   },
 };
 

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
 import { Checkbox } from '../../src';
+import { useWriteBack } from '../playground';
 
 // A checkbox named by the label around it, as Base UI documents. The rule does
 // not know that a Checkbox is a control.
@@ -31,13 +31,10 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { checked: false },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return renderCheckbox({
       ...args,
-      onCheckedChange: (checked, eventDetails) => {
-        args.onCheckedChange?.(checked, eventDetails);
-        updateArgs({ checked });
-      },
+      onCheckedChange: writeBack('checked', args.onCheckedChange),
     });
   },
 };

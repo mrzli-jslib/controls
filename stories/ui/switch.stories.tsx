@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment, type ReactElement } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
 import { SWITCH_SIZES, Switch, type SwitchProps } from '../../src';
+import { useWriteBack } from '../playground';
 
 // A switch named by the label around it, as Base UI documents.
 function renderSwitch(args: SwitchProps, label: string): ReactElement {
@@ -30,14 +30,11 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { checked: false },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return renderSwitch(
       {
         ...args,
-        onCheckedChange: (checked, eventDetails) => {
-          args.onCheckedChange?.(checked, eventDetails);
-          updateArgs({ checked });
-        },
+        onCheckedChange: writeBack('checked', args.onCheckedChange),
       },
       'Live updates',
     );

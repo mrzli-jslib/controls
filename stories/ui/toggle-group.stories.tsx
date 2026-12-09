@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bold, Italic, Underline } from 'lucide-react';
 import { Fragment, type ComponentProps, type ReactElement } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
 import { TOGGLE_SIZES, TOGGLE_VARIANTS, ToggleGroup, ToggleGroupItem } from '../../src';
+import { useWriteBack } from '../playground';
 
 function renderGroup(args: ComponentProps<typeof ToggleGroup>): ReactElement {
   return (
@@ -42,13 +42,10 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: [] },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return renderGroup({
       ...args,
-      onValueChange: (value, details) => {
-        args.onValueChange?.(value, details);
-        updateArgs({ value });
-      },
+      onValueChange: writeBack('value', args.onValueChange),
     });
   },
 };

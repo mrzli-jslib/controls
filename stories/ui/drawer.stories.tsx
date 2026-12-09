@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactElement, ReactNode } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -15,6 +14,7 @@ import {
   DrawerTrigger,
 } from '../../src';
 import type { DrawerProps } from '../../src';
+import { useWriteBack } from '../playground';
 
 const meta: Meta<typeof Drawer> = {
   title: 'Overlays/Drawer',
@@ -51,15 +51,8 @@ function FiltersDrawer(props: DrawerProps): ReactNode {
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function DrawerPlayground(args: DrawerProps): ReactElement {
-  const [, updateArgs] = useArgs();
-  return (
-    <FiltersDrawer
-      {...args}
-      onOpenChange={(open) => {
-        updateArgs({ open });
-      }}
-    />
-  );
+  const writeBack = useWriteBack();
+  return <FiltersDrawer {...args} onOpenChange={writeBack('open')} />;
 }
 
 // Starts closed. The trigger and the Open control in the panel both open it.

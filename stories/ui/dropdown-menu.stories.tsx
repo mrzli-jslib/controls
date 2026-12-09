@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Copy, Pencil, Trash2 } from 'lucide-react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -20,6 +19,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '../../src';
+import { useWriteBack } from '../playground';
 
 const meta: Meta<typeof DropdownMenu> = {
   title: 'Menus and navigation/Dropdown menu',
@@ -72,15 +72,10 @@ function ListActions() {
 export const Playground: Story = {
   args: { open: false },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
       <div className='m-4'>
-        <DropdownMenu
-          {...args}
-          onOpenChange={(open) => {
-            updateArgs({ open });
-          }}
-        >
+        <DropdownMenu {...args} onOpenChange={writeBack('open')}>
           <DropdownMenuTrigger render={<Button variant='outline' />}>Actions</DropdownMenuTrigger>
           <ListActions />
         </DropdownMenu>

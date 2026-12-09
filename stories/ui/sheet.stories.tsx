@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -18,6 +17,7 @@ import {
   SheetTrigger,
 } from '../../src';
 import type { SheetContentProps } from '../../src';
+import { useWriteBack } from '../playground';
 
 // The sheet's props, and the side of the page that its content stands at.
 type SheetArgs = ComponentProps<typeof Sheet> & Pick<SheetContentProps, 'side' | 'showCloseButton'>;
@@ -58,15 +58,8 @@ function SettingsSheet({ side, showCloseButton, ...props }: SheetArgs): ReactNod
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function SheetPlayground(args: SheetArgs): ReactElement {
-  const [, updateArgs] = useArgs();
-  return (
-    <SettingsSheet
-      {...args}
-      onOpenChange={(open) => {
-        updateArgs({ open });
-      }}
-    />
-  );
+  const writeBack = useWriteBack();
+  return <SettingsSheet {...args} onOpenChange={writeBack('open')} />;
 }
 
 // Starts closed. The trigger and the Open control in the panel both open it.

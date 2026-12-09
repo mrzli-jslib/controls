@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment, useState } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
 import {
@@ -17,6 +16,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '../../src';
+import { useWriteBack } from '../playground';
 
 const meta: Meta<typeof Command> = {
   title: 'Menus and navigation/Command',
@@ -46,15 +46,9 @@ function FruitList() {
 export const Playground: Story = {
   args: { items: FRUITS, value: '' },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
-      <Command
-        className='w-48 border border-border'
-        {...args}
-        onValueChange={(value) => {
-          updateArgs({ value });
-        }}
-      >
+      <Command className='w-48 border border-border' {...args} onValueChange={writeBack('value')}>
         <CommandInput placeholder='Fruit' />
         <CommandEmpty>No such fruit</CommandEmpty>
         <FruitList />

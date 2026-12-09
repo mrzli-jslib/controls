@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import {
@@ -8,6 +7,7 @@ import {
   NativeSelectOptGroup,
   NativeSelectOption,
 } from '../../src';
+import { useWriteBack } from '../playground';
 
 const MEASURE_OPTIONS = [
   <NativeSelectOption key='height' value='height'>
@@ -38,14 +38,11 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: 'weight' },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
       <NativeSelect
         {...args}
-        onChange={(event) => {
-          args.onChange?.(event);
-          updateArgs({ value: event.target.value });
-        }}
+        onChange={writeBack('value', args.onChange, (event) => event.target.value)}
       />
     );
   },

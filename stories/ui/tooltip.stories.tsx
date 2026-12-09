@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../src';
 import type { TooltipContentProps } from '../../src';
+import { POPUP_ALIGNS, POPUP_SIDES, useWriteBack } from '../playground';
 
 // The tooltip's props, where its content stands beside the trigger, and its text.
 type TooltipArgs = ComponentProps<typeof Tooltip> &
@@ -23,8 +23,8 @@ const meta: Meta<TooltipArgs> = {
     ),
   ],
   argTypes: {
-    side: { control: 'select', options: ['top', 'right', 'bottom', 'left'] },
-    align: { control: 'select', options: ['start', 'center', 'end'] },
+    side: { control: 'select', options: POPUP_SIDES },
+    align: { control: 'select', options: POPUP_ALIGNS },
     text: { control: 'text' },
   },
 };
@@ -47,15 +47,8 @@ function HoverMeTooltip({ side, align, text, ...props }: TooltipArgs): ReactNode
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function TooltipPlayground(args: TooltipArgs): ReactElement {
-  const [, updateArgs] = useArgs();
-  return (
-    <HoverMeTooltip
-      {...args}
-      onOpenChange={(open) => {
-        updateArgs({ open });
-      }}
-    />
-  );
+  const writeBack = useWriteBack();
+  return <HoverMeTooltip {...args} onOpenChange={writeBack('open')} />;
 }
 
 // Starts closed. Resting the pointer on the button and the Open control in the

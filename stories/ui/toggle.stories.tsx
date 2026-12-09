@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bold } from 'lucide-react';
 import { Fragment, type ComponentProps, type ReactElement } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
 import { TOGGLE_SIZES, TOGGLE_VARIANTS, Toggle } from '../../src';
+import { useWriteBack } from '../playground';
 
 function renderToggle(args: ComponentProps<typeof Toggle>): ReactElement {
   return (
@@ -33,13 +33,10 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { pressed: false },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return renderToggle({
       ...args,
-      onPressedChange: (pressed, details) => {
-        args.onPressedChange?.(pressed, details);
-        updateArgs({ pressed });
-      },
+      onPressedChange: writeBack('pressed', args.onPressedChange),
     });
   },
 };

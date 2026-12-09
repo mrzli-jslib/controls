@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronsUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../src';
+import { useWriteBack } from '../playground';
 
 const ITEMS: ReactNode = (
   <>
@@ -41,13 +41,11 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { open: false },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
       <Collapsible
         {...args}
-        onOpenChange={(open) => {
-          updateArgs({ open });
-        }}
+        onOpenChange={writeBack('open')}
         className='flex w-64 flex-col gap-1.5 text-xs'
       >
         {ITEMS}

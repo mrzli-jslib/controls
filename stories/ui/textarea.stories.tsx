@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import { Textarea } from '../../src';
+import { useWriteBack } from '../playground';
 
 const meta: Meta<typeof Textarea> = {
   title: 'Inputs/Textarea',
@@ -17,14 +17,11 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: '' },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
       <Textarea
         {...args}
-        onChange={(event) => {
-          args.onChange?.(event);
-          updateArgs({ value: event.target.value });
-        }}
+        onChange={writeBack('value', args.onChange, (event) => event.target.value)}
       />
     );
   },

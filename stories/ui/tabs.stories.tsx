@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
 import {
@@ -12,6 +11,7 @@ import {
   TabsTrigger,
 } from '../../src';
 import type { TabsListVariant } from '../../src';
+import { useWriteBack } from '../playground';
 
 // The list's look and the disabled tab are props of the parts, not of the
 // tabs, so the stories give them as args of their own beside the tabs' props.
@@ -56,12 +56,10 @@ export const Playground: Story = {
     orientation: { control: 'inline-radio', options: TABS_ORIENTATIONS },
   },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return renderViews({
       ...args,
-      onValueChange: (value) => {
-        updateArgs({ value });
-      },
+      onValueChange: writeBack('value'),
     });
   },
 };

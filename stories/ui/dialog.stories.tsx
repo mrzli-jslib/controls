@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -15,6 +14,7 @@ import {
   DialogTrigger,
   Input,
 } from '../../src';
+import { useWriteBack } from '../playground';
 
 const meta: Meta<typeof Dialog> = {
   title: 'Overlays/Dialog',
@@ -49,15 +49,8 @@ function DeleteSetDialog(props: ComponentProps<typeof Dialog>): ReactNode {
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function DialogPlayground(args: ComponentProps<typeof Dialog>): ReactElement {
-  const [, updateArgs] = useArgs();
-  return (
-    <DeleteSetDialog
-      {...args}
-      onOpenChange={(open) => {
-        updateArgs({ open });
-      }}
-    />
-  );
+  const writeBack = useWriteBack();
+  return <DeleteSetDialog {...args} onOpenChange={writeBack('open')} />;
 }
 
 // Starts closed. The trigger and the Open control in the panel both open it.

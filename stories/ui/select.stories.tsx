@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
 import {
@@ -16,6 +15,7 @@ import {
   type SelectSize,
   type SelectTriggerProps,
 } from '../../src';
+import { useWriteBack } from '../playground';
 
 type SelectProps = ComponentProps<typeof Select<string>>;
 
@@ -76,16 +76,13 @@ export const Playground: StoryObj<PlaygroundArgs> = {
   args: { items: UNITS, value: null, onValueChange: fn() },
   argTypes: { size: { control: 'inline-radio', options: SELECT_SIZES } },
   render: function Render({ size, ...args }) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
       <div className='m-4'>
         {renderUnitSelect(
           {
             ...args,
-            onValueChange: (value, eventDetails) => {
-              args.onValueChange?.(value, eventDetails);
-              updateArgs({ value });
-            },
+            onValueChange: writeBack('value', args.onValueChange),
           },
           { size },
         )}

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
-import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../src';
+import { useWriteBack } from '../playground';
 
 const ITEMS: ReactNode = (
   <>
@@ -46,15 +46,9 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: [], multiple: false },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const writeBack = useWriteBack();
     return (
-      <Accordion
-        {...args}
-        onValueChange={(value) => {
-          updateArgs({ value });
-        }}
-        className='w-72'
-      >
+      <Accordion {...args} onValueChange={writeBack('value')} className='w-72'>
         {ITEMS}
       </Accordion>
     );

@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -12,6 +11,7 @@ import {
   type NavigationMenuProps,
   navigationMenuTriggerStyle,
 } from '../../src';
+import { POPUP_ALIGNS, useWriteBack } from '../playground';
 
 const meta: Meta<NavigationMenuProps<string>> = {
   title: 'Menus and navigation/Navigation menu',
@@ -83,20 +83,13 @@ export const Playground: Story = {
   // oxlint-disable-next-line unicorn/no-null
   args: { value: null },
   argTypes: {
-    align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
+    align: { control: 'inline-radio', options: POPUP_ALIGNS },
     // oxlint-disable-next-line unicorn/no-null
     value: { control: 'select', options: [null, 'fruits', 'tools'] },
   },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
-    return (
-      <SiteNavigation
-        {...args}
-        onValueChange={(value) => {
-          updateArgs({ value });
-        }}
-      />
-    );
+    const writeBack = useWriteBack();
+    return <SiteNavigation {...args} onValueChange={writeBack('value')} />;
   },
 };
 
