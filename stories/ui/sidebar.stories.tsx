@@ -169,7 +169,8 @@ export const CollapsedToIconsByItsTrigger: Story = {
 // The looks that differ from the default, each in a frame of its own, because
 // a sidebar is fixed to the screen. Floating stands inside the edge of the
 // page, with a ring and a shadow. Inset is on the sidebar's color, beside the
-// page that floats on it.
+// page that floats on it. The frame stands in for the screen, so the sidebar
+// and the page are as tall as the frame, not the viewport.
 export const Variants: Story = {
   parameters: { docs: { story: { inline: false, iframeHeight: 820 } } },
   render: () => (
