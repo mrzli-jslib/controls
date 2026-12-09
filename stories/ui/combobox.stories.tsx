@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
   Button,
   Combobox,
   ComboboxChip,
+  ComboboxChipList,
   ComboboxChips,
   ComboboxChipsInput,
   ComboboxCollection,
@@ -265,22 +266,24 @@ export const FieldInPopup: Story = {
   },
 };
 
-function FrameworkChips() {
+interface FrameworkChipsProps {
+  readonly value: readonly string[];
+  readonly onValueChange: (value: readonly string[]) => void;
+  readonly limit: number | undefined;
+}
+
+// A field that picks several frameworks, each a chip, with the popup below the
+// whole box.
+function FrameworkChips({ value, onValueChange, limit }: FrameworkChipsProps) {
   return (
-    <Combobox items={FRAMEWORKS} multiple defaultValue={['Next.js', 'Astro']}>
+    <Combobox items={FRAMEWORKS} multiple value={[...value]} onValueChange={onValueChange}>
       <ComboboxChips className='w-64'>
-        <ComboboxValue>
-          {(values: readonly string[]) => (
-            <>
-              {values.map((value) => (
-                <ComboboxChip key={value} removeLabel={`Remove ${value}`}>
-                  {value}
-                </ComboboxChip>
-              ))}
-              <ComboboxChipsInput placeholder='Add a framework' />
-            </>
+        <ComboboxChipList limit={limit}>
+          {(framework) => (
+            <ComboboxChip removeLabel={`Remove ${framework}`}>{framework}</ComboboxChip>
           )}
-        </ComboboxValue>
+        </ComboboxChipList>
+        <ComboboxChipsInput placeholder='Add a framework' />
       </ComboboxChips>
       <ComboboxContent>
         <ComboboxEmpty>No framework found.</ComboboxEmpty>
@@ -290,11 +293,60 @@ function FrameworkChips() {
   );
 }
 
-// Several frameworks picked, each a chip, with the popup below the whole box.
-export const Multiple: Story = {
+// The multiple field's settings, which the Controls panel edits: the picked
+// frameworks and how many chips show while the field has no focus.
+interface MultipleArgs {
+  readonly value: readonly string[];
+  readonly limit: number | undefined;
+}
+
+// Several frameworks picked, as on a page: the picks are the `value` arg,
+// which a pick or a chip's remove button writes back, and `limit` hides the
+// chips after it while the field has no focus.
+export const Multiple: StoryObj<MultipleArgs> = {
+  args: { value: ['Next.js', 'Astro'], limit: undefined },
+  argTypes: {
+    value: { control: 'check', options: FRAMEWORKS },
+    limit: { control: { type: 'number', min: 0, step: 1 } },
+  },
+  render: function Render(args) {
+    const writeBack = useWriteBack<typeof args>();
+    return (
+      <div className='m-4'>
+        <FrameworkChips value={args.value} onValueChange={writeBack('value')} limit={args.limit} />
+      </div>
+    );
+  },
+};
+
+// The chip list in an inner component, which keeps the picks in React's state.
+function LimitedFrameworkChips() {
+  const [value, setValue] = useState<readonly string[]>(FRAMEWORKS);
+  return <FrameworkChips value={value} onValueChange={setValue} limit={2} />;
+}
+
+// Five frameworks picked with a limit of 2: two chips and a "+3" chip while
+// the field has no focus, and every chip once a press in the field focuses it.
+export const ShowsEveryChipOnFocus: Story = {
   render: () => (
     <div className='m-4'>
-      <FrameworkChips />
+      <LimitedFrameworkChips />
     </div>
   ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const chipTexts = () =>
+      [...canvasElement.querySelectorAll('[data-slot="combobox-chip"]')].map(
+        (chip) => chip.textContent,
+      );
+    await expect(chipTexts()).toStrictEqual(['Next.js', 'SvelteKit']);
+    const more = canvas.getByText('+3', { exact: true });
+    await expect(more).toBeVisible();
+    await expect(canvas.getByText('3 more', { exact: true })).toBeInTheDocument();
+    await userEvent.click(more);
+    await waitFor(async () => {
+      await expect(chipTexts()).toStrictEqual([...FRAMEWORKS]);
+    });
+    await expect(canvas.getByPlaceholderText('Add a framework')).toHaveFocus();
+    await expect(canvas.queryByText('+3', { exact: true })).toBeNull();
+  },
 };
