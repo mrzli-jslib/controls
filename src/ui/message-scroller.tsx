@@ -23,7 +23,7 @@ import type { MessageScrollerButtonDirection } from './message-scroller-directio
 // of the element in its render prop.
 
 /**
- * The state of a message scroller, @shadcn/react's provider: where its
+ * The state of a message scroller, `@shadcn/react`'s provider: where its
  * viewport starts, whether it follows new messages, and the commands and
  * state that its hooks give. It renders no element.
  *
@@ -43,7 +43,7 @@ export function MessageScrollerProvider(
 }
 
 /**
- * The frame of a conversation that scrolls, @shadcn/react's message
+ * The frame of a conversation that scrolls, `@shadcn/react`'s message
  * scroller: a `MessageScrollerViewport` with its `MessageScrollerContent`,
  * and the `MessageScrollerButton`s over it. It fills its box, which needs a
  * height of its own. It has `data-scrollable`, which holds the edges that it
@@ -79,7 +79,7 @@ export function MessageScroller({
 }
 
 /**
- * The part of a `MessageScroller` that scrolls, @shadcn/react's viewport, a
+ * The part of a `MessageScroller` that scrolls, `@shadcn/react`'s viewport, a
  * region named "Messages" that the keyboard scrolls. It keeps the visible
  * message in place when older messages come before it, unless
  * `preserveScrollOnPrepend` is `false`, and stays hidden until it stands where
@@ -108,7 +108,7 @@ export function MessageScrollerViewport({
 }
 
 /**
- * The column of a `MessageScroller`'s messages, @shadcn/react's content, a
+ * The column of a `MessageScroller`'s messages, `@shadcn/react`'s content, a
  * log that assistive technology reads out as messages are added, 12 px
  * apart. Give it `aria-busy` while a message streams in.
  *
@@ -134,7 +134,7 @@ export function MessageScrollerContent({
 }
 
 /**
- * A message of a `MessageScroller`, @shadcn/react's item. Its `messageId`
+ * A message of a `MessageScroller`, `@shadcn/react`'s item. Its `messageId`
  * lets `useMessageScroller` scroll to it and `useMessageScrollerVisibility`
  * report it, and `scrollAnchor` marks it as the start of a turn, such as a
  * question the user asked. The browser skips drawing it while it is far
@@ -166,7 +166,7 @@ export function MessageScrollerItem({
 }
 
 /**
- * The props of `MessageScrollerButton`: @shadcn/react's button's, the end it
+ * The props of `MessageScrollerButton`: `@shadcn/react`'s button's, the end it
  * scrolls to, and the look and size of its `Button`.
  *
  * @example

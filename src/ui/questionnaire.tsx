@@ -26,13 +26,13 @@ import { buttonVariants } from './button-variants';
 // classes of the element in it.
 
 /**
- * A questionnaire, @shadcn/react's: a `<form>` that asks its
+ * A questionnaire, `@shadcn/react`'s: a `<form>` that asks its
  * `QuestionnaireItem`s one at a time, with buttons and keys that move between
  * them, validates each before it moves on, and submits the answers as the
  * form's data. Its items' names are the answers' fields, read with `FormData`
  * in `onSubmit`. With `shortcuts`, letters or numbers pick the choices.
  *
- * @param props The `<form>`'s props, and @shadcn/react's, such as
+ * @param props The `<form>`'s props, and `@shadcn/react`'s, such as
  * `defaultItem`, `item`, `onItemChange` and `shortcuts`.
  * @returns The questionnaire.
  *
@@ -55,7 +55,7 @@ export function Questionnaire({
 }
 
 /**
- * The progress of a `Questionnaire`, @shadcn/react's: a progress bar named
+ * The progress of a `Questionnaire`, `@shadcn/react`'s: a progress bar named
  * "Questionnaire progress" that shows "Question 2 of 5", unless it has
  * children.
  *
@@ -82,13 +82,13 @@ export function QuestionnaireProgress({
 }
 
 /**
- * A question of a `Questionnaire`, @shadcn/react's item: a `<fieldset>` with
+ * A question of a `Questionnaire`, `@shadcn/react`'s item: a `<fieldset>` with
  * a `QuestionnaireTitle`, `QuestionnaireChoices` and a `QuestionnaireError`,
  * shown while it is the current question. Its `name` is the field of its
  * answers. It must be answered when `required`, and takes several choices when
  * `multiple`.
  *
- * @param props The `<fieldset>`'s props, and @shadcn/react's, such as
+ * @param props The `<fieldset>`'s props, and `@shadcn/react`'s, such as
  * `name`, `required`, `multiple` and `onStatusChange`.
  * @returns The item.
  *
@@ -112,7 +112,7 @@ export function QuestionnaireItem({
 }
 
 /**
- * The question of a `QuestionnaireItem`, @shadcn/react's title, a
+ * The question of a `QuestionnaireItem`, `@shadcn/react`'s title, a
  * `<legend>`. It stands 8 px above the choices when the item has no
  * `QuestionnaireDescription`.
  *
@@ -139,7 +139,7 @@ export function QuestionnaireTitle({
 }
 
 /**
- * More about the question of a `QuestionnaireItem`, @shadcn/react's
+ * More about the question of a `QuestionnaireItem`, `@shadcn/react`'s
  * description, a `<p>` that describes the item for assistive technology.
  *
  * @param props The `<p>`'s props.
@@ -162,7 +162,7 @@ export function QuestionnaireDescription({
 }
 
 /**
- * The answers of a `QuestionnaireItem`, @shadcn/react's choices: a column of
+ * The answers of a `QuestionnaireItem`, `@shadcn/react`'s choices: a column of
  * `QuestionnaireChoice`s, or a `QuestionnaireInput`, 6 px apart.
  *
  * @param props The `<div>`'s props.
@@ -187,12 +187,12 @@ export function QuestionnaireChoices({
 }
 
 /**
- * An answer of a `QuestionnaireItem`, @shadcn/react's choice: a `<label>`
+ * An answer of a `QuestionnaireItem`, `@shadcn/react`'s choice: a `<label>`
  * around a hidden radio button, or a checkbox in an item that is `multiple`,
  * with a box that shows whether it is picked, its children, and its
  * shortcut's key when the questionnaire has `shortcuts`.
  *
- * @param props The `<label>`'s props, and @shadcn/react's, such as `value`,
+ * @param props The `<label>`'s props, and `@shadcn/react`'s, such as `value`,
  * `checked`, `defaultChecked`, `disabled` and `onChange`.
  * @returns The choice.
  *
@@ -272,7 +272,7 @@ export function QuestionnaireChoiceDescription({
 }
 
 /**
- * A text answer of a `QuestionnaireItem`, @shadcn/react's input, which looks
+ * A text answer of a `QuestionnaireItem`, `@shadcn/react`'s input, which looks
  * like an `Input`. The item gives it its `name`.
  *
  * @param props The `<input>`'s props, and its `type`, `'text'` when left out.
@@ -299,8 +299,8 @@ export function QuestionnaireInput({
 
 /**
  * The message of a `QuestionnaireItem` that fails its check, such as a
- * required question without an answer, @shadcn/react's error. It shows only
- * then, with @shadcn/react's message unless it has children.
+ * required question without an answer, `@shadcn/react`'s error. It shows only
+ * then, with `@shadcn/react`'s message unless it has children.
  *
  * @param props The `<p>`'s props.
  * @returns The error.
@@ -352,7 +352,7 @@ export function QuestionnaireActions({ className, ...props }: ComponentProps<'di
 }
 
 /**
- * The props of a `Questionnaire`'s buttons: @shadcn/react's, apart from its
+ * The props of a `Questionnaire`'s buttons: `@shadcn/react`'s, apart from its
  * `render`, and the look and size of a `Button`.
  *
  * @example
@@ -364,7 +364,7 @@ export interface QuestionnaireActionProps
     Pick<ButtonProps, 'variant' | 'size'> {}
 
 /**
- * The button that goes back to the question before, @shadcn/react's, shown
+ * The button that goes back to the question before, `@shadcn/react`'s, shown
  * after the first question. It reads "Previous" unless it has children.
  *
  * @param props The button's props, outlined when its `variant` is left out.
@@ -398,7 +398,7 @@ export function QuestionnairePrevious({
 }
 
 /**
- * The button that skips the current question, @shadcn/react's, shown while
+ * The button that skips the current question, `@shadcn/react`'s, shown while
  * the question is not required. It reads "Skip" unless it has children.
  *
  * @param props The button's props, outlined when its `variant` is left out.
@@ -433,7 +433,7 @@ export function QuestionnaireSkip({
 
 /**
  * The button that checks the current question and goes on to the next,
- * @shadcn/react's, shown before the last question. It reads "Next" unless it
+ * `@shadcn/react`'s, shown before the last question. It reads "Next" unless it
  * has children.
  *
  * @param props The button's props, filled when its `variant` is left out.
@@ -468,7 +468,7 @@ export function QuestionnaireNext({
 
 /**
  * The button that checks every question and submits the questionnaire,
- * @shadcn/react's, shown at the last question, in the place of
+ * `@shadcn/react`'s, shown at the last question, in the place of
  * `QuestionnaireNext`. It reads "Submit" unless it has children.
  *
  * @param props The button's props, filled when its `variant` is left out.

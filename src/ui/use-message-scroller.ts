@@ -16,7 +16,7 @@ import {
  * How a `useMessageScroller` command scrolls: where the target stands in the
  * viewport (`align`, `'start'` when left out), whether it animates
  * (`behavior`, `'auto'` when left out), and the space it keeps from the edge
- * (`scrollMargin`, the provider's when left out), @shadcn/react's.
+ * (`scrollMargin`, the provider's when left out), `@shadcn/react`'s.
  *
  * @example
  * const options: MessageScrollerScrollOptions = { align: 'center', behavior: 'smooth' };
@@ -25,7 +25,7 @@ export type MessageScrollerScrollOptions = ScrollOptions;
 
 /**
  * The edges that a message scroller's viewport can scroll toward,
- * @shadcn/react's.
+ * `@shadcn/react`'s.
  *
  * @example
  * const { end }: MessageScrollerScrollable = useMessageScrollerScrollable();
@@ -33,7 +33,7 @@ export type MessageScrollerScrollOptions = ScrollOptions;
 export type MessageScrollerScrollable = Scrollable;
 
 /**
- * The messages that a message scroller shows, @shadcn/react's: the anchor of
+ * The messages that a message scroller shows, `@shadcn/react`'s: the anchor of
  * the turn in view, and the visible messages in the order of the page, by
  * their `messageId`.
  *
@@ -52,7 +52,7 @@ export type MessageScrollerCommands = ReturnType<typeof useMessageScrollerPrimit
 
 /**
  * The commands of the `MessageScrollerProvider` around a component,
- * @shadcn/react's: scroll to a message by its `messageId`, to the end, or to
+ * `@shadcn/react`'s: scroll to a message by its `messageId`, to the end, or to
  * the start. Each returns `false` when it can't run, such as before the
  * viewport is in the page.
  *
@@ -68,7 +68,7 @@ export function useMessageScroller(): MessageScrollerCommands {
 
 /**
  * The edges that the viewport of the `MessageScrollerProvider` around a
- * component can scroll toward, @shadcn/react's.
+ * component can scroll toward, `@shadcn/react`'s.
  *
  * @returns Whether it can scroll toward the start and toward the end.
  *
@@ -81,7 +81,7 @@ export function useMessageScrollerScrollable(): MessageScrollerScrollable {
 
 /**
  * The messages that the `MessageScrollerProvider` around a component shows,
- * @shadcn/react's, for the `MessageScrollerItem`s that have a `messageId`. It
+ * `@shadcn/react`'s, for the `MessageScrollerItem`s that have a `messageId`. It
  * tracks them only while a component uses it.
  *
  * @returns The anchor of the turn in view and the visible messages.
