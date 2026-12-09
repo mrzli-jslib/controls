@@ -18,7 +18,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+// The button as on a page: its look, size, title and state are the args.
+export const Playground: Story = {};
+
+export const CallsOnClickWhenClicked: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Rename it' }));
     await expect(args.onClick).toHaveBeenCalledOnce();
@@ -28,19 +31,29 @@ export const Default: Story = {
 // Its icon turns the destructive color under the pointer.
 export const Danger: Story = { args: { title: 'Delete it', icon: <Trash2 />, danger: true } };
 
-// A short accessible name beside a longer tooltip.
-export const Named: Story = {
-  args: { title: 'Rename it: its tags keep their labels', label: 'Rename' },
-};
-
 export const Disabled: Story = { args: { disabled: true } };
 
-export const Filled: Story = { args: { variant: 'default' } };
-
-export const Ghost: Story = { args: { variant: 'ghost' } };
-
-// A row's, smaller.
-export const Small: Story = { args: { size: 'icon-sm', variant: 'ghost' } };
+// Every look in every size, a row for each look.
+export const AllLooks: Story = {
+  render: () => (
+    <div className='grid w-fit grid-cols-[auto_repeat(4,auto)] items-center gap-2'>
+      {BUTTON_VARIANTS.map((variant) => (
+        <div key={variant} className='contents'>
+          <span className='text-xs text-muted-foreground'>{variant}</span>
+          {ICON_BUTTON_SIZES.map((size) => (
+            <IconButton
+              key={size}
+              variant={variant}
+              size={size}
+              title={`${variant}, ${size}`}
+              icon={<Pencil />}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};
 
 // A toggle that is on.
 export const Pressed: Story = { args: { 'aria-pressed': true } };

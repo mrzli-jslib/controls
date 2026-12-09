@@ -18,27 +18,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+// The button as on a page: its look, size and state are the args.
+export const Playground: Story = {};
+
+export const CallsOnClickWhenClicked: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Button' }));
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
-};
-
-export const Outline: Story = { args: { variant: 'outline' } };
-
-export const Secondary: Story = { args: { variant: 'secondary' } };
-
-export const Ghost: Story = { args: { variant: 'ghost' } };
-
-export const Destructive: Story = { args: { variant: 'destructive', children: 'Delete' } };
-
-export const Link: Story = { args: { variant: 'link' } };
-
-export const Small: Story = { args: { size: 'sm' } };
-
-export const Icon: Story = {
-  args: { variant: 'outline', size: 'icon', 'aria-label': 'Add', children: <Plus /> },
 };
 
 // A toggle that is on, as an open popup's trigger shows.
@@ -51,8 +38,6 @@ export const Pressed: Story = {
     children: <Plus />,
   },
 };
-
-export const Disabled: Story = { args: { disabled: true } };
 
 // Every look in every size, a row for each look, and each also disabled.
 export const AllLooks: Story = {
