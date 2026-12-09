@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import { Button, Input, NativeSelect, NativeSelectOption } from '../../src';
@@ -19,9 +20,21 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Empty: Story = {};
-
-export const Filled: Story = { args: { defaultValue: 'Summer' } };
+export const Playground: Story = {
+  args: { value: '' },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <Input
+        {...args}
+        onChange={(event) => {
+          args.onChange?.(event);
+          updateArgs({ value: event.target.value });
+        }}
+      />
+    );
+  },
+};
 
 export const NumberField: Story = {
   args: { type: 'number', min: 1, defaultValue: '5', className: 'w-14' },

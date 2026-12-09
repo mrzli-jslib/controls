@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
 import { Slider } from '../../src';
@@ -14,7 +15,24 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Single: Story = {
+export const Playground: Story = {
+  args: { defaultValue: undefined, value: 30, min: 0, max: 100, step: 1 },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <Slider
+        {...args}
+        className='w-48'
+        onValueChange={(value, eventDetails) => {
+          args.onValueChange?.(value, eventDetails);
+          updateArgs({ value });
+        }}
+      />
+    );
+  },
+};
+
+export const MovesWithArrowKeys: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const thumb = canvas.getByRole('slider', { name: 'Volume' });
     thumb.focus();

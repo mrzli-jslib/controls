@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import {
@@ -13,7 +14,6 @@ const meta: Meta<typeof NativeSelect> = {
   component: NativeSelect,
   args: {
     'aria-label': 'Measure',
-    defaultValue: 'weight',
     onChange: fn(),
     children: [
       <NativeSelectOption key='height' value='height'>
@@ -36,13 +36,25 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Playground: Story = {
+  args: { value: 'weight' },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <NativeSelect
+        {...args}
+        onChange={(event) => {
+          args.onChange?.(event);
+          updateArgs({ value: event.target.value });
+        }}
+      />
+    );
+  },
+};
 
-export const Small: Story = { args: { size: 'sm' } };
+export const Disabled: Story = { args: { disabled: true, defaultValue: 'weight' } };
 
-export const Disabled: Story = { args: { disabled: true } };
-
-export const Invalid: Story = { args: { 'aria-invalid': true } };
+export const Invalid: Story = { args: { 'aria-invalid': true, defaultValue: 'weight' } };
 
 // Options in groups, under their labels.
 export const Groups: Story = {

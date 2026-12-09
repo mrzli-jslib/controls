@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
 import { Switch } from '../../src';
@@ -22,7 +23,25 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Off: Story = {};
+export const Playground: Story = {
+  args: { checked: false },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      // oxlint-disable-next-line jsx-a11y/label-has-associated-control
+      <label className='flex items-center gap-1.5 text-xs'>
+        <Switch
+          {...args}
+          onCheckedChange={(checked, eventDetails) => {
+            args.onCheckedChange?.(checked, eventDetails);
+            updateArgs({ checked });
+          }}
+        />
+        Live updates
+      </label>
+    );
+  },
+};
 
 export const TurnsOnWhenClicked: Story = {
   play: async ({ args, canvas, userEvent }) => {
@@ -32,10 +51,6 @@ export const TurnsOnWhenClicked: Story = {
     await expect(args.onCheckedChange).toHaveBeenCalled();
   },
 };
-
-export const On: Story = { args: { defaultChecked: true } };
-
-export const Small: Story = { args: { size: 'sm', defaultChecked: true } };
 
 export const Disabled: Story = { args: { disabled: true, defaultChecked: true } };
 

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, screen, waitFor } from 'storybook/test';
+import { useArgs } from 'storybook/preview-api';
+import { expect, fn, screen, waitFor } from 'storybook/test';
 
 import {
   Select,
@@ -12,10 +13,11 @@ import {
   SelectValue,
 } from '../../src';
 
-const meta: Meta<typeof Select> = {
+const meta: Meta<typeof Select<string>> = {
   title: 'Inputs/Select',
   component: Select,
   parameters: { layout: 'fullscreen' },
+  argTypes: { items: { control: false } },
 };
 
 export default meta;
@@ -40,20 +42,32 @@ function UnitItems() {
   );
 }
 
-// No unit picked yet, so the trigger shows its placeholder.
-export const Placeholder: Story = {
-  render: () => (
-    <div className='m-4'>
-      <Select items={UNITS}>
-        <SelectTrigger aria-label='Unit' className='w-32'>
-          <SelectValue placeholder='Pick a unit' />
-        </SelectTrigger>
-        <SelectContent>
-          <UnitItems />
-        </SelectContent>
-      </Select>
-    </div>
-  ),
+// No unit is picked at first, so the trigger shows its placeholder.
+export const Playground: Story = {
+  // Base UI's `null` means no pick, while `undefined` leaves the select uncontrolled.
+  // oxlint-disable-next-line unicorn/no-null
+  args: { items: UNITS, value: null, onValueChange: fn() },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <div className='m-4'>
+        <Select
+          {...args}
+          onValueChange={(value, eventDetails) => {
+            args.onValueChange?.(value, eventDetails);
+            updateArgs({ value });
+          }}
+        >
+          <SelectTrigger aria-label='Unit' className='w-32'>
+            <SelectValue placeholder='Pick a unit' />
+          </SelectTrigger>
+          <SelectContent>
+            <UnitItems />
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  },
 };
 
 // A click on the trigger opens the list, and a click on an item picks it and
@@ -82,12 +96,11 @@ export const PicksTheClickedItem: Story = {
   },
 };
 
-// The small trigger, 24 px tall.
-export const Small: Story = {
+export const Invalid: Story = {
   render: () => (
     <div className='m-4'>
       <Select items={UNITS} defaultValue='week'>
-        <SelectTrigger aria-label='Unit' size='sm' className='w-32'>
+        <SelectTrigger aria-label='Unit' aria-invalid className='w-32'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
