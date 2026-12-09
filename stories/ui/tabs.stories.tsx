@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../src';
@@ -35,13 +36,42 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+// The tabs as on a page. The active tab is an arg, which every click on a tab
+// writes back.
+export const Playground: Story = {
+  args: { value: 'chart', variant: 'default', orientation: 'horizontal', disabledTable: false },
+  argTypes: {
+    variant: { control: 'inline-radio', options: ['default', 'line'] },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+  },
+  render: function Render({ variant, disabledTable, ...args }) {
+    const [, updateArgs] = useArgs();
+    return (
+      <Tabs
+        className='w-72'
+        {...args}
+        onValueChange={(value) => {
+          updateArgs({ value });
+        }}
+      >
+        <TabsList variant={variant} aria-label='Views'>
+          <TabsTrigger value='chart'>Chart</TabsTrigger>
+          <TabsTrigger value='table' disabled={disabledTable}>
+            Table
+          </TabsTrigger>
+          <TabsTrigger value='notes'>Notes</TabsTrigger>
+        </TabsList>
+        <TabsContent value='chart'>The chart.</TabsContent>
+        <TabsContent value='table'>The table.</TabsContent>
+        <TabsContent value='notes'>The notes.</TabsContent>
+      </Tabs>
+    );
+  },
+};
 
 export const Line: Story = { args: { variant: 'line' } };
 
 export const Vertical: Story = { args: { orientation: 'vertical' } };
-
-export const VerticalLine: Story = { args: { orientation: 'vertical', variant: 'line' } };
 
 export const DisabledTab: Story = { args: { disabledTable: true } };
 

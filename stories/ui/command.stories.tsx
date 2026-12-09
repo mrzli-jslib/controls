@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment, useState } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
 import {
@@ -40,8 +41,30 @@ function FruitList() {
   );
 }
 
-// A searchable list: typing filters it, the arrows move the highlighted item.
-export const Searchable: Story = {
+// The command as on a page. The typed text is an arg, which every change of it
+// writes back.
+export const Playground: Story = {
+  args: { items: FRUITS, value: '' },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <Command
+        className='w-48 border border-border'
+        {...args}
+        onValueChange={(value) => {
+          updateArgs({ value });
+        }}
+      >
+        <CommandInput placeholder='Fruit' />
+        <CommandEmpty>No such fruit</CommandEmpty>
+        <FruitList />
+      </Command>
+    );
+  },
+};
+
+// Typing filters the list, which keeps the items that match.
+export const FiltersTheListWhenTyped: Story = {
   render: () => (
     <Command items={FRUITS} className='w-48 border border-border'>
       <CommandInput placeholder='Fruit' />

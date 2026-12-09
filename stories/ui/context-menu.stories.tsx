@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Copy, Trash2 } from 'lucide-react';
+import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -79,16 +80,26 @@ function ChartActions() {
   );
 }
 
-// The area, with the menu closed.
-export const Closed: Story = {
-  render: () => (
-    <div className='m-4'>
-      <ContextMenu>
-        <ChartArea />
-        <ChartActions />
-      </ContextMenu>
-    </div>
-  ),
+// The menu as on a page. Its open state is an arg, which every change of the
+// menu writes back.
+export const Playground: Story = {
+  args: { open: false },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <div className='m-4'>
+        <ContextMenu
+          {...args}
+          onOpenChange={(open) => {
+            updateArgs({ open });
+          }}
+        >
+          <ChartArea />
+          <ChartActions />
+        </ContextMenu>
+      </div>
+    );
+  },
 };
 
 // A right click on the area opens the menu at the pointer: items with icons

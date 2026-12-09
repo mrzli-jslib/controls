@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -29,9 +30,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-function AppMenus() {
+function AppMenus(props: ComponentProps<typeof Menubar>) {
   return (
-    <Menubar className='m-4 w-fit'>
+    <Menubar className='m-4 w-fit' {...props}>
       <MenubarMenu>
         <MenubarTrigger>File</MenubarTrigger>
         <MenubarContent>
@@ -77,9 +78,10 @@ function AppMenus() {
   );
 }
 
-// The menubar, with its menus closed and its last trigger disabled.
-export const Closed: Story = {
-  render: () => <AppMenus />,
+// The menubar as on a page, with its last trigger disabled. Each menu keeps
+// its own open state, so the Controls panel has only its settings.
+export const Playground: Story = {
+  render: (args) => <AppMenus {...args} />,
 };
 
 // A click on a trigger opens its menu below the menubar.

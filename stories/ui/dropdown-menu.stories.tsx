@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Copy, Pencil, Trash2 } from 'lucide-react';
+import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -66,16 +67,26 @@ function ListActions() {
   );
 }
 
-// The trigger, with the menu closed.
-export const Closed: Story = {
-  render: () => (
-    <div className='m-4'>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant='outline' />}>Actions</DropdownMenuTrigger>
-        <ListActions />
-      </DropdownMenu>
-    </div>
-  ),
+// The menu as on a page. Its open state is an arg, which every change of the
+// menu writes back.
+export const Playground: Story = {
+  args: { open: false },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <div className='m-4'>
+        <DropdownMenu
+          {...args}
+          onOpenChange={(open) => {
+            updateArgs({ open });
+          }}
+        >
+          <DropdownMenuTrigger render={<Button variant='outline' />}>Actions</DropdownMenuTrigger>
+          <ListActions />
+        </DropdownMenu>
+      </div>
+    );
+  },
 };
 
 // A click on the trigger opens the menu below it: items with icons and

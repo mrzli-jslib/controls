@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -8,6 +9,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
+  type NavigationMenuProps,
   navigationMenuTriggerStyle,
 } from '../../src';
 
@@ -28,12 +30,17 @@ const GROUPS = [
   { href: '#tropical', title: 'Tropical', description: 'Fruits from warm climates.' },
 ] as const;
 
-function SiteNavigation() {
+function SiteNavigation(
+  props: Pick<
+    NavigationMenuProps<string>,
+    'align' | 'closeDelay' | 'delay' | 'onValueChange' | 'value'
+  >,
+) {
   return (
     <div className='m-4'>
-      <NavigationMenu>
+      <NavigationMenu {...props}>
         <NavigationMenuList>
-          <NavigationMenuItem>
+          <NavigationMenuItem value='fruits'>
             <NavigationMenuTrigger>Fruits</NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul className='grid w-96 grid-cols-2 gap-1'>
@@ -48,7 +55,7 @@ function SiteNavigation() {
               </ul>
             </NavigationMenuContent>
           </NavigationMenuItem>
-          <NavigationMenuItem>
+          <NavigationMenuItem value='tools'>
             <NavigationMenuTrigger>Tools</NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul className='flex w-48 flex-col gap-1'>
@@ -74,9 +81,28 @@ function SiteNavigation() {
   );
 }
 
-// Triggers and a link in the look of a trigger, with no content open.
-export const Closed: Story = {
-  render: () => <SiteNavigation />,
+// The navigation as on a page. The value of the open content is an arg, which
+// every change of the menu writes back.
+export const Playground: Story = {
+  // Base UI's `null` is a controlled menu with no content open.
+  // oxlint-disable-next-line unicorn/no-null
+  args: { value: null },
+  argTypes: { align: { control: 'inline-radio', options: ['start', 'center', 'end'] } },
+  render: function Render({ value, align, delay, closeDelay }) {
+    const [, updateArgs] = useArgs();
+    return (
+      <SiteNavigation
+        align={align}
+        delay={delay}
+        closeDelay={closeDelay}
+        // oxlint-disable-next-line unicorn/no-null
+        value={typeof value === 'string' ? value : null}
+        onValueChange={(newValue) => {
+          updateArgs({ value: newValue });
+        }}
+      />
+    );
+  },
 };
 
 // The pointer on a trigger opens its content in a popup below it.

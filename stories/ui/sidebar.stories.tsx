@@ -123,8 +123,19 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Open beside the page, on a wide screen.
-export const Open: Story = {
+// The sidebar as on a page, with its settings as args.
+export const Playground: Story = {
+  args: { side: 'left', variant: 'sidebar', collapsible: 'offcanvas' },
+  argTypes: {
+    side: { control: 'inline-radio', options: ['left', 'right'] },
+    variant: { control: 'inline-radio', options: ['sidebar', 'floating', 'inset'] },
+    collapsible: { control: 'inline-radio', options: ['offcanvas', 'icon', 'none'] },
+  },
+};
+
+// Open beside the page, on a wide screen, with the current page marked and its
+// sub-pages shown.
+export const ShowsTheCurrentPageAndItsSubPages: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Home' })).toHaveAttribute('data-active');
     await expect(canvas.getByRole('link', { name: 'Drafts' })).toBeVisible();
@@ -152,14 +163,21 @@ export const CollapsedToIconsByItsTrigger: Story = {
   },
 };
 
-// Floating inside the edge of the page, with a ring and a shadow.
-export const Floating: Story = { args: { variant: 'floating' } };
-
-// On the sidebar's color, beside the page that floats on it.
-export const Inset: Story = { args: { variant: 'inset' } };
-
-// At the right of the page.
-export const AtTheRight: Story = { args: { side: 'right' } };
+// The looks that differ from the default, each in a frame of its own, because
+// a sidebar is fixed to the screen. Floating stands inside the edge of the
+// page, with a ring and a shadow. Inset is on the sidebar's color, beside the
+// page that floats on it.
+export const Variants: Story = {
+  render: () => (
+    <div className='flex flex-col gap-4'>
+      {(['floating', 'inset'] as const).map((variant) => (
+        <div key={variant} className='relative h-96 transform-gpu overflow-hidden'>
+          <FilesPage variant={variant} />
+        </div>
+      ))}
+    </div>
+  ),
+};
 
 // A sheet on a phone, opened by its trigger.
 export const OpenedAsASheetOnAPhone: Story = {
