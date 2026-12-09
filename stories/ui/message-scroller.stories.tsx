@@ -81,7 +81,6 @@ const meta: Meta<typeof MessageScrollerProvider> = {
   argTypes: {
     children: { control: false },
     defaultScrollPosition: { control: 'inline-radio', options: ['start', 'end', 'last-anchor'] },
-    autoScroll: { control: 'boolean' },
   },
   render: ({ children: _children, ...settings }) => (
     <Transcript key={settings.defaultScrollPosition} turns={TURNS} {...settings} />

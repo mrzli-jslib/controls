@@ -10,7 +10,6 @@ const meta: Meta<typeof DraftField> = {
   component: DraftField,
   args: { 'aria-label': 'Crates', value: '20', onApply: fn(), onDone: fn(), className: 'w-24' },
   argTypes: {
-    value: { control: 'text' },
     type: { control: 'inline-radio', options: ['text', 'number'] },
     min: { control: 'number' },
     max: { control: 'number' },

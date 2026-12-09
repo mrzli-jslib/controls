@@ -45,11 +45,23 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     showOutsideDays: true,
     fixedWeeks: false,
   },
+  // The calendar's props are a union, which Storybook's props reading cannot
+  // follow beyond `buttonVariant`, so the settings it edits are declared here.
   argTypes: {
-    selected: { control: 'date' },
+    selected: { control: 'date', description: 'The selected day, as a timestamp.' },
     captionLayout: {
       control: 'select',
       options: ['label', 'dropdown', 'dropdown-months', 'dropdown-years'],
+      description: 'The caption: the month as a label, or dropdowns of the months and years.',
+    },
+    showWeekNumber: { control: 'boolean', description: 'Whether the weeks are numbered.' },
+    showOutsideDays: {
+      control: 'boolean',
+      description: 'Whether the days of the months before and after are shown.',
+    },
+    fixedWeeks: {
+      control: 'boolean',
+      description: 'Whether every month shows six weeks, however many it needs.',
     },
   },
   render: function Render(args) {

@@ -20,9 +20,6 @@ const meta: Meta<typeof Drawer> = {
   title: 'Overlays/Drawer',
   component: Drawer,
   parameters: { layout: 'fullscreen' },
-  argTypes: {
-    swipeDirection: { control: 'select', options: ['down', 'up', 'left', 'right'] },
-  },
 };
 
 export default meta;
