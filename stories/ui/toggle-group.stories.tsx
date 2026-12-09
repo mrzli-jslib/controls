@@ -75,6 +75,32 @@ export const ReleasesThePreviousItemWhenAnotherIsPressed: Story = {
   },
 };
 
+// Every look in every size, a row for each look, with its items joined and apart.
+export const AllLooks: Story = {
+  render: () => (
+    <div className='grid w-fit grid-cols-[auto_repeat(6,auto)] items-center gap-2'>
+      {TOGGLE_VARIANTS.map((variant) => (
+        <div key={variant} className='contents'>
+          <span className='text-xs text-muted-foreground'>{variant}</span>
+          {[2, 0].flatMap((spacing) =>
+            TOGGLE_SIZES.map((size) =>
+              renderGroup({
+                key: `${spacing}-${size}`,
+                'aria-label': `${variant}, ${size}, spacing ${spacing}`,
+                multiple: true,
+                defaultValue: ['bold'],
+                variant,
+                size,
+                spacing,
+              }),
+            ),
+          )}
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const Joined: Story = { args: { variant: 'outline', spacing: 0, defaultValue: ['bold'] } };
 
 export const Vertical: Story = { args: { orientation: 'vertical', variant: 'outline' } };
