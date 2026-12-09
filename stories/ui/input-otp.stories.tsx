@@ -52,7 +52,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: '' },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return <SixSlots {...args} onChange={writeBack('value')} />;
   },
 };

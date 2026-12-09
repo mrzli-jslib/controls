@@ -59,7 +59,7 @@ export const Playground: Story = {
     value: { control: 'select', options: [NO_PICK, ...FRAMEWORKS] },
   },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return (
       <div className='m-4'>
         <Combobox {...args} onValueChange={writeBack('value')}>

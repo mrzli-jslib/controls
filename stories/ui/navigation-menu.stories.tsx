@@ -88,7 +88,7 @@ export const Playground: Story = {
     value: { control: 'select', options: [null, 'fruits', 'tools'] },
   },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return <SiteNavigation {...args} onValueChange={writeBack('value')} />;
   },
 };

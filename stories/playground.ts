@@ -27,20 +27,29 @@ export const POPUP_ALIGNS: readonly NonNullable<PopoverContentProps['align']>[] 
 ];
 
 /**
- * Makes a change handler out of a Playground arg's name: the handler writes
- * its first parameter to that arg, so the control and Storybook's Controls
- * panel show the same value, after it calls `action`, the story's `fn()` for
- * the handler, so that the Actions panel logs the change. With `toArg`, the
- * handler writes what `toArg` returns for its parameters instead.
+ * Makes a change handler out of a Playground arg's name. The handler first
+ * calls `action`, the story's `fn()` for the handler, so that the Actions
+ * panel logs the change, then writes a value to the arg, so the control and
+ * Storybook's Controls panel show the same value. The value is the handler's
+ * first parameter, or what `toArg` returns for the handler's parameters.
  */
-export type WriteBack = <Params extends readonly unknown[]>(
-  name: string,
-  action?: (...params: Params) => void,
-  toArg?: (...params: Params) => unknown,
-) => (...params: Params) => void;
+export interface WriteBack<Args> {
+  <Name extends keyof Args & string, Params extends readonly [Args[Name], ...unknown[]]>(
+    name: Name,
+    options?: { readonly action?: ((...params: Params) => void) | undefined },
+  ): (...params: Params) => void;
+  <Name extends keyof Args & string, Params extends readonly unknown[]>(
+    name: Name,
+    options: {
+      readonly action?: ((...params: Params) => void) | undefined;
+      readonly toArg: (...params: Params) => Args[Name];
+    },
+  ): (...params: Params) => void;
+}
 
 /**
- * Returns the `WriteBack` of the story whose render function calls it.
+ * Returns the `WriteBack` of the story whose render function calls it, for
+ * the story's args type, such as `useWriteBack<typeof args>()`.
  *
  * It calls Storybook's `useArgs`, so call it only where Storybook's hooks are
  * allowed, in a story's render function, and not in the same render function
@@ -50,15 +59,39 @@ export type WriteBack = <Params extends readonly unknown[]>(
  *
  * @example
  * render: function Render(args) {
- *   const writeBack = useWriteBack();
- *   return <Switch {...args} onCheckedChange={writeBack('checked', args.onCheckedChange)} />;
+ *   const writeBack = useWriteBack<typeof args>();
+ *   return (
+ *     <Switch {...args} onCheckedChange={writeBack('checked', { action: args.onCheckedChange })} />
+ *   );
  * },
  */
-export function useWriteBack(): WriteBack {
+export function useWriteBack<Args>(): WriteBack<Args> {
   const [, updateArgs] = useArgs();
-  return (name, action, toArg) =>
-    (...params) => {
-      action?.(...params);
-      updateArgs({ [name]: toArg === undefined ? params[0] : toArg(...params) });
+  function writeBack<
+    Name extends keyof Args & string,
+    Params extends readonly [Args[Name], ...unknown[]],
+  >(
+    name: Name,
+    options?: { readonly action?: ((...params: Params) => void) | undefined },
+  ): (...params: Params) => void;
+  function writeBack<Name extends keyof Args & string, Params extends readonly unknown[]>(
+    name: Name,
+    options: {
+      readonly action?: ((...params: Params) => void) | undefined;
+      readonly toArg: (...params: Params) => Args[Name];
+    },
+  ): (...params: Params) => void;
+  function writeBack(
+    name: string,
+    options?: {
+      readonly action?: ((...params: never[]) => void) | undefined;
+      readonly toArg?: ((...params: never[]) => unknown) | undefined;
+    },
+  ): (...params: never[]) => void {
+    return (...params) => {
+      options?.action?.(...params);
+      updateArgs({ [name]: options?.toArg === undefined ? params[0] : options.toArg(...params) });
     };
+  }
+  return writeBack;
 }

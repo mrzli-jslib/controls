@@ -49,7 +49,7 @@ function DeleteSetDialog(props: ComponentProps<typeof Dialog>): ReactNode {
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function DialogPlayground(args: ComponentProps<typeof Dialog>): ReactElement {
-  const writeBack = useWriteBack();
+  const writeBack = useWriteBack<typeof args>();
   return <DeleteSetDialog {...args} onOpenChange={writeBack('open')} />;
 }
 

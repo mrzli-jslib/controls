@@ -42,10 +42,10 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: [] },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return renderGroup({
       ...args,
-      onValueChange: writeBack('value', args.onValueChange),
+      onValueChange: writeBack('value', { action: args.onValueChange }),
     });
   },
 };

@@ -47,7 +47,7 @@ function HoverMeTooltip({ side, align, text, ...props }: TooltipArgs): ReactNode
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function TooltipPlayground(args: TooltipArgs): ReactElement {
-  const writeBack = useWriteBack();
+  const writeBack = useWriteBack<typeof args>();
   return <HoverMeTooltip {...args} onOpenChange={writeBack('open')} />;
 }
 

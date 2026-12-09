@@ -38,11 +38,14 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: 'weight' },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return (
       <NativeSelect
         {...args}
-        onChange={writeBack('value', args.onChange, (event) => event.target.value)}
+        onChange={writeBack('value', {
+          action: args.onChange,
+          toArg: (event) => event.target.value,
+        })}
       />
     );
   },

@@ -33,10 +33,10 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { pressed: false },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return renderToggle({
       ...args,
-      onPressedChange: writeBack('pressed', args.onPressedChange),
+      onPressedChange: writeBack('pressed', { action: args.onPressedChange }),
     });
   },
 };

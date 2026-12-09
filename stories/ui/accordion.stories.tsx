@@ -46,7 +46,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: [], multiple: false },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return (
       <Accordion {...args} onValueChange={writeBack('value')} className='w-72'>
         {ITEMS}

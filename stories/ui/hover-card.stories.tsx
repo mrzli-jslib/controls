@@ -47,7 +47,7 @@ function FruitHoverCard({ side, align, ...props }: HoverCardArgs): ReactNode {
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function HoverCardPlayground(args: HoverCardArgs): ReactElement {
-  const writeBack = useWriteBack();
+  const writeBack = useWriteBack<typeof args>();
   return <FruitHoverCard {...args} onOpenChange={writeBack('open')} />;
 }
 

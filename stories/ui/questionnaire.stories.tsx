@@ -111,9 +111,9 @@ export const Playground: Story = {
     item: { control: 'inline-radio', options: ['fruit', 'colors', 'day'] },
     shortcuts: { control: 'inline-radio', options: ['letters', 'numbers'] },
   },
-  render: function Render({ shortcuts, item }) {
-    const writeBack = useWriteBack();
-    return <Survey shortcuts={shortcuts} item={item} onItemChange={writeBack('item')} />;
+  render: function Render(args) {
+    const writeBack = useWriteBack<typeof args>();
+    return <Survey shortcuts={args.shortcuts} item={args.item} onItemChange={writeBack('item')} />;
   },
 };
 

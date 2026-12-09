@@ -51,7 +51,7 @@ function FiltersDrawer(props: DrawerProps): ReactNode {
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function DrawerPlayground(args: DrawerProps): ReactElement {
-  const writeBack = useWriteBack();
+  const writeBack = useWriteBack<typeof args>();
   return <FiltersDrawer {...args} onOpenChange={writeBack('open')} />;
 }
 

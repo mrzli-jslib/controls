@@ -56,7 +56,7 @@ export const Playground: Story = {
     orientation: { control: 'inline-radio', options: TABS_ORIENTATIONS },
   },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return renderViews({
       ...args,
       onValueChange: writeBack('value'),

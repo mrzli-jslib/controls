@@ -18,9 +18,13 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { defaultValue: undefined, value: 30, min: 0, max: 100, step: 1 },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return (
-      <Slider {...args} className='w-48' onValueChange={writeBack('value', args.onValueChange)} />
+      <Slider
+        {...args}
+        className='w-48'
+        onValueChange={writeBack('value', { action: args.onValueChange })}
+      />
     );
   },
 };

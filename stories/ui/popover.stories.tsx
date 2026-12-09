@@ -49,7 +49,7 @@ function FiltersPopover({ side, align, ...props }: PopoverArgs): ReactNode {
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function PopoverPlayground(args: PopoverArgs): ReactElement {
-  const writeBack = useWriteBack();
+  const writeBack = useWriteBack<typeof args>();
   return <FiltersPopover {...args} onOpenChange={writeBack('open')} />;
 }
 

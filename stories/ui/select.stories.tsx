@@ -76,13 +76,13 @@ export const Playground: StoryObj<PlaygroundArgs> = {
   args: { items: UNITS, value: null, onValueChange: fn() },
   argTypes: { size: { control: 'inline-radio', options: SELECT_SIZES } },
   render: function Render({ size, ...args }) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return (
       <div className='m-4'>
         {renderUnitSelect(
           {
             ...args,
-            onValueChange: writeBack('value', args.onValueChange),
+            onValueChange: writeBack('value', { action: args.onValueChange }),
           },
           { size },
         )}

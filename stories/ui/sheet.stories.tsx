@@ -58,7 +58,7 @@ function SettingsSheet({ side, showCloseButton, ...props }: SheetArgs): ReactNod
 
 // Writes each change of `open` back to the args, so that the panel shows it.
 function SheetPlayground(args: SheetArgs): ReactElement {
-  const writeBack = useWriteBack();
+  const writeBack = useWriteBack<typeof args>();
   return <SettingsSheet {...args} onOpenChange={writeBack('open')} />;
 }
 

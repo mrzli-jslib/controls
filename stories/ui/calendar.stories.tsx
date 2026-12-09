@@ -53,7 +53,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     },
   },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return (
       <Calendar
         mode='single'
@@ -65,7 +65,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         startMonth={new Date(2023, 2, 1)}
         endMonth={new Date(2024, 5, 1)}
         selected={args.selected === undefined ? undefined : new Date(args.selected)}
-        onSelect={writeBack('selected', undefined, (selected) => selected?.getTime())}
+        onSelect={writeBack('selected', { toArg: (selected) => selected?.getTime() })}
       />
     );
   },

@@ -30,11 +30,11 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { checked: false },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return renderSwitch(
       {
         ...args,
-        onCheckedChange: writeBack('checked', args.onCheckedChange),
+        onCheckedChange: writeBack('checked', { action: args.onCheckedChange }),
       },
       'Live updates',
     );

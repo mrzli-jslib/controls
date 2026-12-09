@@ -45,11 +45,11 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: 'small' },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return renderRadioGroup(
       {
         ...args,
-        onValueChange: writeBack('value', args.onValueChange),
+        onValueChange: writeBack('value', { action: args.onValueChange }),
       },
       {},
     );

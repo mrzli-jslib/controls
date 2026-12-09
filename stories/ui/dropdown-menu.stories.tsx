@@ -72,7 +72,7 @@ function ListActions() {
 export const Playground: Story = {
   args: { open: false },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return (
       <div className='m-4'>
         <DropdownMenu {...args} onOpenChange={writeBack('open')}>

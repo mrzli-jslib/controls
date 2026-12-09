@@ -75,7 +75,7 @@ function StatefulDeleteDialog(): ReactNode {
 
 // Keeps whether the dialog is open in the args, so that the panel shows it.
 function AlertDialogPlayground(args: ComponentProps<typeof AlertDialog>): ReactElement {
-  const writeBack = useWriteBack();
+  const writeBack = useWriteBack<typeof args>();
   return <DeleteDialog {...args} open={args.open ?? false} onOpenChange={writeBack('open')} />;
 }
 

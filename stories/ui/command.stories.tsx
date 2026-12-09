@@ -46,7 +46,7 @@ function FruitList() {
 export const Playground: Story = {
   args: { items: FRUITS, value: '' },
   render: function Render(args) {
-    const writeBack = useWriteBack();
+    const writeBack = useWriteBack<typeof args>();
     return (
       <Command className='w-48 border border-border' {...args} onValueChange={writeBack('value')}>
         <CommandInput placeholder='Fruit' />
