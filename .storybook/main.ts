@@ -9,6 +9,13 @@ const config: StorybookConfig = {
   core: {
     disableTelemetry: true,
   },
+  typescript: {
+    // Storybook reads component props through the TypeScript compiler API,
+    // which TypeScript 7.0 lacks. TypeScript 6 supplies it for Storybook
+    // alone. Remove this and @typescript/typescript6 once TypeScript 7.1 is
+    // stable and pinned.
+    docgenSpecifier: '@typescript/typescript6',
+  },
   viteFinal: (viteConfig) =>
     mergeConfig(viteConfig, {
       plugins: [tailwindcss()],
