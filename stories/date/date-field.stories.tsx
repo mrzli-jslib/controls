@@ -21,6 +21,7 @@ const meta: Meta<typeof DateField> = {
     onCancel: fn(),
     onPick: fn(),
   },
+  // The Controls panel has no control for a Temporal day.
   argTypes: {
     value: { control: false },
     min: { control: false },
@@ -33,62 +34,104 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+// The day and the text as a page keeps them.
+interface Page {
+  readonly value: Temporal.PlainDate | undefined;
+  readonly text: string;
+}
+
+// What a page changes when the field commits its text: a day sets the day,
+// and other text is kept beside it, so nothing changes.
+function pageOnCommit(text: string): Partial<Page> {
+  const day = parseDayOrUndefined(text.trim());
+  return day === undefined ? {} : { value: day };
+}
+
+// What a page changes when a day is picked in the calendar: the day and its
+// text.
+function pageOnPick(day: Temporal.PlainDate): Partial<Page> {
+  return { value: day, text: day.toString() };
+}
+
 // The day and the text kept as a page keeps them: typing changes the text, a
-// commit of a day or a day picked in the calendar sets the day, a commit of
-// other text keeps that text, and Esc puts the day's text back through
-// `onTextChange`, so the page does nothing for it. It keeps them in React
-// state, which the stories with a `play` need, as Vitest does not write
-// Storybook's args back.
+// commit or a pick changes them as `pageOnCommit` and `pageOnPick` say, and
+// Esc puts the day's text back through `onTextChange`, so the page does
+// nothing for it. It keeps them in React state, which the stories with a
+// `play` need, as Vitest does not write Storybook's args back.
 function Typing(args: DateFieldProps) {
-  const [value, setValue] = useState(args.value);
-  const [text, setText] = useState(args.text);
+  const [page, setPage] = useState<Page>({ value: args.value, text: args.text });
   return (
     <DateField
       {...args}
-      value={value}
-      text={text}
-      onTextChange={(next) => {
-        setText(next);
-        args.onTextChange(next);
+      value={page.value}
+      text={page.text}
+      onTextChange={(text) => {
+        setPage({ ...page, text });
+        args.onTextChange(text);
       }}
       onCommit={() => {
-        const day = parseDayOrUndefined(text.trim());
-        if (day !== undefined) {
-          setValue(day);
-        }
+        setPage({ ...page, ...pageOnCommit(page.text) });
         args.onCommit();
       }}
       onPick={(day) => {
-        setValue(day);
-        setText(day.toString());
+        setPage({ ...page, ...pageOnPick(day) });
         args.onPick(day);
       }}
     />
   );
 }
 
+// The Playground's args: the days as `YYYY-MM-DD` text, which the Controls
+// panel edits, since it has no control for a Temporal day.
+interface PlaygroundArgs extends Omit<DateFieldProps, 'value' | 'min' | 'max'> {
+  readonly value: string;
+  readonly min: string;
+  readonly max: string;
+}
+
+// The args that a page's change writes back, its day as text.
+function playgroundArgsOf(change: Partial<Page>): Partial<PlaygroundArgs> {
+  const { value, text } = change;
+  return {
+    ...(value === undefined ? {} : { value: value.toString() }),
+    ...(text === undefined ? {} : { text }),
+  };
+}
+
 // The same page, keeping the day and the text in the args, which the Controls
-// panel edits and every change writes back.
-export const Playground: Story = {
-  args: { value: DAY },
+// panel edits and every change writes back. A `value` that is no day, such as
+// an empty one, is no day picked. Its args are its own type, not
+// `typeof meta`, because its days are text.
+export const Playground: StoryObj<PlaygroundArgs> = {
+  args: { value: DAY.toString(), min: '2023-03-15', max: '2024-06-20' },
+  argTypes: {
+    value: { control: 'text' },
+    min: { control: 'text' },
+    max: { control: 'text' },
+  },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const [, updateArgs] = useArgs<PlaygroundArgs>();
+    const min = parseDayOrUndefined(args.min);
+    const max = parseDayOrUndefined(args.max);
+    if (min === undefined || max === undefined || Temporal.PlainDate.compare(min, max) > 0) {
+      return <p>Set min and max to days as YYYY-MM-DD, max not before min.</p>;
+    }
     return (
       <DateField
         {...args}
-        onTextChange={(next) => {
-          updateArgs({ text: next });
-          args.onTextChange(next);
+        value={parseDayOrUndefined(args.value)}
+        min={min}
+        max={max}
+        onTextChange={(text) => {
+          updateArgs({ text });
+          args.onTextChange(text);
         }}
         onCommit={() => {
-          const day = parseDayOrUndefined(args.text.trim());
-          if (day !== undefined) {
-            updateArgs({ value: day });
-          }
+          updateArgs(playgroundArgsOf(pageOnCommit(args.text)));
           args.onCommit();
         }}
         onPick={(day) => {
-          updateArgs({ value: day, text: day.toString() });
+          updateArgs(playgroundArgsOf(pageOnPick(day)));
           args.onPick(day);
         }}
       />
