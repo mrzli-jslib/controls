@@ -14,6 +14,8 @@ import type { StyledProps } from './styled-props';
 // the control's min-h-40, so that its box holds the control when className
 // gives a smaller height. It has one thumb for a single value and one for each
 // value of a range, where shadcn's shows two for a single value or none given.
+// Its track is bg-muted-foreground/40 and h-1.5 (w-1.5 vertical), to stand out
+// on a dark page, where shadcn's bg-muted h-1 is close to the background.
 // It dims through its control alone, where shadcn's thumbs also have
 // disabled: classes, which a <div> never matches.
 
@@ -33,13 +35,29 @@ export interface SliderProps<
    * documents as the thumb's `getAriaLabel`.
    */
   readonly getThumbAriaLabel?: (index: number) => string;
+  /**
+   * The text of the value of the thumb at an index, such as the day a number
+   * stands for, for assistive technology, which Base UI documents as the
+   * thumb's `getAriaValueText`, its `aria-valuetext`. Without it a thumb tells
+   * its number.
+   */
+  readonly getThumbAriaValueText?: (value: number, index: number) => string;
+  /**
+   * The label shown above the thumb at an index while it is hovered, dragged
+   * or has the keyboard's focus, such as the day a number stands for; none when
+   * left out. It is hidden from assistive technology, which reads the thumb's
+   * value text instead, and it reaches past the slider's box.
+   */
+  readonly getThumbLabel?: (value: number, index: number) => string;
 }
 
 /**
  * A slider, Base UI's: a track with a thumb for a number, or with one for each
  * number of a range, which the arrow keys and a drag move, and a filled part
- * between the start and the thumb, or between the thumbs. Its thumbs are named
- * by `getThumbAriaLabel`. It is as wide as its box, or, when vertical, as tall,
+ * between the start and the thumb, or between the thumbs. Its track stands out
+ * on a dark page. Its thumbs are named by `getThumbAriaLabel`, tell their
+ * values as `getThumbAriaValueText` words them, and may show a label above them
+ * from `getThumbLabel`. It is as wide as its box, or, when vertical, as tall,
  * unless `className` gives it a width or a height. A vertical slider is at
  * least 160 px tall, also when `className` gives a smaller height.
  *
@@ -62,6 +80,8 @@ export function Slider<TValue extends number | readonly number[]>({
   className,
   orientation = 'horizontal',
   getThumbAriaLabel,
+  getThumbAriaValueText,
+  getThumbLabel,
   ...props
 }: SliderProps<TValue>): ReactNode {
   const thumbCount = countThumbs(props.value, props.defaultValue);
@@ -76,7 +96,7 @@ export function Slider<TValue extends number | readonly number[]>({
       <SliderPrimitive.Control className='relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col'>
         <SliderPrimitive.Track
           data-slot='slider-track'
-          className='relative grow overflow-hidden rounded-md bg-muted select-none data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1'
+          className='relative grow overflow-hidden rounded-md bg-muted-foreground/40 select-none data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5'
         >
           <SliderPrimitive.Indicator
             data-slot='slider-range'
@@ -91,8 +111,28 @@ export function Slider<TValue extends number | readonly number[]>({
             key={index}
             index={index}
             getAriaLabel={getThumbAriaLabel}
-            className='relative block size-3 shrink-0 rounded-md border border-ring bg-white ring-ring/30 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-2 focus-visible:ring-2 focus-visible:outline-hidden active:ring-2'
-          />
+            getAriaValueText={
+              getThumbAriaValueText === undefined
+                ? undefined
+                : (_formatted: string, value: number, at: number): string =>
+                    getThumbAriaValueText(value, at)
+            }
+            className='group/thumb relative block size-3 shrink-0 rounded-md border border-ring bg-white ring-ring/30 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-2 focus-visible:ring-2 focus-visible:outline-hidden active:ring-2'
+          >
+            {getThumbLabel === undefined ? undefined : (
+              // The slider's value, Base UI's, so the label follows the thumb
+              // whether the slider is controlled or not.
+              <SliderPrimitive.Value
+                aria-hidden
+                data-slot='slider-thumb-label'
+                className='pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-md border bg-popover px-1.5 py-0.5 text-xs whitespace-nowrap text-popover-foreground shadow-md group-hover/thumb:block group-has-focus-visible/thumb:block group-data-dragging/thumb:block'
+              >
+                {(_formatted: readonly string[], values: readonly number[]): string =>
+                  getThumbLabel(values[index] ?? 0, index)
+                }
+              </SliderPrimitive.Value>
+            )}
+          </SliderPrimitive.Thumb>
         ))}
       </SliderPrimitive.Control>
     </SliderPrimitive.Root>

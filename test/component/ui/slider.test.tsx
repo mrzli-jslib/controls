@@ -61,6 +61,83 @@ describe('slider', () => {
           .toHaveProperty('value', '31');
       });
 
+      it('tells the value text of each thumb from getThumbAriaValueText', async () => {
+        const days = ['Mon', 'Tue', 'Wed', 'Thu'];
+        const screen = await render(
+          <Slider
+            defaultValue={[0, 2]}
+            max={3}
+            getThumbAriaLabel={(index) => (index === 0 ? 'From' : 'To')}
+            getThumbAriaValueText={(value, index) => `${index}:${days[value]}`}
+            className='w-48'
+          />,
+        );
+        await expect
+          .element(screen.getByRole('slider', { name: 'From' }))
+          .toHaveAttribute('aria-valuetext', '0:Mon');
+        await expect
+          .element(screen.getByRole('slider', { name: 'To' }))
+          .toHaveAttribute('aria-valuetext', '1:Wed');
+      });
+
+      it('shows no thumb label without getThumbLabel', async () => {
+        const screen = await render(<Slider defaultValue={30} className='w-48' data-testid='s' />);
+        expect(screen.getByTestId('s').element().querySelector('output')).toBeNull();
+      });
+
+      it('shows a thumb label only while the thumb is focused, and follows the value', async () => {
+        const screen = await render(
+          <Slider
+            defaultValue={[20, 60]}
+            getThumbAriaLabel={(index) => (index === 0 ? 'From' : 'To')}
+            getThumbLabel={(value, index) => `${index === 0 ? 'A' : 'B'}${value}`}
+            className='mt-10 w-48'
+          />,
+        );
+        const labelA = screen.getByText('A20');
+        const labelB = screen.getByText('B60');
+        await expect.element(labelA).not.toBeVisible();
+        await expect.element(labelB).not.toBeVisible();
+        await userEvent.tab();
+        await expect.element(labelA).toBeVisible();
+        await expect.element(labelB).not.toBeVisible();
+        await userEvent.keyboard('{ArrowRight}');
+        await expect.element(screen.getByText('A21')).toBeVisible();
+      });
+
+      it('shows a thumb label while the thumb is hovered', async () => {
+        const screen = await render(
+          <Slider
+            defaultValue={30}
+            getThumbAriaLabel={() => 'Volume'}
+            getThumbLabel={(value) => `v${value}`}
+            className='mt-10 w-48'
+            data-testid='s'
+          />,
+        );
+        await expect.element(screen.getByText('v30')).not.toBeVisible();
+        const thumb = screen.getByTestId('s').element().querySelector('[data-slot=slider-thumb]');
+        expect(thumb).not.toBeNull();
+        if (thumb !== null) {
+          await userEvent.hover(thumb);
+        }
+        await expect.element(screen.getByText('v30')).toBeVisible();
+      });
+
+      it('hides the thumb label from assistive technology', async () => {
+        const screen = await render(
+          <Slider defaultValue={30} getThumbLabel={(value) => `v${value}`} className='w-48' />,
+        );
+        expect(screen.getByText('v30').element().getAttribute('aria-hidden')).toBe('true');
+      });
+
+      it('has a track that stands out, and thicker than before', async () => {
+        const screen = await render(<Slider defaultValue={30} className='w-48' data-testid='s' />);
+        const track = screen.getByTestId('s').element().querySelector('[data-slot=slider-track]');
+        expect(track?.className).toContain('bg-muted-foreground/40');
+        expect(track?.getBoundingClientRect().height).toBe(6);
+      });
+
       it('dims while disabled', async () => {
         const screen = await render(
           <Slider defaultValue={30} disabled className='w-48' data-testid='slider' />,

@@ -1356,7 +1356,12 @@ around it. Its value is the `value` of the selected item, of any type.
 
 Base UI's slider: a thumb for a number `value`, or one for each number of an
 array, a range, which the arrow keys and a drag move. `getThumbAriaLabel` names
-the thumbs. It is as wide as its box, or, with `orientation='vertical'`, as tall,
+the thumbs, and `getThumbAriaValueText(value, index)` words each thumb's value
+for assistive technology, such as a date for a range over dates.
+`getThumbLabel(value, index)` shows a label above a thumb while it is hovered,
+dragged or focused, which reaches past the slider's box and which assistive
+technology skips, as it reads the value text. Its track stands out on a dark
+page. It is as wide as its box, or, with `orientation='vertical'`, as tall,
 unless `className` gives it a width or a height, such as `w-48` or `h-48`. A
 vertical slider is at least 160 px tall, also when `className` gives a smaller
 height. It throws when `value` or `defaultValue` is neither a finite number nor
@@ -1368,6 +1373,8 @@ a non-empty array of finite numbers. Its props are `SliderProps`.
   value={range}
   onValueChange={setRange}
   getThumbAriaLabel={(index) => (index === 0 ? 'From' : 'To')}
+  getThumbAriaValueText={(value) => `Day ${value}`}
+  getThumbLabel={(value) => `Day ${value}`}
 />
 ```
 
