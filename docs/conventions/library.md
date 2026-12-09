@@ -70,14 +70,14 @@ it came from. A story file's `title` is `<group>/<control name>`, such as
 as `Inputs/Radio group`, and no two files share a title. A new control goes in the
 group below that fits it, and new controls add no group of their own.
 
-- Actions: button, icon button, button group, toggle, toggle group.
+- Actions: button, icon button, text button, button group, toggle, toggle group.
 - Inputs: input, textarea, native select, select, checkbox, radio group,
-  switch, slider, combobox, date field, calendar, input group, input OTP.
+  switch, slider, combobox, date field, draft field, calendar, input group, input OTP.
 - Forms: label, field, form.
 - Overlays: dialog, alert dialog, sheet, drawer, popover, hover card, tooltip.
 - Menus and navigation: command, dropdown menu, context menu, menubar,
   navigation menu, tabs, breadcrumb, pagination, sidebar.
-- Data display: table, virtual list, card, item, badge, avatar, kbd, heading,
+- Data display: table, sortable head, virtual list, card, item, badge, avatar, kbd, heading,
   empty, chart, carousel.
 - Feedback: alert, progress, skeleton, spinner, toast. Sonner is left out
   for now: its documented API is a module-level global store and it injects
