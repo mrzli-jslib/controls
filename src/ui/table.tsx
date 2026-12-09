@@ -63,8 +63,8 @@ export function Table({ className, containerClassName, ...props }: TableProps): 
 }
 
 // The header sets the color of its heads, so that a sticky one mutes them and a
-// head's own class still wins.
-const HEAD_CLASSES = 'text-foreground [&_tr]:border-b';
+// head's own class still wins, and its rows' lines below.
+const HEADER_CLASSES = 'text-foreground [&_tr]:border-b';
 
 // With `sticky`, the whole header sticks with `sticky top-0`, above the rows'
 // positioned content, such as a checkbox, and on a background that hides the
@@ -74,7 +74,7 @@ const HEAD_CLASSES = 'text-foreground [&_tr]:border-b';
 // the line below it, and a head's for the line below its row, in a selector in
 // :where() so that a head's own class wins. The rows' borders must outrank
 // `TableRow`'s own, so their selector is not in :where().
-const STICKY_HEAD_CLASSES =
+const STICKY_HEADER_CLASSES =
   'sticky top-0 z-10 bg-background text-muted-foreground shadow-[inset_0_-1px_0_var(--border)] [&_tr]:border-b-0 [:where(&_tr:not(:last-child)_th)]:shadow-[inset_0_-1px_0_var(--border)]';
 
 /**
@@ -114,7 +114,7 @@ export function TableHeader({ className, sticky = false, ...props }: TableHeader
   return (
     <thead
       data-slot='table-header'
-      className={cn(sticky ? STICKY_HEAD_CLASSES : HEAD_CLASSES, className)}
+      className={cn(sticky ? STICKY_HEADER_CLASSES : HEADER_CLASSES, className)}
       {...props}
     />
   );
@@ -196,7 +196,9 @@ export function TableRow({ className, ...props }: ComponentProps<'tr'>): ReactNo
 }
 
 /**
- * A heading cell of a `Table`.
+ * A heading cell of a `Table`. It takes its color from the part of the table
+ * it is in: a `TableHeader` sets it, muted when sticky, and elsewhere, such as
+ * a row's head in a `TableBody`, it is the color around the table.
  *
  * @param props The `<th>`'s props.
  * @returns The cell.
