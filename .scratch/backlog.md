@@ -70,3 +70,12 @@ get a mode that shows as many chips as fit on one line of the field, then a
 second mode of `ComboboxChipList`, beside its fixed `limit`, and needs the
 chips measured as the field resizes and as picks change. Open: whether it
 is worth that complexity, and how it behaves while the field has focus.
+
+## 9. A component test that fails now and then
+
+Seen on 2026-12-09: `bun run verify` in `controls` failed on one component
+test while no other run shared the machine, then passed twice. The run's
+output was cut short, so the test is unknown. Next time it fails, record
+the test's name and error here, then find why it is flaky. Story and
+component tests also failed now and then while several `verify` runs
+shared the machine (sheet, drawer, code block and select tests).
