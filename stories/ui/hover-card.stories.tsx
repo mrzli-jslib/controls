@@ -59,7 +59,7 @@ export const Playground: Story = {
 };
 
 // Shown while the pointer rests on the link, or it has the focus.
-export const OnHover: Story = {
+export const ShowsTheCardWhenHovered: Story = {
   render: () => <FruitHoverCard />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole('link', { name: 'Apple' }));
