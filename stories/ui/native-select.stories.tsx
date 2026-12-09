@@ -29,6 +29,7 @@ const meta: Meta<typeof NativeSelect> = {
   },
   argTypes: {
     size: { control: 'inline-radio', options: NATIVE_SELECT_SIZES },
+    value: { control: 'inline-radio', options: ['height', 'weight', 'count'] },
   },
 };
 

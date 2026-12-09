@@ -2,12 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
-import { Switch } from '../../src';
+import { SWITCH_SIZES, Switch } from '../../src';
 
 const meta: Meta<typeof Switch> = {
   title: 'Inputs/Switch',
   component: Switch,
   args: { onCheckedChange: fn() },
+  argTypes: { size: { control: 'inline-radio', options: SWITCH_SIZES } },
   // Named by the label around it, as Base UI documents. The rule does not know
   // that a Switch is a control.
   render: (args) => (

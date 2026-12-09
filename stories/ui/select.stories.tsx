@@ -17,7 +17,11 @@ const meta: Meta<typeof Select<string>> = {
   title: 'Inputs/Select',
   component: Select,
   parameters: { layout: 'fullscreen' },
-  argTypes: { items: { control: false } },
+  argTypes: {
+    items: { control: false },
+    // oxlint-disable-next-line unicorn/no-null
+    value: { control: 'select', options: [null, 'day', 'week', 'month'] },
+  },
 };
 
 export default meta;

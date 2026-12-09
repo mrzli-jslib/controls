@@ -8,6 +8,7 @@ const meta: Meta<typeof RadioGroup<string>> = {
   title: 'Inputs/Radio group',
   component: RadioGroup,
   args: { 'aria-label': 'Size', onValueChange: fn() },
+  argTypes: { value: { control: 'inline-radio', options: ['small', 'large'] } },
   // Named by the label around each, as Base UI documents. The rule does not
   // know that a RadioGroupItem is a control.
   render: (args) => (
