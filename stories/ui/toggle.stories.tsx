@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bold } from 'lucide-react';
-import type { ComponentProps, ReactElement } from 'react';
+import { Fragment, type ComponentProps, type ReactElement } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
@@ -8,7 +8,7 @@ import { TOGGLE_SIZES, TOGGLE_VARIANTS, Toggle } from '../../src';
 
 function renderToggle(args: ComponentProps<typeof Toggle>): ReactElement {
   return (
-    <Toggle {...args} aria-label='Bold'>
+    <Toggle aria-label='Bold' {...args}>
       <Bold />
     </Toggle>
   );
@@ -53,24 +53,23 @@ export const PressedWhenClicked: Story = {
   },
 };
 
-// Every look in every size, a row for each look, each also pressed.
+// Every look in every size, a row for each look, each size also pressed.
 export const AllLooks: Story = {
   render: () => (
     <div className='grid w-fit grid-cols-[auto_repeat(6,auto)] items-center gap-2'>
       {TOGGLE_VARIANTS.map((variant) => (
         <div key={variant} className='contents'>
           <span className='text-xs text-muted-foreground'>{variant}</span>
-          {[false, true].flatMap((pressed) =>
-            TOGGLE_SIZES.map((size) => (
-              <Toggle
-                key={`${String(pressed)}-${size}`}
-                variant={variant}
-                size={size}
-                defaultPressed={pressed}
-                aria-label={`${variant}, ${size}${pressed ? ', pressed' : ''}`}
-              >
-                <Bold />
-              </Toggle>
+          {TOGGLE_SIZES.flatMap((size) =>
+            [false, true].map((pressed) => (
+              <Fragment key={`${size}-${String(pressed)}`}>
+                {renderToggle({
+                  variant,
+                  size,
+                  defaultPressed: pressed,
+                  'aria-label': `${variant}, ${size}${pressed ? ', pressed' : ''}`,
+                })}
+              </Fragment>
             )),
           )}
         </div>

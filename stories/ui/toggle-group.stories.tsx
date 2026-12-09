@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bold, Italic, Underline } from 'lucide-react';
-import type { ComponentProps, ReactElement } from 'react';
+import { Fragment, type ComponentProps, type ReactElement } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn } from 'storybook/test';
 
@@ -83,17 +83,18 @@ export const AllLooks: Story = {
         <div key={variant} className='contents'>
           <span className='text-xs text-muted-foreground'>{variant}</span>
           {[2, 0].flatMap((spacing) =>
-            TOGGLE_SIZES.map((size) =>
-              renderGroup({
-                key: `${spacing}-${size}`,
-                'aria-label': `${variant}, ${size}, spacing ${spacing}`,
-                multiple: true,
-                defaultValue: ['bold'],
-                variant,
-                size,
-                spacing,
-              }),
-            ),
+            TOGGLE_SIZES.map((size) => (
+              <Fragment key={`${spacing}-${size}`}>
+                {renderGroup({
+                  'aria-label': `${variant}, ${size}, spacing ${spacing}`,
+                  multiple: true,
+                  defaultValue: ['bold'],
+                  variant,
+                  size,
+                  spacing,
+                })}
+              </Fragment>
+            )),
           )}
         </div>
       ))}
