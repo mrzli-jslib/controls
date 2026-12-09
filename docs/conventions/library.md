@@ -86,6 +86,35 @@ group below that fits it, and new controls add no group of their own.
   collapsible, accordion, direction.
 - Chat: the chat pieces.
 
+## Playground stories
+
+An interactive control, one a user drags, types in, clicks or picks from, has
+a story named `Playground` as the first export of its story file. The
+Playground is the control as a user meets it, with its settings editable in
+the Controls panel. A pure display, such as badge, separator or skeleton, has
+none.
+
+- In the Playground the control works as it does on a page, and its settings
+  are args that Storybook's Controls panel edits. Where Storybook's inference
+  gives no usable control, the story sets `argTypes`.
+- A value the control holds, including an overlay's or menu's `open`, is an arg
+  passed as the controlled prop. Each change is written back with `useArgs` from
+  `storybook/preview-api`, so the control and the panel show the same value. A
+  control that holds no single value, such as input group, pagination, menubar
+  or toast, gets a Playground of settings only.
+- Storybook's docs do not allow mixing its hooks with React's (`useState`,
+  `useEffect`, `useRef`) in one render function. A story that needs React state
+  moves it into a small inner component, which the render function returns.
+- A state gets its own story when it looks or behaves differently and no `play`
+  story already ends in it: disabled, invalid, vertical, a range value, several
+  items open, a pattern. Looks from a closed set, such as `variant` and `size`,
+  share one story that shows every combination as a grid, not one story each. Values along a scale (`min`, `max`,
+  `step`, a count), label text and placement (`side`, `align`) are left to the
+  Playground.
+- A generic first story that only passes args through becomes the Playground.
+  A story whose `play` checks behavior keeps its test, named for what `play`
+  does, such as `CallsOnClickWhenClicked`, beside a separate Playground.
+
 ## Example data
 
 The library is generic, so its examples use generic data: the stories, the
