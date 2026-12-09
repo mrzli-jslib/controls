@@ -67,8 +67,7 @@ export const Playground: Story = {
 
 // Shown while the pointer rests on the trigger, or it has the focus.
 export const OnHover: Story = {
-  args: { text: 'What the button does' },
-  render: (args) => <HoverMeTooltip {...args} />,
+  render: () => <HoverMeTooltip text='What the button does' />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole('button', { name: 'Hover me' }));
     const content = await screen.findByText('What the button does');

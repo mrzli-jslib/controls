@@ -20,7 +20,7 @@ import {
 import type { SheetContentProps } from '../../src';
 
 // The sheet's props, and the side of the page that its content stands at.
-type SheetArgs = ComponentProps<typeof Sheet> & Pick<SheetContentProps, 'side'>;
+type SheetArgs = ComponentProps<typeof Sheet> & Pick<SheetContentProps, 'side' | 'showCloseButton'>;
 
 const meta: Meta<SheetArgs> = {
   title: 'Overlays/Sheet',
@@ -34,11 +34,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // A sheet of settings, opened from its trigger.
-function SettingsSheet({ side, ...props }: SheetArgs): ReactNode {
+function SettingsSheet({ side, showCloseButton, ...props }: SheetArgs): ReactNode {
   return (
     <Sheet {...props}>
       <SheetTrigger render={<Button variant='outline' className='m-4' />}>Settings</SheetTrigger>
-      <SheetContent side={side}>
+      <SheetContent side={side} showCloseButton={showCloseButton}>
         <SheetHeader>
           <SheetTitle>Settings</SheetTitle>
           <SheetDescription>They apply to every list.</SheetDescription>

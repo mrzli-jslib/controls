@@ -34,12 +34,13 @@ type Story = StoryObj<typeof meta>;
 function DeleteDialog({
   open,
   onOpenChange,
-}: {
+  ...props
+}: Omit<ComponentProps<typeof AlertDialog>, 'open' | 'onOpenChange'> & {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
 }): ReactNode {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog {...props} open={open} onOpenChange={onOpenChange}>
       <AlertDialogTrigger render={<Button variant='destructive' className='m-4' />}>
         Delete the list
       </AlertDialogTrigger>
@@ -77,6 +78,7 @@ function AlertDialogPlayground(args: ComponentProps<typeof AlertDialog>): ReactE
   const [, updateArgs] = useArgs();
   return (
     <DeleteDialog
+      {...args}
       open={args.open ?? false}
       onOpenChange={(open) => {
         updateArgs({ open });
