@@ -1893,6 +1893,32 @@ it. A `TableHead`'s own classes win over the header's. Its props are
 </Table>
 ```
 
+### Sortable head: `SortableHead`, `SORT_DIRECTIONS`
+
+A heading cell of a `Table` that sorts its column: a ghost button, reachable
+with Tab and pressed with Enter or Space, whose text is the head's, followed by
+an arrow that points up for an ascending column and down for a descending one.
+A column that is not sorted keeps the room of the arrow, so that the head does
+not grow when it is sorted, and the cell says its `direction` with
+`aria-sort`. The direction is one of `SORT_DIRECTIONS` (`'none'`,
+`'ascending'` and `'descending'`, typed `SortDirection`). The page holds the
+sort and decides what `onSort` does with it. It works in a `TableHeader` with
+`sticky` too. It throws when `direction` is not one of `SORT_DIRECTIONS`. Its
+props are `SortableHeadProps`, a `TableHead`'s without `onClick` and
+`aria-sort`.
+
+```tsx
+<SortableHead
+  className='text-right'
+  direction={sort.column === 'weight' ? sort.direction : 'none'}
+  onSort={() => {
+    setSort(nextSort(sort, 'weight'));
+  }}
+>
+  Weight
+</SortableHead>
+```
+
 ### Calendar: `Calendar`, `CalendarDayButton`
 
 react-day-picker's `DayPicker`, whose days are `Date`s at the local midnight,

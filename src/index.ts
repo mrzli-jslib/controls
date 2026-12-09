@@ -443,6 +443,8 @@ export {
   useSidebar,
   useToastManager,
 } from './ui';
+export { SORT_DIRECTIONS } from './sort-directions';
+export { SortableHead } from './sortable-head';
 export { TextButton } from './text-button';
 export { VirtualList } from './virtual-list';
 export type { DateFieldProps } from './date';
@@ -614,5 +616,7 @@ export type {
   TraceLineProps,
   TraceStatus,
 } from './ui';
+export type { SortDirection } from './sort-directions';
+export type { SortableHeadProps } from './sortable-head';
 export type { TextButtonProps } from './text-button';
 export type { VirtualListProps } from './virtual-list';
