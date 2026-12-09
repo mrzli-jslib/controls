@@ -25,7 +25,8 @@ function SinglePick() {
 }
 
 interface PlaygroundArgs {
-  readonly selected: Date | undefined;
+  // A timestamp in milliseconds, as Storybook's `date` control writes it.
+  readonly selected: number | undefined;
   readonly captionLayout: 'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years';
   readonly showWeekNumber: boolean;
   readonly showOutsideDays: boolean;
@@ -34,15 +35,18 @@ interface PlaygroundArgs {
 
 // A calendar of single days, as on a page: the selected day is the `selected`
 // arg, which the Controls panel edits and a click writes back.
+// Its args are its own type, not `typeof meta`, because the calendar's props
+// are a union that the untyped meta cannot give.
 export const Playground: StoryObj<PlaygroundArgs> = {
   args: {
-    selected: new Date(2024, 1, 14),
+    selected: new Date(2024, 1, 14).getTime(),
     captionLayout: 'label',
     showWeekNumber: false,
     showOutsideDays: true,
     fixedWeeks: false,
   },
   argTypes: {
+    selected: { control: 'date' },
     captionLayout: {
       control: 'select',
       options: ['label', 'dropdown', 'dropdown-months', 'dropdown-years'],
@@ -60,9 +64,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         fixedWeeks={args.fixedWeeks}
         startMonth={new Date(2023, 2, 1)}
         endMonth={new Date(2024, 5, 1)}
-        selected={args.selected}
+        selected={args.selected === undefined ? undefined : new Date(args.selected)}
         onSelect={(selected) => {
-          updateArgs({ selected });
+          updateArgs({ selected: selected?.getTime() });
         }}
       />
     );
