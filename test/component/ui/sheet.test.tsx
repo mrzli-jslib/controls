@@ -14,7 +14,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '../../../src/ui/sheet';
-import type { SheetSide } from '../../../src/ui/sheet-sides';
+import { SHEET_SIDES, type SheetSide } from '../../../src/ui/sheet-sides';
 import { themeColor } from '../theme-color';
 
 // Vitest's browser page is 414 px wide, narrower than Tailwind's sm
@@ -249,37 +249,91 @@ describe('sheet', () => {
   });
 
   describe('SheetBody()', () => {
-    it('scrolls while the header, the footer and the close button stay in view', async () => {
+    // A sheet with lines that are taller than the window.
+    function LongSheet({
+      side,
+      className,
+      body,
+    }: {
+      readonly side: SheetSide;
+      readonly className?: string;
+      readonly body: boolean;
+    }) {
       const lines = Array.from({ length: 60 }, (_unused, index) => (
         <p key={index}>Line {index + 1}</p>
       ));
-      const screen = await render(
+      return (
         <Sheet open>
-          <SheetContent data-testid='content'>
+          <SheetContent side={side} className={className} data-testid='content'>
             <SheetHeader data-testid='header'>
               <SheetTitle>Settings</SheetTitle>
             </SheetHeader>
-            <SheetBody data-testid='body'>{lines}</SheetBody>
+            {body ? <SheetBody data-testid='body'>{lines}</SheetBody> : lines}
             <SheetFooter data-testid='footer'>
               <Button>Save</Button>
             </SheetFooter>
           </SheetContent>
-        </Sheet>,
+        </Sheet>
       );
+    }
+
+    // The rem in pixels.
+    function rem(): number {
+      return parseFloat(getComputedStyle(document.documentElement).fontSize);
+    }
+
+    // Where each side's sheet stands once it has slid in.
+    const settled = {
+      top: (content: Element) => settledRect(content, 'top', 0),
+      right: (content: Element) => settledRect(content, 'left', window.innerWidth * 0.25),
+      bottom: (content: Element) => settledRect(content, 'top', 2 * rem()),
+      left: (content: Element) => settledRect(content, 'left', 0),
+    } as const satisfies Record<SheetSide, (content: Element) => Promise<DOMRect>>;
+
+    it.each(SHEET_SIDES)(
+      'scrolls at the %s while the header, the footer and the close button stay in view',
+      async (side) => {
+        const screen = await render(<LongSheet side={side} body />);
+        const content = screen.getByTestId('content').element();
+        const body = screen.getByTestId('body').element();
+        await settled[side](content);
+        await expect.poll(() => body.scrollHeight > body.clientHeight).toBe(true);
+        body.scrollTop = 200;
+        expect(body.scrollTop).toBeGreaterThan(0);
+        expect(content.scrollTop).toBe(0);
+        const box = content.getBoundingClientRect();
+        const header = screen.getByTestId('header').element().getBoundingClientRect();
+        const footer = screen.getByTestId('footer').element().getBoundingClientRect();
+        expect(header.top).toBeGreaterThanOrEqual(box.top);
+        expect(footer.bottom).toBeLessThanOrEqual(box.bottom);
+        await expect
+          .element(screen.getByRole('button', { name: 'Close', exact: true }))
+          .toBeVisible();
+      },
+    );
+
+    it('makes a sheet at the top at most as tall as the window less 2 rem', async () => {
+      const screen = await render(<LongSheet side='top' body />);
+      const rect = await settled.top(screen.getByTestId('content').element());
+      expect(rect.height).toBe(window.innerHeight - 2 * rem());
+    });
+
+    it('takes another maximum height for a sheet at the bottom from a class', async () => {
+      const screen = await render(<LongSheet side='bottom' body className='max-h-[300px]' />);
       const content = screen.getByTestId('content').element();
-      const body = screen.getByTestId('body').element();
-      await settledRect(content, 'left', window.innerWidth * 0.25);
-      await expect.poll(() => body.scrollHeight > body.clientHeight).toBe(true);
-      body.scrollTop = 200;
-      expect(body.scrollTop).toBeGreaterThan(0);
+      const rect = await settledRect(content, 'top', window.innerHeight - 300);
+      expect(rect.height).toBe(300);
+    });
+
+    it('lets a sheet without a body scroll as a whole', async () => {
+      const screen = await render(<LongSheet side='bottom' body={false} />);
+      const content = screen.getByTestId('content').element();
+      await settled.bottom(content);
+      await expect.poll(() => content.scrollHeight > content.clientHeight).toBe(true);
+      content.scrollTop = content.scrollHeight;
       const box = content.getBoundingClientRect();
-      const header = screen.getByTestId('header').element().getBoundingClientRect();
       const footer = screen.getByTestId('footer').element().getBoundingClientRect();
-      expect(header.top).toBe(box.top);
-      expect(footer.bottom).toBe(box.bottom);
-      await expect
-        .element(screen.getByRole('button', { name: 'Close', exact: true }))
-        .toBeVisible();
+      expect(footer.bottom).toBeLessThanOrEqual(box.bottom);
     });
   });
 });

@@ -480,9 +480,11 @@ to the page, such as settings. `SheetContent` stands at the side that its
 with a close button unless `showCloseButton` is `false`. At the left or the
 right it is as tall as the page and three quarters as wide, at most 384 px on
 a screen at least 640 px wide; at the top or the bottom it is as wide as the
-page. A `SheetBody` between the header and the footer scrolls when its
-content is taller, so the header, the footer and the close button stay in
-view. `SheetFooter` stands at its end. Its types are `SheetContentProps` and
+page and at most as tall as the page less 2 rem, which a `className` such as
+`max-h-[60vh]` replaces. A `SheetBody` between the header and the footer, at
+any side, takes the room that is left and scrolls when its content is taller,
+so the header, the footer and the close button stay in view; without one, the
+whole sheet scrolls. `SheetFooter` stands at its end. Its types are `SheetContentProps` and
 `SheetSide`.
 
 ```tsx
