@@ -61,3 +61,12 @@ already lets an app's bundler drop what it doesn't use.
 Storybook lists the groups in the order their story files load, since
 `.storybook/preview.ts` sets no `storySort`. Today that order is the files'
 order, not the groups'; once the folders follow the groups, it does.
+
+## 8. Chips that fit the field's width
+
+From the owner on 2026-12-09, to explore. A combobox with `multiple` would
+get a mode that shows as many chips as fit on one line of the field, then a
+"+K" chip, as Ant Design's `maxTagCount: 'responsive'` does. It would be a
+second mode of `ComboboxChipList`, beside its fixed `limit`, and needs the
+chips measured as the field resizes and as picks change. Open: whether it
+is worth that complexity, and how it behaves while the field has focus.
