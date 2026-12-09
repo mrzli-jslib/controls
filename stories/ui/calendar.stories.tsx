@@ -31,6 +31,7 @@ interface PlaygroundArgs {
   readonly showWeekNumber: boolean;
   readonly showOutsideDays: boolean;
   readonly fixedWeeks: boolean;
+  readonly buttonVariant: 'ghost' | 'outline';
 }
 
 // A calendar of single days, as on a page: the selected day is the `selected`
@@ -44,20 +45,23 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     showWeekNumber: false,
     showOutsideDays: true,
     fixedWeeks: false,
+    buttonVariant: 'ghost',
   },
-  // The calendar's props are a union, which Storybook's props reading cannot
-  // follow beyond `buttonVariant`, so the settings it edits are declared here.
+  // Storybook's props reading cannot follow the union, so the settings are
+  // declared here.
   argTypes: {
     selected: { control: 'date', description: 'The selected day, as a timestamp.' },
     captionLayout: {
       control: 'select',
       options: ['label', 'dropdown', 'dropdown-months', 'dropdown-years'],
       description: 'The caption: the month as a label, or dropdowns of the months and years.',
+      table: { defaultValue: { summary: "'label'" } },
     },
     showWeekNumber: { control: 'boolean', description: 'Whether the weeks are numbered.' },
     showOutsideDays: {
       control: 'boolean',
       description: 'Whether the days of the months before and after are shown.',
+      table: { defaultValue: { summary: 'true' } },
     },
     fixedWeeks: {
       control: 'boolean',
@@ -74,6 +78,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         showWeekNumber={args.showWeekNumber}
         showOutsideDays={args.showOutsideDays}
         fixedWeeks={args.fixedWeeks}
+        buttonVariant={args.buttonVariant}
         startMonth={new Date(2023, 2, 1)}
         endMonth={new Date(2024, 5, 1)}
         selected={args.selected === undefined ? undefined : new Date(args.selected)}
