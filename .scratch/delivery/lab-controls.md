@@ -3,7 +3,11 @@
 Sources: the owner's decision of 2026-12-09 on the combobox chip limit
 (item 1), and the trading lab's handoff "fixes and new controls from the
 trading lab", which the owner passed in on 2026-12-09 (items 2 to 5).
-Branch: `lab-controls`. The lab's sources are in
+Branch: `lab-controls`.
+
+Final state: every item integrated and its checks rerun on the branch.
+Story and component tests flaked a few times while several `verify` runs
+shared the machine. The lab's sources are in
 `/home/mrzli/projects/personal/mrzli/trading-lab/libs/fe/controls/src/`.
 
 ## Items
@@ -113,5 +117,7 @@ Branch: `lab-controls`. The lab's sources are in
 - Footprint: `src/ui/dialog.tsx`, `src/ui/alert-dialog.tsx`,
   `src/ui/sheet.tsx`, `src/index.ts`, `README.md`, their stories and tests.
 - Depends on: 1 to 4 (integrated).
-- Status: in progress.
-- Times: started 2026-12-09 14:24.
+- Status: integrated.
+- Commits: 7e45366, 91ff15a, ded9021, 2f4a2fa, dd00d32.
+- Times: started 2026-12-09 14:24, integrated 2026-12-09 14:40; implementer 8 min, Opus fix 7 min.
+- Measurements: implementer sonnet, no restarts; first verify failed (lint, story typing, play). Opus review: 1 major (body inside a wrapper clipped the footer), 3 minor, 2 nits; Opus fixer used the direct-child variant and the `render` form, and capped top and bottom sheets; its Opus review: 1 minor, 1 nit, fixed as suggested. Sheets without a body scroll as a whole (follows from the decision). ~103k + 121k tokens.
