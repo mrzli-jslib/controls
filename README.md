@@ -483,8 +483,10 @@ a screen at least 640 px wide; at the top or the bottom it is as wide as the
 page and at most as tall as the page less 2 rem, which a `className` such as
 `max-h-[60vh]` replaces. A `SheetBody` between the header and the footer, at
 any side, takes the room that is left and scrolls when its content is taller,
-so the header, the footer and the close button stay in view; without one, the
-whole sheet scrolls. `SheetFooter` stands at its end. Its types are `SheetContentProps` and
+so the header, the footer and the close button stay in view; without one, or
+with one inside another element, such as a `<form>`, the whole sheet scrolls.
+For a form, `render={<form onSubmit={save} />}` on `SheetContent` keeps the
+body its child. `SheetFooter` stands at its end. Its types are `SheetContentProps` and
 `SheetSide`.
 
 ```tsx

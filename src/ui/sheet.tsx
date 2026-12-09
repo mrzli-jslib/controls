@@ -103,7 +103,10 @@ export interface SheetContentProps extends StyledProps<SheetPrimitive.Popup.Prop
  * button that closes it, unless `showCloseButton` is `false`. Its content is
  * laid out in a column, such as a `SheetHeader`, a `SheetBody` and a
  * `SheetFooter`. What does not fit scrolls: only the `SheetBody`, which takes
- * the room that is left, or, without one, the whole content.
+ * the room that is left, or, without one, the whole content. A body inside
+ * another element, such as a `<form>`, scrolls with the whole content; for a
+ * form, `render={<form onSubmit={save} />}` renders the content itself as the
+ * `<form>`, so the body stays one of its children.
  *
  * @param props The panel's props.
  * @returns The backdrop and the panel, in a portal.
