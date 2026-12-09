@@ -61,7 +61,8 @@ export interface SliderProps<
  * values as `getThumbAriaValueText` words them, and may show a label above them
  * from `getThumbLabel`. It is as wide as its box, or, when vertical, as tall,
  * unless `className` gives it a width or a height. A vertical slider is at
- * least 160 px tall, also when `className` gives a smaller height.
+ * least 160 px tall, also when `className` gives a smaller height. A press a few
+ * pixels off the track moves the nearest thumb, as a press on the track does.
  *
  * @template TValue The slider's value's type, a number or an array of numbers.
  * @param props The slider's props: Base UI's slider root's, such as `value`,

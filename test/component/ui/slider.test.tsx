@@ -212,6 +212,15 @@ describe('slider', () => {
         expect(vertical.height).toBe(208);
       });
 
+      it('is 18 px wide when vertical and only as wide as its track and padding', async () => {
+        const screen = await render(
+          <div className='flex h-52'>
+            <Slider defaultValue={30} orientation='vertical' data-testid='slider' />
+          </div>,
+        );
+        expect(screen.getByTestId('slider').element().getBoundingClientRect().width).toBe(18);
+      });
+
       it('is at least 160 px tall when vertical, also with a smaller height', async () => {
         const screen = await render(
           <>

@@ -1445,10 +1445,11 @@ page. It is as wide as its box, or, with `orientation='vertical'`, as tall,
 unless `className` gives it a width or a height, such as `w-48` or `h-48`. A
 vertical slider is at least 160 px tall, also when `className` gives a smaller
 height. A press a few pixels above or below a horizontal track, or beside a
-vertical one, moves the nearest thumb there, as a press on the track does. The
-padding adds to a horizontal slider's height or a vertical one's width, and the
-look is unchanged. It throws when `value` or `defaultValue` is neither a finite
-number nor a non-empty array of finite numbers. Its props are `SliderProps`.
+vertical one, moves the nearest thumb there, as a press on the track does. This
+makes a horizontal slider 12 px taller, and a vertical one 12 px wider when it
+is only as wide as its track, such as in a flex row. The look is unchanged. It
+throws when `value` or `defaultValue` is neither a finite number nor a
+non-empty array of finite numbers. Its props are `SliderProps`.
 
 ```tsx
 <Slider
