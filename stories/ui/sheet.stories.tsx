@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
   Button,
   Input,
   Label,
+  SHEET_SIDES,
   Sheet,
   SheetClose,
   SheetContent,
@@ -14,23 +17,28 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '../../src';
+import type { SheetContentProps } from '../../src';
 
-const meta: Meta<typeof Sheet> = {
+// The sheet's props, and the side of the page that its content stands at.
+type SheetArgs = ComponentProps<typeof Sheet> & Pick<SheetContentProps, 'side'>;
+
+const meta: Meta<SheetArgs> = {
   title: 'Overlays/Sheet',
   component: Sheet,
   parameters: { layout: 'fullscreen' },
+  argTypes: { side: { control: 'select', options: SHEET_SIDES } },
 };
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// Opened from its trigger, at the right, and closed by its Cancel button.
-export const WithTrigger: Story = {
-  render: () => (
-    <Sheet>
+// A sheet of settings, opened from its trigger.
+function SettingsSheet({ side, ...props }: SheetArgs): ReactNode {
+  return (
+    <Sheet {...props}>
       <SheetTrigger render={<Button variant='outline' className='m-4' />}>Settings</SheetTrigger>
-      <SheetContent>
+      <SheetContent side={side}>
         <SheetHeader>
           <SheetTitle>Settings</SheetTitle>
           <SheetDescription>They apply to every list.</SheetDescription>
@@ -45,7 +53,31 @@ export const WithTrigger: Story = {
         </SheetFooter>
       </SheetContent>
     </Sheet>
-  ),
+  );
+}
+
+// Writes each change of `open` back to the args, so that the panel shows it.
+function SheetPlayground(args: SheetArgs): ReactElement {
+  const [, updateArgs] = useArgs();
+  return (
+    <SettingsSheet
+      {...args}
+      onOpenChange={(open) => {
+        updateArgs({ open });
+      }}
+    />
+  );
+}
+
+// Starts closed. The trigger and the Open control in the panel both open it.
+export const Playground: Story = {
+  args: { open: false, side: 'right' },
+  render: SheetPlayground,
+};
+
+// Opened from its trigger, at the right, and closed by its Cancel button.
+export const OpensFromTriggerAndClosesOnCancel: Story = {
+  render: () => <SettingsSheet />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
     const sheet = await screen.findByRole('dialog', { name: 'Settings' });
@@ -58,35 +90,4 @@ export const WithTrigger: Story = {
       await expect(screen.queryByRole('dialog')).toBeNull();
     });
   },
-};
-
-// Open from the start, at the left, without the close button in its corner.
-export const OpenAtLeft: Story = {
-  render: () => (
-    <Sheet defaultOpen>
-      <SheetContent side='left' showCloseButton={false}>
-        <SheetHeader>
-          <SheetTitle>Lists</SheetTitle>
-          <SheetDescription>The lists of fruits.</SheetDescription>
-        </SheetHeader>
-        <SheetFooter>
-          <SheetClose render={<Button variant='outline' />}>Close</SheetClose>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
-  ),
-};
-
-// Open from the start, at the bottom, as tall as its content.
-export const OpenAtBottom: Story = {
-  render: () => (
-    <Sheet defaultOpen>
-      <SheetContent side='bottom'>
-        <SheetHeader>
-          <SheetTitle>Filters</SheetTitle>
-          <SheetDescription>Shown in the list.</SheetDescription>
-        </SheetHeader>
-      </SheetContent>
-    </Sheet>
-  ),
 };

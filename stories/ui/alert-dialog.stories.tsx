@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -29,10 +31,15 @@ type Story = StoryObj<typeof meta>;
 
 // A dialog whose action deletes the list and closes it, as its caller keeps
 // whether it is open.
-function DeleteDialog() {
-  const [open, setOpen] = useState(false);
+function DeleteDialog({
+  open,
+  onOpenChange,
+}: {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+}): ReactNode {
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogTrigger render={<Button variant='destructive' className='m-4' />}>
         Delete the list
       </AlertDialogTrigger>
@@ -45,7 +52,12 @@ function DeleteDialog() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant='destructive' onClick={() => setOpen(false)}>
+          <AlertDialogAction
+            variant='destructive'
+            onClick={() => {
+              onOpenChange(false);
+            }}
+          >
             Delete
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -54,9 +66,34 @@ function DeleteDialog() {
   );
 }
 
+// Keeps whether the dialog is open in its own state.
+function StatefulDeleteDialog(): ReactNode {
+  const [open, setOpen] = useState(false);
+  return <DeleteDialog open={open} onOpenChange={setOpen} />;
+}
+
+// Keeps whether the dialog is open in the args, so that the panel shows it.
+function AlertDialogPlayground(args: ComponentProps<typeof AlertDialog>): ReactElement {
+  const [, updateArgs] = useArgs();
+  return (
+    <DeleteDialog
+      open={args.open ?? false}
+      onOpenChange={(open) => {
+        updateArgs({ open });
+      }}
+    />
+  );
+}
+
+// Starts closed. The trigger and the Open control in the panel both open it.
+export const Playground: Story = {
+  args: { open: false },
+  render: AlertDialogPlayground,
+};
+
 // Opened from its trigger, and closed by its action.
-export const WithTrigger: Story = {
-  render: () => <DeleteDialog />,
+export const OpensFromTriggerAndClosesOnDelete: Story = {
+  render: () => <StatefulDeleteDialog />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Delete the list' }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete the list?' });
