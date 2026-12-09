@@ -82,6 +82,75 @@ describe('table', () => {
       expect(head.tagName).toBe('THEAD');
       expect(head.textContent).toBe('FruitAmount');
     });
+
+    it('leaves its heads in place unless it is sticky', async () => {
+      const screen = await render(<Amounts />);
+      const head = screen.getByRole('cell', { name: 'Fruit' }).element();
+      expect(getComputedStyle(head).position).toBe('static');
+      expect(getComputedStyle(head).boxShadow).toBe('none');
+    });
+
+    it('when sticky, mutes its heads and sticks them at the top with their line as a shadow', async () => {
+      const screen = await render(
+        <Table aria-label='Sticky'>
+          <TableHeader sticky>
+            <TableRow>
+              <TableHead>Fruit</TableHead>
+            </TableRow>
+          </TableHeader>
+        </Table>,
+      );
+      const head = screen.getByRole('cell', { name: 'Fruit' }).element();
+      const style = getComputedStyle(head);
+      expect(style.position).toBe('sticky');
+      expect(style.top).toBe('0px');
+      expect(style.backgroundColor).not.toBe(TRANSPARENT);
+      expect(style.boxShadow).not.toBe('none');
+      expect(style.color).not.toBe(getComputedStyle(document.body).color);
+    });
+
+    it('when sticky, keeps its heads at the top of the box while the rows scroll', async () => {
+      const screen = await render(
+        <Table containerClassName='max-h-20' aria-label='Scrolling'>
+          <TableHeader sticky>
+            <TableRow>
+              <TableHead>Fruit</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from({ length: 20 }, (_item, index) => (
+              <TableRow key={index}>
+                <TableCell>Row {index}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>,
+      );
+      const head = screen.getByRole('cell', { name: 'Fruit' }).element();
+      const box = screen.getByRole('table', { name: 'Scrolling' }).element().parentElement;
+      if (box === null) {
+        throw new Error('no box around the table');
+      }
+      const top = head.getBoundingClientRect().top;
+      box.scrollTop = 100;
+      expect(box.scrollTop).toBe(100);
+      expect(head.getBoundingClientRect().top).toBe(top);
+    });
+
+    it('keeps the classes of the caller', async () => {
+      const screen = await render(
+        <Table aria-label='Classes'>
+          <TableHeader sticky className='uppercase'>
+            <TableRow>
+              <TableHead>Fruit</TableHead>
+            </TableRow>
+          </TableHeader>
+        </Table>,
+      );
+      const head = screen.getByRole('rowgroup').element();
+      expect(head.className).toContain('uppercase');
+      expect(getComputedStyle(head).textTransform).toBe('uppercase');
+    });
   });
 
   describe('TableBody()', () => {

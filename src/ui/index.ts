@@ -584,7 +584,7 @@ export type {
 export type { SliderProps } from './slider';
 export type { SwitchProps } from './switch';
 export type { SwitchSize } from './switch-sizes';
-export type { TableProps } from './table';
+export type { TableHeaderProps, TableProps } from './table';
 export type { TabsListProps } from './tabs';
 export type {
   TabsListVariant,

@@ -16,8 +16,8 @@ import { cn } from '../cn';
 export interface TableProps extends ComponentProps<'table'> {
   /**
    * The classes of the box around the table, which scrolls a table wider than
-   * it. With a height, such as `max-h-64`, it also scrolls the rows, and a head
-   * with `sticky top-0` stays on top. `overflow-visible` leaves the scrolling to
+   * it. With a height, such as `max-h-64`, it also scrolls the rows, and a
+   * `TableHeader` with `sticky` stays on top. `overflow-visible` leaves the scrolling to
    * a box outside it.
    */
   readonly containerClassName?: string;
@@ -62,21 +62,58 @@ export function Table({ className, containerClassName, ...props }: TableProps): 
   );
 }
 
+// With `sticky`, a head cell sticks with `sticky top-0` and a background that
+// hides the rows under it. Its line below cannot be the row's border: a table's
+// borders are collapsed into one grid that scrolls with the rows, so the line
+// goes away while the cell stays. It is an inset shadow on the cell instead.
+const STICKY_HEAD_CLASSES =
+  '[&_th]:sticky [&_th]:top-0 [&_th]:bg-background [&_th]:text-muted-foreground [&_th]:shadow-[inset_0_-1px_0_var(--border)]';
+
 /**
- * The head of a `Table`: its rows of `TableHead`s, with a line under them.
+ * The props of `TableHeader`: the `<thead>`'s, and whether its heads stick.
  *
- * @param props The `<thead>`'s props.
+ * @example
+ * const props: TableHeaderProps = { sticky: true };
+ */
+export interface TableHeaderProps extends ComponentProps<'thead'> {
+  /**
+   * Whether the heads stay on top while the rows scroll under them, muted, with
+   * their line below, which stays with them. They stick to the top of the
+   * nearest box that scrolls, so the `Table`'s box needs a height, such as
+   * `containerClassName='max-h-64'`, or `overflow-visible` there leaves the
+   * scrolling to a box around it. Its classes apply to every `th` in the
+   * header and win over a class on a head cell, and every head sticks at the
+   * top, so it suits a header of one row: the heads of a second row would
+   * stick over the first.
+   */
+  readonly sticky?: boolean;
+}
+
+/**
+ * The head of a `Table`: its rows of `TableHead`s, with a line under them. With
+ * `sticky`, the heads stay on top while the rows scroll, which suits a header
+ * of one row.
+ *
+ * @param props The `<thead>`'s props, and `sticky`.
  * @returns The head.
  *
  * @example
- * <TableHeader>
- *   <TableRow>
- *     <TableHead>Fruit</TableHead>
- *   </TableRow>
- * </TableHeader>
+ * <Table containerClassName='max-h-64'>
+ *   <TableHeader sticky>
+ *     <TableRow>
+ *       <TableHead>Fruit</TableHead>
+ *     </TableRow>
+ *   </TableHeader>
+ * </Table>
  */
-export function TableHeader({ className, ...props }: ComponentProps<'thead'>): ReactNode {
-  return <thead data-slot='table-header' className={cn('[&_tr]:border-b', className)} {...props} />;
+export function TableHeader({ className, sticky = false, ...props }: TableHeaderProps): ReactNode {
+  return (
+    <thead
+      data-slot='table-header'
+      className={cn('[&_tr]:border-b', sticky && STICKY_HEAD_CLASSES, className)}
+      {...props}
+    />
+  );
 }
 
 /**

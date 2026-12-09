@@ -591,6 +591,7 @@ export type {
   SliderProps,
   SwitchProps,
   SwitchSize,
+  TableHeaderProps,
   TableProps,
   TabsListProps,
   TabsListVariant,

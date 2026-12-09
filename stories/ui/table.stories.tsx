@@ -88,10 +88,10 @@ export const StickyHead: Story = {
   render: () => (
     <div className='w-fit border border-border'>
       <Table className='w-auto' containerClassName='max-h-40'>
-        <TableHeader>
+        <TableHeader sticky>
           <TableRow>
-            <TableHead className='sticky top-0 bg-background'>Day</TableHead>
-            <TableHead className='sticky top-0 bg-background text-right'>Visitors</TableHead>
+            <TableHead>Day</TableHead>
+            <TableHead className='text-right'>Visitors</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
