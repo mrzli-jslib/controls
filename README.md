@@ -1811,11 +1811,10 @@ numbers pick the choices. The buttons' props are `QuestionnaireActionProps`.
 A table of compact rows, in a box that scrolls it when it is wider. A row with
 `data-state='selected'` has the muted background. `containerClassName` styles
 the box, such as with a height, so that it also scrolls the rows. With
-`sticky`, a `TableHeader` keeps its heads on top while the rows scroll, muted,
-with their line below drawn as an inset shadow so that it stays with them. It
-suits a header of one row: its classes apply to every `th`, so the heads of a
-second row would stick over the first. Its props are `TableProps` and
-`TableHeaderProps`.
+`sticky`, a `TableHeader` stays on top while the rows scroll, with all its
+rows, muted, and with its lines drawn as inset shadows so that they stay with
+it. A `TableHead`'s own classes win over the header's. Its props are
+`TableProps` and `TableHeaderProps`.
 
 ```tsx
 <Table containerClassName='max-h-64'>

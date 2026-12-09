@@ -17,8 +17,8 @@ export interface TableProps extends ComponentProps<'table'> {
   /**
    * The classes of the box around the table, which scrolls a table wider than
    * it. With a height, such as `max-h-64`, it also scrolls the rows, and a
-   * `TableHeader` with `sticky` stays on top. `overflow-visible` leaves the scrolling to
-   * a box outside it.
+   * `TableHeader` with `sticky` stays on top. `overflow-visible` leaves the
+   * scrolling to a box outside it.
    */
   readonly containerClassName?: string;
 }
@@ -62,37 +62,41 @@ export function Table({ className, containerClassName, ...props }: TableProps): 
   );
 }
 
-// With `sticky`, a head cell sticks with `sticky top-0` and a background that
-// hides the rows under it. Its line below cannot be the row's border: a table's
-// borders are collapsed into one grid that scrolls with the rows, so the line
-// goes away while the cell stays. It is an inset shadow on the cell instead.
+// The header sets the color of its heads, so that a sticky one mutes them and a
+// head's own class still wins.
+const HEAD_CLASSES = 'text-foreground [&_tr]:border-b';
+
+// With `sticky`, the whole header sticks with `sticky top-0`, above the rows'
+// positioned content, such as a checkbox, and on a background that hides the
+// rows under it. Its lines cannot be the rows' borders: a table's borders are
+// collapsed into one grid that scrolls with the rows, so a line would go away
+// while the header stays. They are inset shadows instead: the header's own for
+// the line below it, and a head's for the line below its row, in a selector in
+// :where() so that a head's own class wins. The rows' borders must outrank
+// `TableRow`'s own, so their selector is not in :where().
 const STICKY_HEAD_CLASSES =
-  '[&_th]:sticky [&_th]:top-0 [&_th]:bg-background [&_th]:text-muted-foreground [&_th]:shadow-[inset_0_-1px_0_var(--border)]';
+  'sticky top-0 z-10 bg-background text-muted-foreground shadow-[inset_0_-1px_0_var(--border)] [&_tr]:border-b-0 [:where(&_tr:not(:last-child)_th)]:shadow-[inset_0_-1px_0_var(--border)]';
 
 /**
- * The props of `TableHeader`: the `<thead>`'s, and whether its heads stick.
+ * The props of `TableHeader`: the `<thead>`'s, and whether it sticks.
  *
  * @example
  * const props: TableHeaderProps = { sticky: true };
  */
 export interface TableHeaderProps extends ComponentProps<'thead'> {
   /**
-   * Whether the heads stay on top while the rows scroll under them, muted, with
-   * their line below, which stays with them. They stick to the top of the
-   * nearest box that scrolls, so the `Table`'s box needs a height, such as
-   * `containerClassName='max-h-64'`, or `overflow-visible` there leaves the
-   * scrolling to a box around it. Its classes apply to every `th` in the
-   * header and win over a class on a head cell, and every head sticks at the
-   * top, so it suits a header of one row: the heads of a second row would
-   * stick over the first.
+   * Whether the header stays on top while the rows scroll under it, with all
+   * its rows, muted, and with its line below, which stays with it. It sticks to
+   * the top of the nearest box that scrolls, so the `Table`'s box needs a
+   * height, such as `containerClassName='max-h-64'`, or `overflow-visible`
+   * there leaves the scrolling to a box around it.
    */
   readonly sticky?: boolean;
 }
 
 /**
  * The head of a `Table`: its rows of `TableHead`s, with a line under them. With
- * `sticky`, the heads stay on top while the rows scroll, which suits a header
- * of one row.
+ * `sticky`, it stays on top while the rows scroll.
  *
  * @param props The `<thead>`'s props, and `sticky`.
  * @returns The head.
@@ -110,7 +114,7 @@ export function TableHeader({ className, sticky = false, ...props }: TableHeader
   return (
     <thead
       data-slot='table-header'
-      className={cn('[&_tr]:border-b', sticky && STICKY_HEAD_CLASSES, className)}
+      className={cn(sticky ? STICKY_HEAD_CLASSES : HEAD_CLASSES, className)}
       {...props}
     />
   );
@@ -205,7 +209,7 @@ export function TableHead({ className, ...props }: ComponentProps<'th'>): ReactN
     <th
       data-slot='table-head'
       className={cn(
-        'h-7 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
+        'h-7 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}
