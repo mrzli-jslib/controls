@@ -53,20 +53,23 @@ export const TurnsOnWhenClicked: Story = {
   },
 };
 
-// The switch in every size, off and on.
+// The switch in every size, a row for each size, off and on.
 export const AllLooks: Story = {
-  render: (args) => (
-    <div className='grid w-fit grid-cols-[repeat(2,auto)] items-center gap-x-4 gap-y-2'>
-      {SWITCH_SIZES.flatMap((size) =>
-        [false, true].map((checked) => (
-          <Fragment key={`${size}-${String(checked)}`}>
-            {renderSwitch(
-              { ...args, size, defaultChecked: checked },
-              `${size}, ${checked ? 'on' : 'off'}`,
-            )}
-          </Fragment>
-        )),
-      )}
+  render: () => (
+    <div className='grid w-fit grid-cols-[auto_repeat(2,auto)] items-center gap-x-4 gap-y-2'>
+      {SWITCH_SIZES.map((size) => (
+        <div key={size} className='contents'>
+          <span className='text-xs text-muted-foreground'>{size}</span>
+          {[false, true].map((checked) => (
+            <Fragment key={String(checked)}>
+              {renderSwitch(
+                { size, defaultChecked: checked },
+                `${size}, ${checked ? 'on' : 'off'}`,
+              )}
+            </Fragment>
+          ))}
+        </div>
+      ))}
     </div>
   ),
 };

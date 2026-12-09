@@ -9,24 +9,22 @@ import {
   NativeSelectOption,
 } from '../../src';
 
+const MEASURE_OPTIONS = [
+  <NativeSelectOption key='height' value='height'>
+    Height
+  </NativeSelectOption>,
+  <NativeSelectOption key='weight' value='weight'>
+    Weight
+  </NativeSelectOption>,
+  <NativeSelectOption key='count' value='count'>
+    Total count
+  </NativeSelectOption>,
+];
+
 const meta: Meta<typeof NativeSelect> = {
   title: 'Inputs/Native select',
   component: NativeSelect,
-  args: {
-    'aria-label': 'Measure',
-    onChange: fn(),
-    children: [
-      <NativeSelectOption key='height' value='height'>
-        Height
-      </NativeSelectOption>,
-      <NativeSelectOption key='weight' value='weight'>
-        Weight
-      </NativeSelectOption>,
-      <NativeSelectOption key='count' value='count'>
-        Total count
-      </NativeSelectOption>,
-    ],
-  },
+  args: { 'aria-label': 'Measure', onChange: fn(), children: MEASURE_OPTIONS },
   argTypes: {
     size: { control: 'inline-radio', options: NATIVE_SELECT_SIZES },
     value: { control: 'inline-radio', options: ['height', 'weight', 'count'] },
@@ -55,17 +53,14 @@ export const Playground: Story = {
 
 // The select in every size.
 export const AllLooks: Story = {
-  render: (args) => (
+  render: () => (
     <div className='grid w-fit grid-cols-[auto_auto] items-center gap-2'>
       {NATIVE_SELECT_SIZES.map((size) => (
         <div key={size} className='contents'>
           <span className='text-xs text-muted-foreground'>{size}</span>
-          <NativeSelect
-            {...args}
-            size={size}
-            defaultValue='weight'
-            aria-label={`Measure, ${size}`}
-          />
+          <NativeSelect size={size} defaultValue='weight' aria-label={`Measure, ${size}`}>
+            {MEASURE_OPTIONS}
+          </NativeSelect>
         </div>
       ))}
     </div>
