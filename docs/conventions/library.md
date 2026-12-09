@@ -96,8 +96,11 @@ display, such as badge, separator or skeleton, has none.
   are args that Storybook's Controls panel edits. Where Storybook's inference
   gives no usable control, the story sets `argTypes`.
 - A value the control holds, including an overlay's or menu's `open`, is an arg
-  passed as the controlled prop. Each change is written back with `useArgs` from
-  `storybook/preview-api`, so the control and the panel show the same value. A
+  passed as the controlled prop. Each change is written back with
+  `useWriteBack` from `stories/playground.ts`, so the control and the panel show
+  the same value. A story that writes several args at once uses `useArgs` from
+  `storybook/preview-api` itself. The `side` and `align` controls of a popup
+  take their options from `POPUP_SIDES` and `POPUP_ALIGNS` there. A
   control that holds no single value, such as input group, pagination, menubar
   or toast, gets a Playground of settings only.
 - Storybook's docs do not allow mixing its hooks with React's (`useState`,

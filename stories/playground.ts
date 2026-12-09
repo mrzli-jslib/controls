@@ -1,24 +1,30 @@
 import { useArgs } from 'storybook/preview-api';
 
+import type { PopoverContentProps } from '../src';
+
 /**
  * The sides of its trigger that a popup (a popover, hover card or tooltip) can
  * show at, for the `options` of a `side` control. Base UI's positioner takes
  * these.
  */
-export const POPUP_SIDES = [
+export const POPUP_SIDES: readonly NonNullable<PopoverContentProps['side']>[] = [
   'top',
   'right',
   'bottom',
   'left',
   'inline-start',
   'inline-end',
-] as const;
+];
 
 /**
  * How a popup lines up along its side of the trigger, for the `options` of an
  * `align` control.
  */
-export const POPUP_ALIGNS = ['start', 'center', 'end'] as const;
+export const POPUP_ALIGNS: readonly NonNullable<PopoverContentProps['align']>[] = [
+  'start',
+  'center',
+  'end',
+];
 
 /**
  * Makes a change handler out of a Playground arg's name: the handler writes
