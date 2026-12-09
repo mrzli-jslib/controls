@@ -3,7 +3,14 @@ import type { ComponentProps } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../src';
+import {
+  TABS_LIST_VARIANTS,
+  TABS_ORIENTATIONS,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '../../src';
 import type { TabsListVariant } from '../../src';
 
 // The list's look and the disabled tab are props of the parts, not of the
@@ -41,8 +48,8 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { value: 'chart', variant: 'default', orientation: 'horizontal', disabledTable: false },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['default', 'line'] },
-    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    variant: { control: 'inline-radio', options: TABS_LIST_VARIANTS },
+    orientation: { control: 'inline-radio', options: TABS_ORIENTATIONS },
   },
   render: function Render({ variant, disabledTable, ...args }) {
     const [, updateArgs] = useArgs();

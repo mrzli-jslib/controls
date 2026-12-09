@@ -3,6 +3,9 @@ import { Ellipsis, FileText, House, ImageIcon, Plus, Settings } from 'lucide-rea
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
+  SIDEBAR_COLLAPSIBLES,
+  SIDEBAR_SIDES,
+  SIDEBAR_VARIANTS,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -127,9 +130,9 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { side: 'left', variant: 'sidebar', collapsible: 'offcanvas' },
   argTypes: {
-    side: { control: 'inline-radio', options: ['left', 'right'] },
-    variant: { control: 'inline-radio', options: ['sidebar', 'floating', 'inset'] },
-    collapsible: { control: 'inline-radio', options: ['offcanvas', 'icon', 'none'] },
+    side: { control: 'inline-radio', options: SIDEBAR_SIDES },
+    variant: { control: 'inline-radio', options: SIDEBAR_VARIANTS },
+    collapsible: { control: 'inline-radio', options: SIDEBAR_COLLAPSIBLES },
   },
 };
 
@@ -168,6 +171,7 @@ export const CollapsedToIconsByItsTrigger: Story = {
 // page, with a ring and a shadow. Inset is on the sidebar's color, beside the
 // page that floats on it.
 export const Variants: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 820 } } },
   render: () => (
     <div className='flex flex-col gap-4'>
       {(['floating', 'inset'] as const).map((variant) => (
