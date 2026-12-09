@@ -17,11 +17,9 @@ import type { InputOTPProps } from '../../src';
 // stories use, rather than input-otp's render function.
 type CodeArgs = Extract<InputOTPProps, { readonly children: ReactNode }>;
 
-const meta: Meta<CodeArgs> = {
-  title: 'Inputs/Input OTP',
-  component: InputOTP,
-  args: { maxLength: 6, pattern: REGEXP_ONLY_DIGITS, 'aria-label': 'Code', children: undefined },
-  render: (args) => (
+// A field of six slots in two groups of three.
+function SixSlots(args: CodeArgs) {
+  return (
     <InputOTP {...args}>
       <InputOTPGroup>
         <InputOTPSlot index={0} />
@@ -35,7 +33,14 @@ const meta: Meta<CodeArgs> = {
         <InputOTPSlot index={5} />
       </InputOTPGroup>
     </InputOTP>
-  ),
+  );
+}
+
+const meta: Meta<CodeArgs> = {
+  title: 'Inputs/Input OTP',
+  component: InputOTP,
+  args: { maxLength: 6, pattern: REGEXP_ONLY_DIGITS, 'aria-label': 'Code', children: undefined },
+  render: (args) => <SixSlots {...args} />,
 };
 
 export default meta;
@@ -49,24 +54,12 @@ export const Playground: Story = {
   render: function Render(args) {
     const [, updateArgs] = useArgs();
     return (
-      <InputOTP
+      <SixSlots
         {...args}
         onChange={(value) => {
           updateArgs({ value });
         }}
-      >
-        <InputOTPGroup>
-          <InputOTPSlot index={0} />
-          <InputOTPSlot index={1} />
-          <InputOTPSlot index={2} />
-        </InputOTPGroup>
-        <InputOTPSeparator />
-        <InputOTPGroup>
-          <InputOTPSlot index={3} />
-          <InputOTPSlot index={4} />
-          <InputOTPSlot index={5} />
-        </InputOTPGroup>
-      </InputOTP>
+      />
     );
   },
 };
