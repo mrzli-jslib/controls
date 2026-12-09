@@ -5,6 +5,9 @@ export { FadingScroll } from './fading-scroll';
 export { Heading } from './heading';
 export { IconButton } from './icon-button';
 export { ICON_BUTTON_SIZES } from './icon-button-sizes';
+export { SORT_DIRECTIONS } from './sort-directions';
+export { SortableHead } from './sortable-head';
+export { TextButton } from './text-button';
 export {
   Accordion,
   AccordionContent,
@@ -443,9 +446,6 @@ export {
   useSidebar,
   useToastManager,
 } from './ui';
-export { SORT_DIRECTIONS } from './sort-directions';
-export { SortableHead } from './sortable-head';
-export { TextButton } from './text-button';
 export { VirtualList } from './virtual-list';
 export type { DateFieldProps } from './date';
 export type { DraftFieldProps } from './draft-field';
@@ -453,6 +453,9 @@ export type { FadingScrollProps } from './fading-scroll';
 export type { HeadingProps } from './heading';
 export type { IconButtonProps } from './icon-button';
 export type { IconButtonSize } from './icon-button-sizes';
+export type { SortDirection } from './sort-directions';
+export type { SortableHeadProps } from './sortable-head';
+export type { TextButtonProps } from './text-button';
 export type {
   AlertDialogCancelProps,
   AlertDialogContentProps,
@@ -616,7 +619,4 @@ export type {
   TraceLineProps,
   TraceStatus,
 } from './ui';
-export type { SortDirection } from './sort-directions';
-export type { SortableHeadProps } from './sortable-head';
-export type { TextButtonProps } from './text-button';
 export type { VirtualListProps } from './virtual-list';
