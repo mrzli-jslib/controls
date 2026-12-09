@@ -25,10 +25,10 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   render: (args) => (
     <InputGroup {...args}>
-      <InputGroupInput aria-label='Address' placeholder='example.com' />
       <InputGroupAddon>
         <InputGroupText>https://</InputGroupText>
       </InputGroupAddon>
+      <InputGroupInput aria-label='Address' placeholder='example.com' />
       <InputGroupAddon align='inline-end'>
         <InputGroupButton size='icon-xs' aria-label='Copy'>
           <Copy />
