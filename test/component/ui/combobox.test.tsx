@@ -212,6 +212,46 @@ function Picked({ values, limit, moreLabel }: PickedProps) {
   );
 }
 
+// A combobox of picked fruits whose popup, while no fruit matches, has a
+// button that closes it, so the popup leaves the page with the focus in it.
+function ClosingPopup() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Combobox
+      items={FRUITS}
+      multiple
+      defaultValue={['Apple', 'Banana', 'Cherry']}
+      open={open}
+      onOpenChange={setOpen}
+    >
+      <ComboboxChips className='w-64'>
+        <ComboboxChipList limit={1}>
+          {(value) => <ComboboxChip>{value}</ComboboxChip>}
+        </ComboboxChipList>
+        <ComboboxChipsInput placeholder='Add a fruit' />
+      </ComboboxChips>
+      <ComboboxContent>
+        <ComboboxEmpty>
+          <Button
+            onClick={() => {
+              setOpen(false);
+            }}
+          >
+            Close
+          </Button>
+        </ComboboxEmpty>
+        <ComboboxList>
+          {(fruit: string) => (
+            <ComboboxItem key={fruit} value={fruit}>
+              {fruit}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
 // The texts of the chips in the page.
 function chipTexts(): string[] {
   return [...document.querySelectorAll('[data-slot="combobox-chip"]')].map(
@@ -910,6 +950,91 @@ describe('combobox', () => {
       await screen.getByRole('button', { name: 'Remove Apple' }).click();
       await expect.element(screen.getByText('Apple')).not.toBeInTheDocument();
       expect(slot('combobox-chip')).toBe(banana);
+    });
+
+    it('collapses once the focus leaves through the popup', async () => {
+      const screen = await render(
+        <>
+          {/* Above the field, so that the popup below it doesn't cover it. */}
+          <div data-testid='outside' className='h-8 w-8' />
+          <Combobox items={FRUITS} multiple defaultValue={['Apple', 'Banana', 'Cherry']}>
+            <ComboboxChips className='w-64'>
+              <ComboboxChipList limit={1}>
+                {(value) => <ComboboxChip>{value}</ComboboxChip>}
+              </ComboboxChipList>
+              <ComboboxChipsInput placeholder='Add a fruit' />
+            </ComboboxChips>
+            <ComboboxContent>
+              <ComboboxEmpty>
+                <Button>Add it</Button>
+              </ComboboxEmpty>
+              <ComboboxList>
+                {(fruit: string) => (
+                  <ComboboxItem key={fruit} value={fruit}>
+                    {fruit}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </>,
+      );
+      await userEvent.fill(screen.getByPlaceholder('Add a fruit'), 'zz');
+      await screen.getByRole('button', { name: 'Add it' }).click();
+      await expect.element(screen.getByRole('button', { name: 'Add it' })).toHaveFocus();
+      await expect.poll(chipTexts).toStrictEqual(['Apple', 'Banana', 'Cherry']);
+      // A press outside, on an element that takes no focus, leaves the focus
+      // nowhere.
+      await screen.getByTestId('outside').click();
+      await expect.poll(chipTexts).toStrictEqual(['Apple']);
+    });
+
+    it('collapses once the popup closes with the focus in it', async () => {
+      const screen = await render(<ClosingPopup />);
+      await userEvent.fill(screen.getByPlaceholder('Add a fruit'), 'zz');
+      await screen.getByRole('button', { name: 'Close' }).click();
+      await expect.element(screen.getByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+      await expect.poll(chipTexts).toStrictEqual(['Apple']);
+    });
+
+    it.each([
+      ['with the popup open', ''],
+      ['after Escape closes the popup', '{Escape}'],
+    ])('collapses once Tab moves the focus on, %s', async (_description, keys) => {
+      const screen = await render(
+        <>
+          <Picked values={['Apple', 'Banana', 'Cherry']} limit={1} />
+          <Button>Next</Button>
+        </>,
+      );
+      await screen.getByPlaceholder('Add a fruit').click();
+      await expect.poll(chipTexts).toStrictEqual(['Apple', 'Banana', 'Cherry']);
+      await userEvent.keyboard(`${keys}{Tab}`);
+      await expect.poll(() => document.activeElement?.textContent).toBe('Next');
+      await expect.poll(chipTexts).toStrictEqual(['Apple']);
+    });
+
+    it('keeps the chip of an object by itemToStringValue, for a new but equal object', async () => {
+      const items = GROUPS[0]?.items ?? [];
+      const field = (value: readonly Entry[]) => (
+        <Combobox
+          items={items}
+          multiple
+          value={[...value]}
+          itemToStringValue={(entry: Entry) => entry.value}
+        >
+          <ComboboxChips>
+            <ComboboxChipList>
+              {(entry: Entry) => <ComboboxChip>{entry.label}</ComboboxChip>}
+            </ComboboxChipList>
+          </ComboboxChips>
+        </Combobox>
+      );
+      const screen = await render(field(items));
+      const apple = slot('combobox-chip');
+      await screen.rerender(field(items.map((entry) => ({ ...entry }))));
+      expect(chipTexts()).toStrictEqual(['Apple', 'Cherry']);
+      expect(slot('combobox-chip')).toBe(apple);
     });
 
     it('keeps the chip of an object that stays picked, by its identity', async () => {

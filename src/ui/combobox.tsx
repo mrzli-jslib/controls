@@ -3,8 +3,10 @@ import { formatValue } from '@mrzli-jslib/inspect';
 import { Check, ChevronDown, X } from 'lucide-react';
 import {
   createContext,
+  type FocusEvent,
   Fragment,
   type ReactNode,
+  type RefCallback,
   type RefObject,
   useCallback,
   useContext,
@@ -43,12 +45,24 @@ const SetFieldBoxContext = createContext<SetFieldBox | undefined>(undefined);
 // The box of a combobox's field, which ComboboxContent stands against.
 const FieldBoxContext = createContext<HTMLElement | undefined>(undefined);
 
-// The ref of a Combobox's popup, which ComboboxContent gives its popup to.
-const PopupRefContext = createContext<RefObject<HTMLDivElement | null> | undefined>(undefined);
+// Whether the focus is in the box of a combobox's ComboboxChips or in the
+// combobox's popup, which ComboboxChipList shows every chip for while it is,
+// and how the box and the popup report the focus.
+interface FieldFocus {
+  readonly focused: boolean;
+  // The handlers of the box's and the popup's focus events.
+  readonly onFocus: () => void;
+  readonly onBlur: (event: FocusEvent) => void;
+  // The callback ref of the popup.
+  readonly popupRef: RefCallback<HTMLElement>;
+}
 
-// Whether the focus is in a ComboboxChips, its input or one of its chips,
-// which ComboboxChipList shows every chip for.
-const ChipsFocusedContext = createContext(false);
+// The FieldFocus of a Combobox, or none outside one.
+const FieldFocusContext = createContext<FieldFocus | undefined>(undefined);
+
+// The combobox's itemToStringValue, which ComboboxChipList keys a picked
+// object by, or none when the combobox has none.
+const ItemToStringValueContext = createContext<((value: object) => string) | undefined>(undefined);
 
 // The ref of a ComboboxChips that ComboboxChipsInput gives its input to, so
 // that a press elsewhere in the box focuses the input.
@@ -116,28 +130,96 @@ export function Combobox<TValue, TMultiple extends boolean | undefined = false, 
   // Base UI's positioner as its anchor, as Base UI documents, so that the
   // popup stands against the whole field.
   const [fieldBox, setFieldBox] = useState<HTMLElement | undefined>(undefined);
-  // The popup, which ComboboxContent gives it, so that ComboboxChips counts
-  // the focus in it as the field's.
-  const popupRef = useRef<HTMLDivElement | null>(null);
+  const fieldFocus = useFieldFocus(fieldBox);
+  const { itemToStringValue } = props;
+  const objectToStringValue = useMemo(
+    () =>
+      itemToStringValue === undefined
+        ? undefined
+        : (value: object): string =>
+            // A picked object is one of the combobox's values, which Base UI
+            // hands its Value's child untyped.
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+            itemToStringValue(value as TValue),
+    [itemToStringValue],
+  );
   return (
     <SetFieldBoxContext value={setFieldBox}>
       <FieldBoxContext value={fieldBox}>
-        <PopupRefContext value={popupRef}>
-          <ComboboxPrimitive.Root
-            {...props}
-            filter={filter === undefined ? contains : filter}
-            onValueChange={(next, eventDetails) => {
-              onValueChange?.(next, eventDetails);
-              // A change that the caller cancels leaves the value as it is, as Base
-              // UI documents for its change events.
-              if (!eventDetails.isCanceled) {
-                setOwnValue(next);
-              }
-            }}
-          />
-        </PopupRefContext>
+        <FieldFocusContext value={fieldFocus}>
+          <ItemToStringValueContext value={objectToStringValue}>
+            <ComboboxPrimitive.Root
+              {...props}
+              filter={filter === undefined ? contains : filter}
+              onValueChange={(next, eventDetails) => {
+                onValueChange?.(next, eventDetails);
+                // A change that the caller cancels leaves the value as it is, as Base
+                // UI documents for its change events.
+                if (!eventDetails.isCanceled) {
+                  setOwnValue(next);
+                }
+              }}
+            />
+          </ItemToStringValueContext>
+        </FieldFocusContext>
       </FieldBoxContext>
     </SetFieldBoxContext>
+  );
+}
+
+// Tracks whether the focus is in the field's box or in the popup. React's
+// focus events bubble, and a blur whose relatedTarget, the element that gets
+// the focus, is in neither leaves them, as React documents for focus that
+// enters and leaves a parent. The popup is in a portal, outside the box, so it
+// reports its own focus events. A popup can leave the page with the focus in
+// it, which then moves to the document's body, and React documents no blur
+// event for that, so when React calls the popup's callback ref with null, a
+// microtask after the commit checks where the focus went.
+function useFieldFocus(fieldBox: HTMLElement | undefined): FieldFocus {
+  const [focused, setFocused] = useState(false);
+  const popup = useRef<HTMLElement | null>(null);
+  const onFocus = useCallback(() => {
+    setFocused(true);
+  }, []);
+  const onBlur = useCallback(
+    (event: FocusEvent) => {
+      if (!isIn(fieldBox, event.relatedTarget) && !isIn(popup.current, event.relatedTarget)) {
+        setFocused(false);
+      }
+    },
+    [fieldBox],
+  );
+  const popupRef = useCallback(
+    (element: HTMLElement | null) => {
+      const previous = popup.current;
+      popup.current = element;
+      if (element === null && previous !== null) {
+        const { ownerDocument } = previous;
+        // After React's commit, a popup that left the page has left the focus
+        // on the body, while a changed ref has the popup back in popup.
+        queueMicrotask(() => {
+          const active = ownerDocument.activeElement;
+          if (!isIn(fieldBox, active) && !isIn(popup.current, active)) {
+            setFocused(false);
+          }
+        });
+      }
+    },
+    [fieldBox],
+  );
+  return useMemo(
+    () => ({ focused, onFocus, onBlur, popupRef }),
+    [focused, onFocus, onBlur, popupRef],
+  );
+}
+
+// Whether target is container or inside it.
+function isIn(container: HTMLElement | null | undefined, target: EventTarget | null): boolean {
+  return (
+    container !== null &&
+    container !== undefined &&
+    target instanceof Node &&
+    container.contains(target)
   );
 }
 
@@ -325,11 +407,15 @@ export function ComboboxContent({
   alignOffset = 0,
   anchor,
   ref,
+  onFocus,
+  onBlur,
   ...props
 }: ComboboxContentProps): ReactNode {
   const fieldBox = useContext(FieldBoxContext);
-  // The combobox's ref gets the popup, and the caller's ref gets it too.
-  const comboboxPopupRef = useContext(PopupRefContext);
+  // The popup reports its focus to the combobox, through its ref and its focus
+  // events, and the caller's ref and handlers get them too.
+  const fieldFocus = useContext(FieldFocusContext);
+  const comboboxPopupRef = fieldFocus?.popupRef;
   const popupRef = useMemo(
     () => mergeRefs<HTMLDivElement>([comboboxPopupRef, ref]),
     [comboboxPopupRef, ref],
@@ -347,6 +433,14 @@ export function ComboboxContent({
         <SetFieldBoxContext value={undefined}>
           <ComboboxPrimitive.Popup
             ref={popupRef}
+            onFocus={(event) => {
+              onFocus?.(event);
+              fieldFocus?.onFocus();
+            }}
+            onBlur={(event) => {
+              onBlur?.(event);
+              fieldFocus?.onBlur(event);
+            }}
             data-slot='combobox-content'
             className={cn(
               'group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-7 *:data-[slot=input-group]:border-none *:data-[slot=input-group]:bg-input/20 *:data-[slot=input-group]:shadow-none dark:bg-popover',
@@ -577,9 +671,8 @@ export function ComboboxChips({
   onMouseDown,
   ...props
 }: StyledProps<ComboboxPrimitive.Chips.Props>): ReactNode {
-  const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const popupRef = useContext(PopupRefContext);
+  const fieldFocus = useContext(FieldFocusContext);
   const setFieldBox = useContext(SetFieldBoxContext);
   // The box is the field's, which the popup stands against, and the caller's
   // ref gets it too.
@@ -594,49 +687,36 @@ export function ComboboxChips({
     [setFieldBox, ref],
   );
   return (
-    <ChipsFocusedContext value={focused}>
-      <ChipsInputRefContext value={inputRef}>
-        <ComboboxPrimitive.Chips
-          ref={boxRef}
-          data-slot='combobox-chips'
-          className={cn(
-            'flex min-h-7 flex-wrap items-center gap-1 rounded-md border border-input bg-input/20 bg-clip-padding px-2 py-0.5 text-xs/relaxed transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-2 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 has-data-[slot=combobox-chip-more]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40',
-            className,
-          )}
-          onFocus={(event) => {
-            onFocus?.(event);
-            setFocused(true);
-          }}
-          // React's focus events bubble, and the focus stays in the box while
-          // the element that gets it is inside it, as React documents for
-          // focus that enters and leaves a parent. The focus in the
-          // combobox's popup, such as after a press on its empty text, counts
-          // as the field's, so that the chips don't collapse while it passes
-          // through the popup.
-          onBlur={(event) => {
-            onBlur?.(event);
-            const next = event.relatedTarget;
-            const popup = popupRef?.current;
-            if (
-              !event.currentTarget.contains(next) &&
-              !(popup !== null && popup !== undefined && popup.contains(next))
-            ) {
-              setFocused(false);
-            }
-          }}
-          onMouseDown={(event) => {
-            onMouseDown?.(event);
-            if (!pressesFocusable(event.currentTarget, event.target)) {
-              // The press would move the focus out of the box, so the input
-              // takes it instead.
-              event.preventDefault();
-              inputRef.current?.focus();
-            }
-          }}
-          {...props}
-        />
-      </ChipsInputRefContext>
-    </ChipsFocusedContext>
+    <ChipsInputRefContext value={inputRef}>
+      <ComboboxPrimitive.Chips
+        ref={boxRef}
+        data-slot='combobox-chips'
+        className={cn(
+          'flex min-h-7 flex-wrap items-center gap-1 rounded-md border border-input bg-input/20 bg-clip-padding px-2 py-0.5 text-xs/relaxed transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-2 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 has-data-[slot=combobox-chip-more]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40',
+          className,
+        )}
+        // The box reports its focus to the combobox, which also counts the
+        // focus in its popup as the field's.
+        onFocus={(event) => {
+          onFocus?.(event);
+          fieldFocus?.onFocus();
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          fieldFocus?.onBlur(event);
+        }}
+        onMouseDown={(event) => {
+          onMouseDown?.(event);
+          if (!pressesFocusable(event.currentTarget, event.target)) {
+            // The press would move the focus out of the box, so the input
+            // takes it instead.
+            event.preventDefault();
+            inputRef.current?.focus();
+          }
+        }}
+        {...props}
+      />
+    </ChipsInputRefContext>
   );
 }
 
@@ -750,8 +830,12 @@ export interface ComboboxChipListProps<TValue> {
  * in the chips' look, stands for 2 more, named by `moreLabel`, while the focus
  * is outside the field. While the field has the focus, such as after a press in
  * it, every chip shows, so that each can be seen and removed. The field is the
- * `ComboboxChips` it is in, which tells it where the focus is, with the
- * combobox's popup.
+ * `ComboboxChips` it is in, with the combobox's popup.
+ *
+ * A chip keeps its element while its value stays picked. A picked object is
+ * known by the combobox's `itemToStringValue` when it has one, and otherwise by
+ * its identity, so a caller that passes new objects equal to the picked ones
+ * gives the combobox an `itemToStringValue`.
  *
  * @template TValue The type of a picked value, `string` unless the child's
  * parameter says another, such as an object of the combobox's items.
@@ -774,14 +858,20 @@ export function ComboboxChipList<TValue = string>({
       `'limit' must be undefined or a non-negative integer, got ${formatValue(limit)}`,
     );
   }
-  const focused = useContext(ChipsFocusedContext);
+  const focused = useContext(FieldFocusContext)?.focused ?? false;
+  const itemToStringValue = useContext(ItemToStringValueContext);
   const [objectKeys] = useState(() => new ObjectKeys());
   return (
     <ComboboxPrimitive.Value>
       {(values: readonly TValue[]) => {
         const shown = focused || limit === undefined ? values : values.slice(0, limit);
         const hidden = values.length - shown.length;
-        const keys = chipKeys(shown, objectKeys);
+        const keys = chipKeys(
+          shown,
+          itemToStringValue === undefined
+            ? (value): string => objectKeys.keyOf(value)
+            : (value): string => `item:${itemToStringValue(value)}`,
+        );
         return (
           <>
             {shown.map((value, index) => (
@@ -823,14 +913,14 @@ class ObjectKeys {
   }
 }
 
-// A key for each value: a primitive's type and text, or an object's key in
-// objectKeys, with a count after a value that came before.
-function chipKeys(values: readonly unknown[], objectKeys: ObjectKeys): string[] {
+// A key for each value: a primitive's type and text, or an object's key from
+// objectKey, with a count after a value that came before.
+function chipKeys(values: readonly unknown[], objectKey: (value: object) => string): string[] {
   const seen = new Map<string, number>();
   return values.map((value) => {
     const key =
       (typeof value === 'object' && value !== null) || typeof value === 'function'
-        ? objectKeys.keyOf(value)
+        ? objectKey(value)
         : `${typeof value}:${String(value)}`;
     const count = seen.get(key) ?? 0;
     seen.set(key, count + 1);

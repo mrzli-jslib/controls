@@ -665,7 +665,11 @@ each picked item, without a `key`, and a chip's remove button is named by
 chips and a chip such as `+2` for the others while the field has no focus,
 and every chip while it has. `moreLabel` names that chip for assistive
 technology, `2 more` by default. The child's parameter is a `string` unless
-it states another type, such as an object of the items. The props of the parts
+it states another type, such as an object of the items. A chip keeps its
+element while its value stays picked: a picked object is known by the
+combobox's `itemToStringValue` when it has one, and otherwise by its identity,
+so a combobox whose caller passes new objects equal to the picked ones takes
+an `itemToStringValue`. The props of the parts
 are `ComboboxInputProps`, `ComboboxContentProps`, `ComboboxChipListProps` and
 `ComboboxChipProps`.
 
