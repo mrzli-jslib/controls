@@ -7,14 +7,16 @@ import { expect, fn, screen } from 'storybook/test';
 import { DateField, type DateFieldProps, parseDayOrUndefined } from '../../src';
 
 const DAY = Temporal.PlainDate.from('2024-02-14');
+const MIN = Temporal.PlainDate.from('2023-03-15');
+const MAX = Temporal.PlainDate.from('2024-06-20');
 
 const meta: Meta<typeof DateField> = {
   title: 'Inputs/Date field',
   component: DateField,
   args: {
     text: DAY.toString(),
-    min: Temporal.PlainDate.from('2023-03-15'),
-    max: Temporal.PlainDate.from('2024-06-20'),
+    min: MIN,
+    max: MAX,
     title: 'Go to a date',
     onTextChange: fn(),
     onCommit: fn(),
@@ -40,16 +42,23 @@ interface Page {
   readonly text: string;
 }
 
+// A change to a page: each field it has replaces the page's, and a day it
+// sets is always a day.
+interface PageChange {
+  readonly value?: Temporal.PlainDate;
+  readonly text?: string;
+}
+
 // What a page changes when the field commits its text: a day sets the day,
 // and other text is kept beside it, so nothing changes.
-function pageOnCommit(text: string): Partial<Page> {
+function pageOnCommit(text: string): PageChange {
   const day = parseDayOrUndefined(text.trim());
   return day === undefined ? {} : { value: day };
 }
 
 // What a page changes when a day is picked in the calendar: the day and its
 // text.
-function pageOnPick(day: Temporal.PlainDate): Partial<Page> {
+function pageOnPick(day: Temporal.PlainDate): PageChange {
   return { value: day, text: day.toString() };
 }
 
@@ -66,15 +75,15 @@ function Typing(args: DateFieldProps) {
       value={page.value}
       text={page.text}
       onTextChange={(text) => {
-        setPage({ ...page, text });
+        setPage((current) => ({ ...current, text }));
         args.onTextChange(text);
       }}
       onCommit={() => {
-        setPage({ ...page, ...pageOnCommit(page.text) });
+        setPage((current) => ({ ...current, ...pageOnCommit(current.text) }));
         args.onCommit();
       }}
       onPick={(day) => {
-        setPage({ ...page, ...pageOnPick(day) });
+        setPage((current) => ({ ...current, ...pageOnPick(day) }));
         args.onPick(day);
       }}
     />
@@ -90,7 +99,7 @@ interface PlaygroundArgs extends Omit<DateFieldProps, 'value' | 'min' | 'max'> {
 }
 
 // The args that a page's change writes back, its day as text.
-function playgroundArgsOf(change: Partial<Page>): Partial<PlaygroundArgs> {
+function playgroundArgsOf(change: PageChange): Partial<PlaygroundArgs> {
   const { value, text } = change;
   return {
     ...(value === undefined ? {} : { value: value.toString() }),
@@ -103,7 +112,7 @@ function playgroundArgsOf(change: Partial<Page>): Partial<PlaygroundArgs> {
 // an empty one, is no day picked. Its args are its own type, not
 // `typeof meta`, because its days are text.
 export const Playground: StoryObj<PlaygroundArgs> = {
-  args: { value: DAY.toString(), min: '2023-03-15', max: '2024-06-20' },
+  args: { value: DAY.toString(), min: MIN.toString(), max: MAX.toString() },
   argTypes: {
     value: { control: 'text' },
     min: { control: 'text' },
