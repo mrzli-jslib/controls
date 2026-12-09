@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
 
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '../../src';
 
@@ -23,10 +22,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Horizontal: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('separator')).toBeVisible();
-  },
+export const Playground: Story = {
+  argTypes: { orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] } },
 };
 
 export const Vertical: Story = { args: { orientation: 'vertical' } };

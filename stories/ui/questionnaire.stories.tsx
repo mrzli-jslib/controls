@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactNode, useState } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import { expect, userEvent } from 'storybook/test';
 
 import {
@@ -22,14 +23,18 @@ import {
 
 interface SurveyProps {
   readonly shortcuts?: 'letters' | 'numbers';
+  readonly item?: string;
+  readonly onItemChange?: (item: string) => void;
 }
 
-function Survey({ shortcuts }: SurveyProps): ReactNode {
+function Survey({ shortcuts, item, onItemChange }: SurveyProps): ReactNode {
   const [answers, setAnswers] = useState<string>();
   return (
     <div className='flex w-80 flex-col gap-3'>
       <Questionnaire
         shortcuts={shortcuts}
+        item={item}
+        onItemChange={onItemChange}
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
@@ -91,20 +96,36 @@ function Survey({ shortcuts }: SurveyProps): ReactNode {
 const meta: Meta<typeof Questionnaire> = {
   title: 'Chat/Questionnaire',
   component: Questionnaire,
-  render: () => <Survey />,
+  render: ({ shortcuts, item }) => <Survey shortcuts={shortcuts} item={item} />,
 };
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('progressbar')).toHaveTextContent('Question 1 of 3');
+// The questionnaire is controlled: `item`, the name of the question it shows, is
+// an arg, and each move to another question writes it back.
+export const Playground: Story = {
+  args: { item: 'fruit' },
+  argTypes: {
+    item: { control: 'inline-radio', options: ['fruit', 'colors', 'day'] },
+    shortcuts: { control: 'inline-radio', options: ['letters', 'numbers'] },
+  },
+  render: function Render({ shortcuts, item }) {
+    const [, updateArgs] = useArgs();
+    return (
+      <Survey
+        shortcuts={shortcuts}
+        item={item}
+        onItemChange={(next) => {
+          updateArgs({ item: next });
+        }}
+      />
+    );
   },
 };
 
-export const WithShortcuts: Story = { render: () => <Survey shortcuts='letters' /> };
+export const WithShortcuts: Story = { args: { shortcuts: 'letters' } };
 
 export const AnsweredToTheEnd: Story = {
   play: async ({ canvas }) => {

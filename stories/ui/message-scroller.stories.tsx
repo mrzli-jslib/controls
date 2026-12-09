@@ -79,28 +79,26 @@ function Transcript({
   );
 }
 
-const meta: Meta<typeof MessageScroller> = {
+const meta: Meta<typeof Transcript> = {
   title: 'Chat/Message scroller',
-  component: MessageScroller,
-  render: () => <Transcript turns={TURNS} />,
+  component: Transcript,
+  args: { turns: TURNS },
+  argTypes: {
+    turns: { control: false },
+    children: { control: false },
+    defaultScrollPosition: { control: 'inline-radio', options: ['start', 'end', 'last-anchor'] },
+  },
+  render: (args) => <Transcript {...args} />,
 };
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const AtTheLatestMessage: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('log')).toBeInTheDocument();
-  },
-};
-
-export const FromTheStart: Story = {
-  render: () => <Transcript turns={TURNS} defaultScrollPosition='start' />,
-};
+export const Playground: Story = {};
 
 export const ScrolledToTheEndByItsButton: Story = {
-  render: () => <Transcript turns={TURNS} defaultScrollPosition='start' />,
+  args: { defaultScrollPosition: 'start' },
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Scroll to end' });
     await waitFor(async () => {

@@ -28,6 +28,18 @@ function SaveButton() {
   );
 }
 
+// The Toaster's settings: how many toasts show at once, and how long each stays
+// (0 keeps it until it is closed). Save shows one through the Toaster around it.
+export const Playground: Story = {
+  args: { limit: 3, timeout: 5000 },
+  argTypes: { children: { control: false }, toastManager: { control: false } },
+  render: (args) => (
+    <Toaster {...args}>
+      <SaveButton />
+    </Toaster>
+  ),
+};
+
 export const ShowsAToastWhenClicked: Story = {
   render: () => (
     <Toaster>

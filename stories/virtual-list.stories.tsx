@@ -33,14 +33,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// A list of 100,000 rows: only those on screen are drawn.
-export const Huge: Story = {};
+// A list of 100,000 rows to start with: only those on screen are drawn.
+export const Playground: Story = { argTypes: { renderRow: { control: false } } };
 
 // A row selected far down: the list opens with it in view.
 export const Selected: Story = { args: { selected: 4000 } };
-
-// A list that fits its box.
-export const Short: Story = { args: { count: 4 } };
 
 // The selected row in a look of its own.
 export const OwnRowLook: Story = {
