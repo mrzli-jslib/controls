@@ -1999,7 +1999,7 @@ one of `ICON_BUTTON_SIZES` (`'icon'`, `'icon-xs'`, `'icon-sm'` and
 
 A `<button type='button'>` that reads as the text around it, such as a name in
 a table cell that shows its details: it takes the text's font and color, the
-pointer on hover, and an underline while hovered. It is never a form's submit
+pointer on hover, and an underline while hovered, both only while it is enabled. It is never a form's submit
 button. Its props are `TextButtonProps`, a `<button>`'s without `type`.
 
 ```tsx

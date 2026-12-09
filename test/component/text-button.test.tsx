@@ -33,11 +33,18 @@ describe('text-button', () => {
         .toHaveStyle({ textDecorationLine: 'underline', cursor: 'pointer' });
     });
 
+    it('shows no pointer or underline while it is disabled', async () => {
+      const screen = await render(<TextButton disabled>Apple</TextButton>);
+      const button = screen.getByRole('button', { name: 'Apple' });
+      await button.hover({ force: true });
+      await expect.element(button).toHaveStyle({ textDecorationLine: 'none', cursor: 'default' });
+    });
+
     it("keeps the caller's class beside its own", async () => {
       const screen = await render(<TextButton className='font-semibold'>Apple</TextButton>);
       await expect
         .element(screen.getByRole('button', { name: 'Apple' }))
-        .toHaveClass('cursor-pointer', 'font-semibold');
+        .toHaveClass('enabled:cursor-pointer', 'font-semibold');
     });
   });
 });

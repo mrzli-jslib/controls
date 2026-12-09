@@ -28,6 +28,8 @@ export const CallsOnClickWhenClicked: Story = {
   },
 };
 
+export const Disabled: Story = { args: { disabled: true } };
+
 // In the text of a sentence, as a name is in a table cell.
 export const InText: Story = {
   render: (args) => (

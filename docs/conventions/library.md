@@ -72,13 +72,14 @@ group below that fits it, and new controls add no group of their own.
 
 - Actions: button, icon button, text button, button group, toggle, toggle group.
 - Inputs: input, textarea, native select, select, checkbox, radio group,
-  switch, slider, combobox, date field, draft field, calendar, input group, input OTP.
+  switch, slider, combobox, date field, draft field, calendar, input group,
+  input OTP.
 - Forms: label, field, form.
 - Overlays: dialog, alert dialog, sheet, drawer, popover, hover card, tooltip.
 - Menus and navigation: command, dropdown menu, context menu, menubar,
   navigation menu, tabs, breadcrumb, pagination, sidebar.
-- Data display: table, sortable head, virtual list, card, item, badge, avatar, kbd, heading,
-  empty, chart, carousel.
+- Data display: table, sortable head, virtual list, card, item, badge, avatar,
+  kbd, heading, empty, chart, carousel.
 - Feedback: alert, progress, skeleton, spinner, toast. Sonner is left out
   for now: its documented API is a module-level global store and it injects
   its CSS at runtime, and the library's Base UI toast covers what it does.

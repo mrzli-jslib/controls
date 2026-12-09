@@ -14,7 +14,7 @@ export type TextButtonProps = Omit<ComponentProps<'button'>, 'type'>;
 /**
  * A button that reads as the text around it, such as a name in a table cell
  * that shows its details: it takes the text's font and color, the pointer on
- * hover, and an underline while hovered. It is never a form's submit button.
+ * hover, and an underline while hovered, both only while it is enabled. It is never a form's submit button.
  *
  * @param props The `<button>`'s props.
  * @returns The button.
@@ -24,6 +24,10 @@ export type TextButtonProps = Omit<ComponentProps<'button'>, 'type'>;
  */
 export function TextButton({ className, ...props }: TextButtonProps): ReactNode {
   return (
-    <button type='button' className={cn('cursor-pointer hover:underline', className)} {...props} />
+    <button
+      type='button'
+      className={cn('enabled:cursor-pointer enabled:hover:underline', className)}
+      {...props}
+    />
   );
 }
