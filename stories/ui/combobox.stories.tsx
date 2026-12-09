@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import { expect, screen, waitFor } from 'storybook/test';
 
 import {
@@ -45,9 +46,42 @@ function FrameworkList() {
   );
 }
 
-// A field that offers the frameworks: typing filters them, a click or Enter on
-// the highlighted one picks it, and the button at its end opens the list.
-export const Basic: Story = {
+// Base UI's controlled combobox holds no pick as `null`, not `undefined`.
+// oxlint-disable-next-line unicorn/no-null
+const NO_PICK = null;
+
+// A field that offers the frameworks, as on a page: the picked framework is
+// the `value` arg, which the Controls panel edits and a pick writes back.
+export const Playground: Story = {
+  args: { items: FRAMEWORKS, value: NO_PICK, disabled: false },
+  argTypes: {
+    items: { control: false },
+    value: { control: 'select', options: [NO_PICK, ...FRAMEWORKS] },
+  },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <div className='m-4'>
+        <Combobox
+          {...args}
+          onValueChange={(value) => {
+            updateArgs({ value });
+          }}
+        >
+          <ComboboxInput placeholder='Pick a framework' showClear className='w-48' />
+          <ComboboxContent>
+            <ComboboxEmpty>No framework found.</ComboboxEmpty>
+            <FrameworkList />
+          </ComboboxContent>
+        </Combobox>
+      </div>
+    );
+  },
+};
+
+// Typing filters the frameworks, and the button at the field's end opens the
+// list. The popup is left showing the match.
+export const FiltersWhenTyped: Story = {
   render: () => (
     <div className='m-4'>
       <Combobox items={FRAMEWORKS}>
@@ -100,6 +134,21 @@ export const Empty: Story = {
     <div className='m-4'>
       <Combobox items={FRAMEWORKS} defaultOpen defaultInputValue='Angular'>
         <ComboboxInput placeholder='Pick a framework' className='w-48' />
+        <ComboboxContent>
+          <ComboboxEmpty>No framework found.</ComboboxEmpty>
+          <FrameworkList />
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  ),
+};
+
+// A field marked invalid, with a red border.
+export const Invalid: Story = {
+  render: () => (
+    <div className='m-4'>
+      <Combobox items={FRAMEWORKS}>
+        <ComboboxInput placeholder='Pick a framework' aria-invalid className='w-48' />
         <ComboboxContent>
           <ComboboxEmpty>No framework found.</ComboboxEmpty>
           <FrameworkList />

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import { expect, userEvent } from 'storybook/test';
 
 import {
@@ -41,7 +42,34 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Empty: Story = {};
+// A code field as on a page: the typed code is the `value` arg, which the
+// Controls panel edits and typing writes back.
+export const Playground: Story = {
+  args: { value: '' },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <InputOTP
+        {...args}
+        onChange={(value) => {
+          updateArgs({ value });
+        }}
+      >
+        <InputOTPGroup>
+          <InputOTPSlot index={0} />
+          <InputOTPSlot index={1} />
+          <InputOTPSlot index={2} />
+        </InputOTPGroup>
+        <InputOTPSeparator />
+        <InputOTPGroup>
+          <InputOTPSlot index={3} />
+          <InputOTPSlot index={4} />
+          <InputOTPSlot index={5} />
+        </InputOTPGroup>
+      </InputOTP>
+    );
+  },
+};
 
 export const FilledWhenTyped: Story = {
   play: async ({ canvas }) => {

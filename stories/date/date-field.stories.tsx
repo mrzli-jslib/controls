@@ -1,6 +1,7 @@
 import { Temporal } from '@js-temporal/polyfill';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import { expect, fn, screen } from 'storybook/test';
 
 import { DateField, type DateFieldProps, parseDayOrUndefined } from '../../src';
@@ -20,6 +21,11 @@ const meta: Meta<typeof DateField> = {
     onCancel: fn(),
     onPick: fn(),
   },
+  argTypes: {
+    value: { control: false },
+    min: { control: false },
+    max: { control: false },
+  },
   render: (args) => <Typing {...args} />,
 };
 
@@ -30,7 +36,9 @@ type Story = StoryObj<typeof meta>;
 // The day and the text kept as a page keeps them: typing changes the text, a
 // commit of a day or a day picked in the calendar sets the day, a commit of
 // other text keeps that text, and Esc puts the day's text back through
-// `onTextChange`, so the page does nothing for it.
+// `onTextChange`, so the page does nothing for it. It keeps them in React
+// state, which the stories with a `play` need, as Vitest does not write
+// Storybook's args back.
 function Typing(args: DateFieldProps) {
   const [value, setValue] = useState(args.value);
   const [text, setText] = useState(args.text);
@@ -59,7 +67,34 @@ function Typing(args: DateFieldProps) {
   );
 }
 
-export const Default: Story = { args: { value: DAY } };
+// The same page, keeping the day and the text in the args, which the Controls
+// panel edits and every change writes back.
+export const Playground: Story = {
+  args: { value: DAY },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <DateField
+        {...args}
+        onTextChange={(next) => {
+          updateArgs({ text: next });
+          args.onTextChange(next);
+        }}
+        onCommit={() => {
+          const day = parseDayOrUndefined(args.text.trim());
+          if (day !== undefined) {
+            updateArgs({ value: day });
+          }
+          args.onCommit();
+        }}
+        onPick={(day) => {
+          updateArgs({ value: day, text: day.toString() });
+          args.onPick(day);
+        }}
+      />
+    );
+  },
+};
 
 export const PicksADayInTheCalendar: Story = {
   args: { value: DAY },

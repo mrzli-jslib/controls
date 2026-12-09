@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactElement, useState } from 'react';
 import type { DateRange, DayButtonProps } from 'react-day-picker';
+import { useArgs } from 'storybook/preview-api';
 import { expect } from 'storybook/test';
 
 import { Calendar, CalendarDayButton } from '../../src';
@@ -23,8 +24,53 @@ function SinglePick() {
   return <Calendar mode='single' defaultMonth={FEBRUARY_2024} selected={day} onSelect={setDay} />;
 }
 
+interface PlaygroundArgs {
+  readonly selected: Date | undefined;
+  readonly captionLayout: 'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years';
+  readonly showWeekNumber: boolean;
+  readonly showOutsideDays: boolean;
+  readonly fixedWeeks: boolean;
+}
+
+// A calendar of single days, as on a page: the selected day is the `selected`
+// arg, which the Controls panel edits and a click writes back.
+export const Playground: StoryObj<PlaygroundArgs> = {
+  args: {
+    selected: new Date(2024, 1, 14),
+    captionLayout: 'label',
+    showWeekNumber: false,
+    showOutsideDays: true,
+    fixedWeeks: false,
+  },
+  argTypes: {
+    captionLayout: {
+      control: 'select',
+      options: ['label', 'dropdown', 'dropdown-months', 'dropdown-years'],
+    },
+  },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <Calendar
+        mode='single'
+        defaultMonth={FEBRUARY_2024}
+        captionLayout={args.captionLayout}
+        showWeekNumber={args.showWeekNumber}
+        showOutsideDays={args.showOutsideDays}
+        fixedWeeks={args.fixedWeeks}
+        startMonth={new Date(2023, 2, 1)}
+        endMonth={new Date(2024, 5, 1)}
+        selected={args.selected}
+        onSelect={(selected) => {
+          updateArgs({ selected });
+        }}
+      />
+    );
+  },
+};
+
 // A day picked stays selected.
-export const Single: Story = {
+export const PickedDayStaysSelected: Story = {
   render: () => <SinglePick />,
   play: async ({ canvas, userEvent }) => {
     const day = canvas.getByRole('button', { name: /February 20th, 2024/ });

@@ -21,6 +21,23 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+// The group's settings only: the typed text lives in its input, not in an arg.
+export const Playground: Story = {
+  render: (args) => (
+    <InputGroup {...args}>
+      <InputGroupInput aria-label='Address' placeholder='example.com' />
+      <InputGroupAddon>
+        <InputGroupText>https://</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupAddon align='inline-end'>
+        <InputGroupButton size='icon-xs' aria-label='Copy'>
+          <Copy />
+        </InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
+  ),
+};
+
 export const WithIcon: Story = {
   render: (args) => (
     <InputGroup {...args}>
