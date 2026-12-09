@@ -177,7 +177,7 @@ export const Variants: Story = {
       {(['floating', 'inset'] as const).map((variant) => (
         <div
           key={variant}
-          className='relative h-96 transform-gpu overflow-hidden [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-0'
+          className='relative h-96 transform-gpu overflow-hidden [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-full'
         >
           <FilesPage variant={variant} />
         </div>

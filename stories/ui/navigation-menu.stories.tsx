@@ -30,12 +30,7 @@ const GROUPS = [
   { href: '#tropical', title: 'Tropical', description: 'Fruits from warm climates.' },
 ] as const;
 
-function SiteNavigation(
-  props: Pick<
-    NavigationMenuProps<string>,
-    'align' | 'closeDelay' | 'delay' | 'onValueChange' | 'value'
-  >,
-) {
+function SiteNavigation(props: NavigationMenuProps<string>) {
   return (
     <div className='m-4'>
       <NavigationMenu {...props}>
