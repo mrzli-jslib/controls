@@ -36,7 +36,10 @@ export const POPUP_ALIGNS: readonly NonNullable<PopoverContentProps['align']>[] 
 export interface WriteBack<Args> {
   <Name extends keyof Args & string, Params extends readonly [Args[Name], ...unknown[]]>(
     name: Name,
-    options?: { readonly action?: ((...params: Params) => void) | undefined },
+    options?: {
+      readonly action?: ((...params: Params) => void) | undefined;
+      readonly toArg?: undefined;
+    },
   ): (...params: Params) => void;
   <Name extends keyof Args & string, Params extends readonly unknown[]>(
     name: Name,
@@ -72,7 +75,10 @@ export function useWriteBack<Args>(): WriteBack<Args> {
     Params extends readonly [Args[Name], ...unknown[]],
   >(
     name: Name,
-    options?: { readonly action?: ((...params: Params) => void) | undefined },
+    options?: {
+      readonly action?: ((...params: Params) => void) | undefined;
+      readonly toArg?: undefined;
+    },
   ): (...params: Params) => void;
   function writeBack<Name extends keyof Args & string, Params extends readonly unknown[]>(
     name: Name,
