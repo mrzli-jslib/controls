@@ -17,7 +17,9 @@ import type { StyledProps } from './styled-props';
 // Its track is bg-muted-foreground/40 and h-1.5 (w-1.5 vertical), to stand out
 // on a dark page, where shadcn's bg-muted h-1 is close to the background.
 // It dims through its control alone, where shadcn's thumbs also have
-// disabled: classes, which a <div> never matches.
+// disabled: classes, which a <div> never matches. Its control has padding
+// across the track, so a press a few pixels off the track still reaches it,
+// where shadcn's control has none.
 
 /**
  * The props of `Slider`: Base UI's slider root's, and the name of each thumb.
@@ -93,7 +95,7 @@ export function Slider<TValue extends number | readonly number[]>({
       thumbAlignment='edge'
       {...props}
     >
-      <SliderPrimitive.Control className='relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col'>
+      <SliderPrimitive.Control className='relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=horizontal]:py-1.5 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:px-1.5'>
         <SliderPrimitive.Track
           data-slot='slider-track'
           className='relative grow overflow-hidden rounded-md bg-muted-foreground/40 select-none data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5'

@@ -1444,8 +1444,11 @@ technology skips, as it reads the value text. Its track stands out on a dark
 page. It is as wide as its box, or, with `orientation='vertical'`, as tall,
 unless `className` gives it a width or a height, such as `w-48` or `h-48`. A
 vertical slider is at least 160 px tall, also when `className` gives a smaller
-height. It throws when `value` or `defaultValue` is neither a finite number nor
-a non-empty array of finite numbers. Its props are `SliderProps`.
+height. A press a few pixels above or below a horizontal track, or beside a
+vertical one, moves the nearest thumb there, as a press on the track does. The
+padding adds to a horizontal slider's height or a vertical one's width, and the
+look is unchanged. It throws when `value` or `defaultValue` is neither a finite
+number nor a non-empty array of finite numbers. Its props are `SliderProps`.
 
 ```tsx
 <Slider

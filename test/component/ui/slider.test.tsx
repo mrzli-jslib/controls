@@ -137,6 +137,31 @@ describe('slider', () => {
         expect(track?.getBoundingClientRect().height).toBe(6);
       });
 
+      it('moves the thumb for a press a few pixels above the track', async () => {
+        const onValueChange = vi.fn<(value: number, details: unknown) => void>();
+        const screen = await render(
+          <Slider
+            defaultValue={30}
+            onValueChange={onValueChange}
+            getThumbAriaLabel={() => 'Volume'}
+            className='w-48'
+            data-testid='slider'
+          />,
+        );
+        const root = screen.getByTestId('slider').element();
+        const track = root.querySelector('[data-slot=slider-track]');
+        if (track === null) {
+          throw new Error('the slider has no track');
+        }
+        const rootRect = root.getBoundingClientRect();
+        const trackRect = track.getBoundingClientRect();
+        await userEvent.click(root, {
+          // oxlint-disable-next-line id-length -- Playwright's position keys are x and y.
+          position: { x: rootRect.width * 0.8, y: trackRect.top - rootRect.top - 4 },
+        });
+        expect(onValueChange.mock.lastCall?.[0]).toBeGreaterThan(60);
+      });
+
       it('dims while disabled', async () => {
         const screen = await render(
           <Slider defaultValue={30} disabled className='w-48' data-testid='slider' />,
