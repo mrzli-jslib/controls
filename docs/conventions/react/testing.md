@@ -51,10 +51,10 @@ Node's globals there, such as `process`, `Buffer` and `__dirname`, with
   factories). It declares `meta` with `preview.meta({ component: DateField })`,
   where `preview` is the default export of `.storybook/preview.ts`, and
   exports each story as `meta.story({ ... })`, with no default export. The
-  types of the args come from the component's props. An arg that has a type of
-  its own, such as `meta.type<{ args: { ... } }>().story(...)`, has a name that
-  the component's props lack, since the types combine. A prop that a story must
-  set and the meta does not is set in the story's args.
+  types of the args come from the component's props. Args that are not props
+  are declared with `meta.type<{ args: { ... } }>().story(...)` and need names
+  that the props don't have, because the types combine. A prop that a story
+  must set and the meta does not is set in the story's args.
 
 ## Scripts
 
