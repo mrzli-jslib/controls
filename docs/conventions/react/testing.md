@@ -47,10 +47,14 @@ Node's globals there, such as `process`, `Buffer` and `__dirname`, with
   name stays true of what it shows after `play`: a story whose `play` clicks
   a switch on is named for what `play` does, such as `TurnsOnWhenClicked`,
   not for the state before it, such as `Off`.
-- A story file declares `meta` with an explicit type, as in
-  `const meta: Meta<typeof DateField> = { component: DateField };`, not with
-  `satisfies`, because `isolatedDeclarations` needs the type of what a file
-  exports. Its stories are `StoryObj<typeof meta>`.
+- A story file is in CSF 4 (Storybook's component story format with
+  factories). It declares `meta` with `preview.meta({ component: DateField })`,
+  where `preview` is the default export of `.storybook/preview.ts`, and
+  exports each story as `meta.story({ ... })`, with no default export. The
+  types of the args come from the component's props. An arg that has a type of
+  its own, such as `meta.type<{ args: { ... } }>().story(...)`, has a name that
+  the component's props lack, since the types combine. A prop that a story must
+  set and the meta does not is set in the story's args.
 
 ## Scripts
 
