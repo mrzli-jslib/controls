@@ -52,6 +52,7 @@ const meta = preview.meta({
   title: 'Data display/Chart',
   component: ChartContainer,
   args: { config: FRUITS, className: 'w-96', children: BARS },
+  argTypes: { children: { control: false } },
 });
 
 export const Bars = meta.story({
