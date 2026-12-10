@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 // Vite's client types declare the CSS import.
+import addonDocs from '@storybook/addon-docs';
 import { withThemeByClassName } from '@storybook/addon-themes';
 import { definePreview } from '@storybook/react-vite';
 
@@ -15,4 +16,5 @@ export default definePreview({
       defaultTheme: 'light',
     }),
   ],
+  addons: [addonDocs()],
 });
