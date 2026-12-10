@@ -13,7 +13,7 @@ const OPTIONS = [
 // A group of the options, each item named by the label around it, as Base UI
 // documents, and given the item props.
 function renderRadioGroup(
-  args: ComponentProps<typeof RadioGroup>,
+  args: ComponentProps<typeof RadioGroup<string>>,
   itemProps: Omit<ComponentProps<typeof RadioGroupItem<string>>, 'value'>,
 ): ReactElement {
   return (
@@ -30,7 +30,7 @@ function renderRadioGroup(
 
 const meta = preview.meta({
   title: 'Inputs/Radio group',
-  component: RadioGroup,
+  component: RadioGroup<string>,
   args: { 'aria-label': 'Size', onValueChange: fn() },
   argTypes: {
     value: { control: 'inline-radio', options: OPTIONS.map((option) => option.value) },
