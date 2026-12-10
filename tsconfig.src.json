@@ -1,4 +1,9 @@
 {
   "extends": "./tsconfig.browser.base.json",
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "isolatedDeclarations": true
+  },
   "include": ["src"]
 }

@@ -1,8 +1,8 @@
-import type { StorybookConfig } from '@storybook/react-vite';
+import { defineMain } from '@storybook/react-vite/node';
 import tailwindcss from '@tailwindcss/vite';
 import { defaultClientConditions, mergeConfig } from 'vite';
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ['../stories/**/*.stories.tsx'],
   framework: '@storybook/react-vite',
   addons: ['@storybook/addon-docs', '@storybook/addon-themes', '@storybook/addon-vitest'],
@@ -30,6 +30,4 @@ const config: StorybookConfig = {
         dedupe: ['react', 'react-dom'],
       },
     }),
-};
-
-export default config;
+});
