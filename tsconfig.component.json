@@ -1,8 +1,6 @@
 {
   "extends": "./tsconfig.browser.base.json",
   "compilerOptions": {
-    // TypeScript accepts a composite part with noEmit, though its docs don't
-    // state it. A TypeScript that rejects it fails typecheck.
     "noEmit": true
   },
   "include": ["test/component"],

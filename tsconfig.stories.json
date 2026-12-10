@@ -1,14 +1,6 @@
 {
   "extends": "./tsconfig.browser.base.json",
   "compilerOptions": {
-    // A composite part has TypeScript check the declarations of its exports,
-    // also with noEmit, and for stories those fail (TS2883): the types of CSF 4
-    // stories name types that Base UI does not export. So the stories are not
-    // composite and only checked. TypeScript accepts a part that is not
-    // composite in the references of tsconfig.json, though the project
-    // references handbook says a referenced project must be composite. A
-    // TypeScript that rejects it fails typecheck.
-    "composite": false,
     "noEmit": true
   },
   "include": ["stories", ".storybook/preview.ts"],
