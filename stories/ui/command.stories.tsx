@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment, useState } from 'react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   Command,
@@ -18,14 +18,10 @@ import {
 } from '../../src';
 import { useWriteBack } from '../playground';
 
-const meta: Meta<typeof Command> = {
+const meta = preview.meta({
   title: 'Menus and navigation/Command',
   component: Command,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const FRUITS = ['Apple', 'Apricot', 'Grape', 'Melon', 'Cherry', 'Banana', 'Plum', 'Lemon'] as const;
 
@@ -43,7 +39,7 @@ function FruitList() {
 
 // The command as on a page. The typed text is an arg, which every change of it
 // writes back.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { items: FRUITS, value: '' },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -55,10 +51,10 @@ export const Playground: Story = {
       </Command>
     );
   },
-};
+});
 
 // Typing filters the list, which keeps the items that match.
-export const FiltersTheListWhenTyped: Story = {
+export const FiltersTheListWhenTyped = meta.story({
   render: () => (
     <Command items={FRUITS} className='w-48 border border-border'>
       <CommandInput placeholder='Fruit' />
@@ -71,9 +67,9 @@ export const FiltersTheListWhenTyped: Story = {
     await expect(canvas.getByRole('option', { name: 'Cherry' })).toBeVisible();
     await expect(canvas.queryByRole('option', { name: 'Apple' })).toBeNull();
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   render: () => (
     <Command items={FRUITS} defaultValue='zzz' className='w-48 border border-border'>
       <CommandInput placeholder='Fruit' />
@@ -81,7 +77,7 @@ export const Empty: Story = {
       <FruitList />
     </Command>
   ),
-};
+});
 
 interface Entry {
   readonly value: string;
@@ -116,7 +112,7 @@ const GROUPS: readonly EntryGroup[] = [
 
 // Groups with a line between them, a checked item, a disabled one, and a
 // shortcut.
-export const GroupsAndStates: Story = {
+export const GroupsAndStates = meta.story({
   render: () => (
     <Command items={GROUPS} className='w-56 border border-border'>
       <CommandInput placeholder='Fruit' />
@@ -147,7 +143,7 @@ export const GroupsAndStates: Story = {
       </CommandList>
     </Command>
   ),
-};
+});
 
 const PAGES = ['Settings', 'Favorites'] as const;
 
@@ -187,7 +183,7 @@ function Palette() {
 }
 
 // A command in a dialog, such as a command palette. Running an item closes it.
-export const InADialog: Story = {
+export const InADialog = meta.story({
   parameters: { layout: 'fullscreen' },
   render: () => <Palette />,
-};
+});

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -11,7 +11,7 @@ import {
   BreadcrumbSeparator,
 } from '../../src';
 
-const meta: Meta<typeof Breadcrumb> = {
+const meta = preview.meta({
   title: 'Menus and navigation/Breadcrumb',
   component: Breadcrumb,
   render: (args) => (
@@ -31,22 +31,18 @@ const meta: Meta<typeof Breadcrumb> = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Citrus' })).toHaveAttribute(
       'aria-current',
       'page',
     );
   },
-};
+});
 
-export const WithEllipsis: Story = {
+export const WithEllipsis = meta.story({
   render: (args) => (
     <Breadcrumb {...args}>
       <BreadcrumbList>
@@ -64,9 +60,9 @@ export const WithEllipsis: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});
 
-export const CustomSeparator: Story = {
+export const CustomSeparator = meta.story({
   render: (args) => (
     <Breadcrumb {...args}>
       <BreadcrumbList>
@@ -80,4 +76,4 @@ export const CustomSeparator: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});

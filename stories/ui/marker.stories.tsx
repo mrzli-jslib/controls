@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Calendar } from 'lucide-react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Marker, MarkerContent, MarkerIcon } from '../../src';
 
-const meta: Meta<typeof Marker> = {
+const meta = preview.meta({
   title: 'Chat/Marker',
   component: Marker,
   render: (args) => (
@@ -15,23 +15,19 @@ const meta: Meta<typeof Marker> = {
       <MarkerContent>Yesterday</MarkerContent>
     </Marker>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Yesterday')).toBeVisible();
   },
-};
+});
 
-export const Separator: Story = { args: { variant: 'separator' } };
+export const Separator = meta.story({ args: { variant: 'separator' } });
 
-export const Border: Story = { args: { variant: 'border' } };
+export const Border = meta.story({ args: { variant: 'border' } });
 
-export const AsALink: Story = {
+export const AsALink = meta.story({
   render: () => (
     // The link's text is the marker's children, which the rule cannot see.
     // oxlint-disable-next-line jsx-a11y/control-has-associated-label
@@ -42,4 +38,4 @@ export const AsALink: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Show earlier messages' })).toBeVisible();
   },
-};
+});

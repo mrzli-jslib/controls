@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { ScrollArea } from '../../src';
 
-const meta: Meta<typeof ScrollArea> = {
+const meta = preview.meta({
   title: 'Layout/Scroll area',
   component: ScrollArea,
   args: { className: 'h-40 w-56 border border-border' },
@@ -18,19 +18,15 @@ const meta: Meta<typeof ScrollArea> = {
       </ul>
     </ScrollArea>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Vertical: Story = {
+export const Vertical = meta.story({
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('[data-slot="scroll-area-scrollbar"]')).not.toBeNull();
   },
-};
+});
 
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   render: (args) => (
     <ScrollArea {...args}>
       <div className='w-[40rem] p-2 text-xs'>
@@ -38,4 +34,4 @@ export const Horizontal: Story = {
       </div>
     </ScrollArea>
   ),
-};
+});

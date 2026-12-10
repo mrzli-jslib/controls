@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronsUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../src';
 import { useWriteBack } from '../playground';
 
@@ -23,7 +23,7 @@ const ITEMS: ReactNode = (
   </>
 );
 
-const meta: Meta<typeof Collapsible> = {
+const meta = preview.meta({
   title: 'Layout/Collapsible',
   component: Collapsible,
   render: (args) => (
@@ -31,14 +31,10 @@ const meta: Meta<typeof Collapsible> = {
       {ITEMS}
     </Collapsible>
   ),
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The collapsible is controlled: `open` is an arg, and each click writes it back.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -52,11 +48,11 @@ export const Playground: Story = {
       </Collapsible>
     );
   },
-};
+});
 
-export const OpensWhenClicked: Story = {
+export const OpensWhenClicked = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Show the items' }));
     await expect(canvas.getByText('Cherry, 5 kg')).toBeVisible();
   },
-};
+});

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement } from 'react';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   SELECT_SIZES,
   Select,
@@ -19,7 +19,7 @@ import { useWriteBack } from '../playground';
 
 type SelectProps = ComponentProps<typeof Select<string>>;
 
-const meta: Meta<typeof Select<string>> = {
+const meta = preview.meta({
   title: 'Inputs/Select',
   component: Select,
   parameters: { layout: 'fullscreen' },
@@ -28,11 +28,7 @@ const meta: Meta<typeof Select<string>> = {
     // oxlint-disable-next-line unicorn/no-null
     value: { control: 'select', options: [null, 'day', 'week', 'month'] },
   },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const UNITS = [
   { value: 'day', label: 'Day' },
@@ -70,7 +66,7 @@ function renderUnitSelect(props: SelectProps, triggerProps: SelectTriggerProps):
 type PlaygroundArgs = SelectProps & { readonly size?: SelectSize };
 
 // No unit is picked at first, so the trigger shows its placeholder.
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   // Base UI's `null` means no pick, while `undefined` leaves the select uncontrolled.
   // oxlint-disable-next-line unicorn/no-null
   args: { items: UNITS, value: null, onValueChange: fn() },
@@ -89,11 +85,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       </div>
     );
   },
-};
+});
 
 // A click on the trigger opens the list, and a click on an item picks it and
 // closes the list.
-export const PicksTheClickedItem: Story = {
+export const PicksTheClickedItem = meta.story({
   render: () => <div className='m-4'>{renderUnitSelect({ defaultValue: 'day' }, {})}</div>,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Unit' });
@@ -104,10 +100,10 @@ export const PicksTheClickedItem: Story = {
     });
     await expect(trigger).toHaveTextContent('Week');
   },
-};
+});
 
 // The trigger in every size, with a unit picked and with its placeholder.
-export const AllLooks: Story = {
+export const AllLooks = meta.story({
   render: () => (
     <div className='m-4 grid w-fit grid-cols-[auto_repeat(2,auto)] items-center gap-2'>
       {SELECT_SIZES.map((size) => (
@@ -119,29 +115,29 @@ export const AllLooks: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   render: () => (
     <div className='m-4'>
       {renderUnitSelect({ defaultValue: 'week' }, { 'aria-invalid': true })}
     </div>
   ),
-};
+});
 
 // Disabled: dimmed, and a click doesn't open it.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () => (
     <div className='m-4'>{renderUnitSelect({ defaultValue: 'week', disabled: true }, {})}</div>
   ),
-};
+});
 
 // The labels of the periods, by their values.
 const PERIODS = { day: 'Day', week: 'Week', hour: 'Hour', minute: 'Minute' };
 
 // Open from the start below its trigger, with its items in two groups under
 // their labels and a line between them.
-export const OpenWithGroups: Story = {
+export const OpenWithGroups = meta.story({
   render: () => (
     <div className='m-4'>
       <Select items={PERIODS} defaultValue='week' defaultOpen>
@@ -166,4 +162,4 @@ export const OpenWithGroups: Story = {
       </Select>
     </div>
   ),
-};
+});

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Inbox } from 'lucide-react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   Empty,
@@ -12,7 +12,7 @@ import {
   EmptyTitle,
 } from '../../src';
 
-const meta: Meta<typeof Empty> = {
+const meta = preview.meta({
   title: 'Data display/Empty',
   component: Empty,
   args: { className: 'w-96 border' },
@@ -30,22 +30,18 @@ const meta: Meta<typeof Empty> = {
       </EmptyContent>
     </Empty>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('No messages')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Refresh' })).toBeVisible();
   },
-};
+});
 
-export const WithoutBorder: Story = { args: { className: 'w-96' } };
+export const WithoutBorder = meta.story({ args: { className: 'w-96' } });
 
-export const PlainMedia: Story = {
+export const PlainMedia = meta.story({
   render: (args) => (
     <Empty {...args}>
       <EmptyHeader>
@@ -56,4 +52,4 @@ export const PlainMedia: Story = {
       </EmptyHeader>
     </Empty>
   ),
-};
+});

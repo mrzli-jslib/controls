@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   BUBBLE_VARIANTS,
   Bubble,
@@ -11,7 +11,7 @@ import {
   MessageContent,
 } from '../../src';
 
-const meta: Meta<typeof Bubble> = {
+const meta = preview.meta({
   title: 'Chat/Bubble',
   component: Bubble,
   render: (args) => (
@@ -19,19 +19,15 @@ const meta: Meta<typeof Bubble> = {
       <BubbleContent>The plums are ripe.</BubbleContent>
     </Bubble>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('The plums are ripe.')).toBeVisible();
   },
-};
+});
 
-export const Looks: Story = {
+export const Looks = meta.story({
   render: () => (
     <BubbleGroup>
       {BUBBLE_VARIANTS.map((variant) => (
@@ -41,11 +37,11 @@ export const Looks: Story = {
       ))}
     </BubbleGroup>
   ),
-};
+});
 
-export const AtTheEnd: Story = { args: { align: 'end', variant: 'muted' } };
+export const AtTheEnd = meta.story({ args: { align: 'end', variant: 'muted' } });
 
-export const WithReactions: Story = {
+export const WithReactions = meta.story({
   render: () => (
     <div className='pb-3'>
       <Bubble variant='muted'>
@@ -56,9 +52,9 @@ export const WithReactions: Story = {
       </Bubble>
     </div>
   ),
-};
+});
 
-export const AsALink: Story = {
+export const AsALink = meta.story({
   render: () => (
     <Bubble variant='outline'>
       {/* The link's text is the content's children, which the rule cannot see. */}
@@ -69,9 +65,9 @@ export const AsALink: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Plum cake' })).toBeVisible();
   },
-};
+});
 
-export const InAMessageAtTheEnd: Story = {
+export const InAMessageAtTheEnd = meta.story({
   render: () => (
     <Message align='end'>
       <MessageContent>
@@ -81,4 +77,4 @@ export const InAMessageAtTheEnd: Story = {
       </MessageContent>
     </Message>
   ),
-};
+});

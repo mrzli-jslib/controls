@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   Popover,
@@ -17,7 +17,7 @@ import { POPUP_ALIGNS, POPUP_SIDES, useWriteBack } from '../playground';
 // The popover's props, and where its content stands beside the trigger.
 type PopoverArgs = ComponentProps<typeof Popover> & Pick<PopoverContentProps, 'side' | 'align'>;
 
-const meta: Meta<PopoverArgs> = {
+const meta = preview.type<{ args: PopoverArgs }>().meta({
   title: 'Overlays/Popover',
   component: Popover,
   parameters: { layout: 'fullscreen' },
@@ -25,11 +25,7 @@ const meta: Meta<PopoverArgs> = {
     side: { control: 'select', options: POPUP_SIDES },
     align: { control: 'select', options: POPUP_ALIGNS },
   },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A popover of filters, opened from its trigger.
 function FiltersPopover({ side, align, ...props }: PopoverArgs): ReactNode {
@@ -54,13 +50,13 @@ function PopoverPlayground(args: PopoverArgs): ReactElement {
 }
 
 // Starts closed. The trigger and the Open control in the panel both open it.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false, side: 'bottom', align: 'center' },
   render: PopoverPlayground,
-};
+});
 
 // Opened by a click on its trigger.
-export const OpensFromTrigger: Story = {
+export const OpensFromTrigger = meta.story({
   render: () => <FiltersPopover />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Filters' }));
@@ -70,4 +66,4 @@ export const OpensFromTrigger: Story = {
       await expect(popup).toBeVisible();
     });
   },
-};
+});

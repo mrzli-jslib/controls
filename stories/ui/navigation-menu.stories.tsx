@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -13,15 +13,11 @@ import {
 } from '../../src';
 import { POPUP_ALIGNS, useWriteBack } from '../playground';
 
-const meta: Meta<NavigationMenuProps<string>> = {
+const meta = preview.type<{ args: NavigationMenuProps<string> }>().meta({
   title: 'Menus and navigation/Navigation menu',
   component: NavigationMenu,
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const GROUPS = [
   { href: '#citrus', title: 'Citrus', description: 'Oranges, lemons and limes.' },
@@ -78,7 +74,7 @@ function SiteNavigation(props: NavigationMenuProps<string>) {
 
 // The navigation as on a page. The value of the open content is an arg, which
 // every change of the menu writes back.
-export const Playground: Story = {
+export const Playground = meta.story({
   // Base UI's `null` is a controlled menu with no content open.
   // oxlint-disable-next-line unicorn/no-null
   args: { value: null },
@@ -91,10 +87,10 @@ export const Playground: Story = {
     const writeBack = useWriteBack<typeof args>();
     return <SiteNavigation {...args} onValueChange={writeBack('value')} />;
   },
-};
+});
 
 // The pointer on a trigger opens its content in a popup below it.
-export const OpensOnHover: Story = {
+export const OpensOnHover = meta.story({
   render: () => <SiteNavigation />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole('button', { name: 'Fruits' }));
@@ -105,4 +101,4 @@ export const OpensOnHover: Story = {
       await expect(citrus).toBeVisible();
     });
   },
-};
+});

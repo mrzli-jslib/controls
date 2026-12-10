@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement } from 'react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { RadioGroup, RadioGroupItem } from '../../src';
 import { useWriteBack } from '../playground';
 
@@ -13,7 +13,7 @@ const OPTIONS = [
 // A group of the options, each item named by the label around it, as Base UI
 // documents, and given the item props.
 function renderRadioGroup(
-  args: ComponentProps<typeof RadioGroup<string>>,
+  args: ComponentProps<typeof RadioGroup>,
   itemProps: Omit<ComponentProps<typeof RadioGroupItem<string>>, 'value'>,
 ): ReactElement {
   return (
@@ -28,7 +28,7 @@ function renderRadioGroup(
   );
 }
 
-const meta: Meta<typeof RadioGroup<string>> = {
+const meta = preview.meta({
   title: 'Inputs/Radio group',
   component: RadioGroup,
   args: { 'aria-label': 'Size', onValueChange: fn() },
@@ -36,13 +36,9 @@ const meta: Meta<typeof RadioGroup<string>> = {
     value: { control: 'inline-radio', options: OPTIONS.map((option) => option.value) },
   },
   render: (args) => renderRadioGroup(args, {}),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { value: 'small' },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -54,9 +50,9 @@ export const Playground: Story = {
       {},
     );
   },
-};
+});
 
-export const PicksAnotherWhenClicked: Story = {
+export const PicksAnotherWhenClicked = meta.story({
   args: { defaultValue: 'small' },
   play: async ({ args, canvas, userEvent }) => {
     const large = canvas.getByRole('radio', { name: 'Large' });
@@ -64,11 +60,11 @@ export const PicksAnotherWhenClicked: Story = {
     await expect(large).toBeChecked();
     await expect(args.onValueChange).toHaveBeenCalled();
   },
-};
+});
 
-export const Disabled: Story = { args: { disabled: true, defaultValue: 'small' } };
+export const Disabled = meta.story({ args: { disabled: true, defaultValue: 'small' } });
 
 // No option is picked, and the invalid items show their ring.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   render: (args) => renderRadioGroup(args, { 'aria-invalid': true }),
-};
+});

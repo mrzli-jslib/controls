@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment, type ReactElement } from 'react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { SWITCH_SIZES, Switch, type SwitchProps } from '../../src';
 import { useWriteBack } from '../playground';
 
@@ -15,19 +15,15 @@ function renderSwitch(args: SwitchProps, label: string): ReactElement {
   );
 }
 
-const meta: Meta<typeof Switch> = {
+const meta = preview.meta({
   title: 'Inputs/Switch',
   component: Switch,
   args: { onCheckedChange: fn() },
   argTypes: { size: { control: 'inline-radio', options: SWITCH_SIZES } },
   render: (args) => renderSwitch(args, 'Live updates'),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { checked: false },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -39,19 +35,19 @@ export const Playground: Story = {
       'Live updates',
     );
   },
-};
+});
 
-export const TurnsOnWhenClicked: Story = {
+export const TurnsOnWhenClicked = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const control = canvas.getByRole('switch', { name: 'Live updates' });
     await userEvent.click(control);
     await expect(control).toBeChecked();
     await expect(args.onCheckedChange).toHaveBeenCalled();
   },
-};
+});
 
 // The switch in every size, a row for each size, off and on.
-export const AllLooks: Story = {
+export const AllLooks = meta.story({
   render: () => (
     <div className='grid w-fit grid-cols-[auto_repeat(2,auto)] items-center gap-x-4 gap-y-2'>
       {SWITCH_SIZES.map((size) => (
@@ -69,8 +65,8 @@ export const AllLooks: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Disabled: Story = { args: { disabled: true, defaultChecked: true } };
+export const Disabled = meta.story({ args: { disabled: true, defaultChecked: true } });
 
-export const Invalid: Story = { args: { 'aria-invalid': true } };
+export const Invalid = meta.story({ args: { 'aria-invalid': true } });

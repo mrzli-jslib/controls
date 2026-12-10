@@ -1,26 +1,22 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Skeleton } from '../../src';
 
-const meta: Meta<typeof Skeleton> = {
+const meta = preview.meta({
   title: 'Feedback/Skeleton',
   component: Skeleton,
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Line: Story = {
+export const Line = meta.story({
   args: { className: 'h-4 w-40' },
   render: (args) => <Skeleton {...args} data-testid='line' />,
   play: async ({ canvas }) => {
     await expect(canvas.getByTestId('line')).toBeVisible();
   },
-};
+});
 
-export const CardPlaceholder: Story = {
+export const CardPlaceholder = meta.story({
   render: () => (
     <div className='flex items-center gap-2'>
       <Skeleton className='size-10' />
@@ -30,4 +26,4 @@ export const CardPlaceholder: Story = {
       </div>
     </div>
   ),
-};
+});

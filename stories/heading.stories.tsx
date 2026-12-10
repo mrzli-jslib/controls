@@ -1,20 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../.storybook/preview';
 import { Heading } from '../src';
 
-const meta: Meta<typeof Heading> = {
+const meta = preview.meta({
   title: 'Data display/Heading',
   component: Heading,
   args: { children: 'Tag sets' },
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 // A short heading with the rest under the pointer, such as a list's count.
-export const WithTitle: Story = {
+export const WithTitle = meta.story({
   args: { children: '12/40', title: '12 of 40 fruits not picked yet' },
-};
+});

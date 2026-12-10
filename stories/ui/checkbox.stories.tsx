@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement } from 'react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Checkbox } from '../../src';
 import { useWriteBack } from '../playground';
 
@@ -17,18 +17,14 @@ function renderCheckbox(args: ComponentProps<typeof Checkbox>): ReactElement {
   );
 }
 
-const meta: Meta<typeof Checkbox> = {
+const meta = preview.meta({
   title: 'Inputs/Checkbox',
   component: Checkbox,
   args: { onCheckedChange: fn() },
   render: renderCheckbox,
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { checked: false },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -37,17 +33,17 @@ export const Playground: Story = {
       onCheckedChange: writeBack('checked', { action: args.onCheckedChange }),
     });
   },
-};
+});
 
-export const ChecksWhenClicked: Story = {
+export const ChecksWhenClicked = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const checkbox = canvas.getByRole('checkbox', { name: 'Remember me' });
     await userEvent.click(checkbox);
     await expect(checkbox).toBeChecked();
     await expect(args.onCheckedChange).toHaveBeenCalled();
   },
-};
+});
 
-export const Disabled: Story = { args: { disabled: true, defaultChecked: true } };
+export const Disabled = meta.story({ args: { disabled: true, defaultChecked: true } });
 
-export const Invalid: Story = { args: { 'aria-invalid': true } };
+export const Invalid = meta.story({ args: { 'aria-invalid': true } });

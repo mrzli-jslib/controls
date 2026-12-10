@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactNode, useState } from 'react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../.storybook/preview';
 import {
   SORT_DIRECTIONS,
   SortableHead,
@@ -25,7 +25,7 @@ function HeadRow({ children }: { readonly children: ReactNode }) {
   );
 }
 
-const meta: Meta<typeof SortableHead> = {
+const meta = preview.meta({
   title: 'Data display/Sortable head',
   component: SortableHead,
   args: { direction: 'none', onSort: fn(), children: 'Weight' },
@@ -38,11 +38,7 @@ const meta: Meta<typeof SortableHead> = {
       <SortableHead {...args} />
     </HeadRow>
   ),
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The direction a press sorts in: the first press sorts rising, and a press of the rising head,
 // falling.
@@ -52,7 +48,7 @@ function nextDirection(direction: SortDirection): SortDirection {
 
 // A head to press: the sort direction is the `direction` arg, which a press changes and the
 // Controls panel sets too.
-export const Playground: Story = {
+export const Playground = meta.story({
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
     return (
@@ -67,10 +63,10 @@ export const Playground: Story = {
       </HeadRow>
     );
   },
-};
+});
 
 // Each direction a head can show.
-export const Directions: Story = {
+export const Directions = meta.story({
   render: (args) => (
     <HeadRow>
       {SORT_DIRECTIONS.map((direction) => (
@@ -80,7 +76,7 @@ export const Directions: Story = {
       ))}
     </HeadRow>
   ),
-};
+});
 
 interface Row {
   readonly fruit: string;
@@ -163,7 +159,7 @@ function SortedTable({ sticky = false }: SortedTableProps) {
 }
 
 // A press sorts by the column, and again the other way.
-export const SortsByPressedColumn: Story = {
+export const SortsByPressedColumn = meta.story({
   render: () => <SortedTable />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Weight (kg)' }));
@@ -174,9 +170,9 @@ export const SortsByPressedColumn: Story = {
     // The lowest weight, the cherry's, comes first, where the fruits' order put the apple.
     await expect(canvas.getAllByRole('cell')[0]).toHaveTextContent('Cherry');
   },
-};
+});
 
 // In a table whose head stays on top while the rows scroll in the table's box.
-export const InStickyHeader: Story = {
+export const InStickyHeader = meta.story({
   render: () => <SortedTable sticky />,
-};
+});

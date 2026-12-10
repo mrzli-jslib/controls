@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   Dialog,
@@ -17,15 +17,11 @@ import {
 } from '../../src';
 import { useWriteBack } from '../playground';
 
-const meta: Meta<typeof Dialog> = {
+const meta = preview.meta({
   title: 'Overlays/Dialog',
   component: Dialog,
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A dialog that asks to delete a set, opened from its trigger.
 function DeleteSetDialog(props: ComponentProps<typeof Dialog>): ReactNode {
@@ -55,13 +51,13 @@ function DialogPlayground(args: ComponentProps<typeof Dialog>): ReactElement {
 }
 
 // Starts closed. The trigger and the Open control in the panel both open it.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false },
   render: DialogPlayground,
-};
+});
 
 // Opened from its trigger, and closed by its Cancel button.
-export const OpensFromTriggerAndClosesOnCancel: Story = {
+export const OpensFromTriggerAndClosesOnCancel = meta.story({
   render: () => <DeleteSetDialog />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Delete the set' }));
@@ -75,11 +71,11 @@ export const OpensFromTriggerAndClosesOnCancel: Story = {
       await expect(screen.queryByRole('dialog')).toBeNull();
     });
   },
-};
+});
 
 // Open from the start, with a field, and a Close button in its footer in place
 // of the one in its corner.
-export const Open: Story = {
+export const Open = meta.story({
   render: () => (
     <Dialog defaultOpen>
       <DialogContent showCloseButton={false}>
@@ -96,11 +92,11 @@ export const Open: Story = {
       </DialogContent>
     </Dialog>
   ),
-};
+});
 
 // Content taller than the window: the body scrolls, and the header, the footer
 // and the close button stay in view.
-export const LongContent: Story = {
+export const LongContent = meta.story({
   render: () => (
     <Dialog defaultOpen>
       <DialogContent>
@@ -140,4 +136,4 @@ export const LongContent: Story = {
       await expect(screen.getByRole('button', { name: 'Close' })).toBeVisible();
     });
   },
-};
+});

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Avatar,
   AvatarFallback,
@@ -12,7 +12,7 @@ import {
   MessageHeader,
 } from '../../src';
 
-const meta: Meta<typeof Message> = {
+const meta = preview.meta({
   title: 'Chat/Message',
   component: Message,
   render: (args) => (
@@ -29,21 +29,17 @@ const meta: Meta<typeof Message> = {
       </MessageContent>
     </Message>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AtTheStart: Story = {
+export const AtTheStart = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Which fruit is in season?')).toBeVisible();
   },
-};
+});
 
-export const AtTheEnd: Story = { args: { align: 'end' } };
+export const AtTheEnd = meta.story({ args: { align: 'end' } });
 
-export const Conversation: Story = {
+export const Conversation = meta.story({
   render: () => (
     <MessageGroup>
       <Message>
@@ -59,4 +55,4 @@ export const Conversation: Story = {
       </Message>
     </MessageGroup>
   ),
-};
+});

@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Plus } from 'lucide-react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { BUTTON_SIZES, BUTTON_VARIANTS, Button, buttonVariants } from '../../src';
 
-const meta: Meta<typeof Button> = {
+const meta = preview.meta({
   title: 'Actions/Button',
   component: Button,
   args: { children: 'Button', onClick: fn() },
@@ -12,24 +12,20 @@ const meta: Meta<typeof Button> = {
     variant: { control: 'inline-radio', options: BUTTON_VARIANTS },
     size: { control: 'inline-radio', options: BUTTON_SIZES },
   },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The button as on a page: its look, size and state are the args.
-export const Playground: Story = {};
+export const Playground = meta.story();
 
-export const CallsOnClickWhenClicked: Story = {
+export const CallsOnClickWhenClicked = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Button' }));
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
-};
+});
 
 // A toggle that is on, as an open popup's trigger shows.
-export const Pressed: Story = {
+export const Pressed = meta.story({
   args: {
     variant: 'outline',
     size: 'icon',
@@ -37,10 +33,10 @@ export const Pressed: Story = {
     'aria-pressed': true,
     children: <Plus />,
   },
-};
+});
 
 // Every look in every size, a row for each look, and each also disabled.
-export const AllLooks: Story = {
+export const AllLooks = meta.story({
   render: () => (
     <div className='grid w-fit grid-cols-[auto_repeat(16,auto)] items-center gap-2'>
       {BUTTON_VARIANTS.map((variant) => (
@@ -63,14 +59,14 @@ export const AllLooks: Story = {
       ))}
     </div>
   ),
-};
+});
 
 // A link that looks like a button: an <a> with the classes of buttonVariants,
 // since a link keeps its own role.
-export const AsLink: Story = {
+export const AsLink = meta.story({
   render: () => (
     <a href='#top' className={buttonVariants({ variant: 'outline' })}>
       A link
     </a>
   ),
-};
+});

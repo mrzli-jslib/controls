@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FileCode } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { createHighlighterCore, type HighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   CODE_BLOCK_SIZES,
   CodeBlock,
@@ -102,7 +102,7 @@ function HighlightedFruits({ lineNumbers = false }: { readonly lineNumbers?: boo
   );
 }
 
-const meta: Meta<typeof CodeBlock> = {
+const meta = preview.meta({
   title: 'Chat/Code block',
   component: CodeBlock,
   render: (args) => (
@@ -113,19 +113,15 @@ const meta: Meta<typeof CodeBlock> = {
       </CodeBlockActions>
     </CodeBlock>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div className='flex flex-col gap-3'>
       {CODE_BLOCK_SIZES.map((size) => (
@@ -138,20 +134,20 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Highlighted: Story = {
+export const Highlighted = meta.story({
   render: () => <HighlightedFruits />,
   play: async ({ canvas }) => {
     await waitFor(async () => {
       await expect(canvas.getAllByText('const')[0]).toHaveStyle({ color: 'rgb(215, 58, 73)' });
     });
   },
-};
+});
 
-export const WithLineNumbers: Story = { render: () => <HighlightedFruits lineNumbers /> };
+export const WithLineNumbers = meta.story({ render: () => <HighlightedFruits lineNumbers /> });
 
-export const Diff: Story = {
+export const Diff = meta.story({
   render: () => (
     <CodeBlock className='w-96'>
       <CodeBlockContent lineNumbers startLine={12}>
@@ -162,9 +158,9 @@ export const Diff: Story = {
       </CodeBlockContent>
     </CodeBlock>
   ),
-};
+});
 
-export const Wrapped: Story = {
+export const Wrapped = meta.story({
   render: () => (
     <CodeBlock className='w-64'>
       <CodeBlockContent wrap>
@@ -174,9 +170,9 @@ export const Wrapped: Story = {
       </CodeBlockContent>
     </CodeBlock>
   ),
-};
+});
 
-export const AnError: Story = {
+export const AnError = meta.story({
   render: () => (
     <CodeBlock variant='destructive' className='w-96'>
       <CodeBlockHeader>
@@ -185,9 +181,9 @@ export const AnError: Story = {
       <CodeBlockContent>{"TypeError: 'fruit' is undefined"}</CodeBlockContent>
     </CodeBlock>
   ),
-};
+});
 
-export const ActionsShownByTheKeyboard: Story = {
+export const ActionsShownByTheKeyboard = meta.story({
   play: async ({ canvas }) => {
     await userEvent.tab();
     await waitFor(async () => {
@@ -196,4 +192,4 @@ export const ActionsShownByTheKeyboard: Story = {
       });
     });
   },
-};
+});

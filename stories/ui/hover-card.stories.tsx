@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../../src';
 import type { HoverCardContentProps } from '../../src';
 import { POPUP_ALIGNS, POPUP_SIDES, useWriteBack } from '../playground';
@@ -10,7 +10,7 @@ import { POPUP_ALIGNS, POPUP_SIDES, useWriteBack } from '../playground';
 type HoverCardArgs = ComponentProps<typeof HoverCard> &
   Pick<HoverCardContentProps, 'side' | 'align'>;
 
-const meta: Meta<HoverCardArgs> = {
+const meta = preview.type<{ args: HoverCardArgs }>().meta({
   title: 'Overlays/Hover card',
   component: HoverCard,
   parameters: { layout: 'fullscreen' },
@@ -18,11 +18,7 @@ const meta: Meta<HoverCardArgs> = {
     side: { control: 'select', options: POPUP_SIDES },
     align: { control: 'select', options: POPUP_ALIGNS },
   },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A sentence with a link that shows a card about a fruit.
 function FruitHoverCard({ side, align, ...props }: HoverCardArgs): ReactNode {
@@ -53,13 +49,13 @@ function HoverCardPlayground(args: HoverCardArgs): ReactElement {
 
 // Starts closed. Resting the pointer on the link and the Open control in the
 // panel both open it.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false, side: 'bottom', align: 'center' },
   render: HoverCardPlayground,
-};
+});
 
 // Shown while the pointer rests on the link, or it has the focus.
-export const ShowsTheCardWhenHovered: Story = {
+export const ShowsTheCardWhenHovered = meta.story({
   render: () => <FruitHoverCard />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole('link', { name: 'Apple' }));
@@ -69,4 +65,4 @@ export const ShowsTheCardWhenHovered: Story = {
       await expect(content).toBeVisible();
     });
   },
-};
+});

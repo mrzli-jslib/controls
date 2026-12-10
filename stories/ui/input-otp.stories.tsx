@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { expect, userEvent } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   InputOTP,
   InputOTPGroup,
@@ -36,36 +36,32 @@ function SixSlots(args: CodeArgs) {
   );
 }
 
-const meta: Meta<CodeArgs> = {
+const meta = preview.type<{ args: CodeArgs }>().meta({
   title: 'Inputs/Input OTP',
   component: InputOTP,
   args: { maxLength: 6, pattern: REGEXP_ONLY_DIGITS, 'aria-label': 'Code', children: undefined },
   render: (args) => <SixSlots {...args} />,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A code field as on a page: the typed code is the `value` arg, which the
 // Controls panel edits and typing writes back.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { value: '' },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
     return <SixSlots {...args} onChange={writeBack('value')} />;
   },
-};
+});
 
-export const FilledWhenTyped: Story = {
+export const FilledWhenTyped = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('textbox', { name: 'Code' }));
     await userEvent.keyboard('123456');
     await expect(canvas.getByRole('textbox')).toHaveValue('123456');
   },
-};
+});
 
-export const LettersAndDigits: Story = {
+export const LettersAndDigits = meta.story({
   args: { maxLength: 4, pattern: REGEXP_ONLY_DIGITS_AND_CHARS, inputMode: 'text' },
   render: (args) => (
     <InputOTP {...args}>
@@ -77,9 +73,9 @@ export const LettersAndDigits: Story = {
       </InputOTPGroup>
     </InputOTP>
   ),
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { maxLength: 4 },
   render: (args) => (
     <InputOTP {...args}>
@@ -91,6 +87,6 @@ export const Invalid: Story = {
       </InputOTPGroup>
     </InputOTP>
   ),
-};
+});
 
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled = meta.story({ args: { disabled: true } });

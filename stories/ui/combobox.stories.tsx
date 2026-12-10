@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment, useState } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   Combobox,
@@ -23,15 +23,11 @@ import {
 } from '../../src';
 import { useWriteBack } from '../playground';
 
-const meta: Meta<typeof Combobox> = {
+const meta = preview.meta({
   title: 'Inputs/Combobox',
   component: Combobox,
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const FRAMEWORKS = ['Next.js', 'SvelteKit', 'Nuxt.js', 'Remix', 'Astro'] as const;
 
@@ -53,7 +49,7 @@ const NO_PICK = null;
 
 // A field that offers the frameworks, as on a page: the picked framework is
 // the `value` arg, which the Controls panel edits and a pick writes back.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { items: FRAMEWORKS, value: NO_PICK, disabled: false },
   argTypes: {
     items: { control: false },
@@ -73,11 +69,11 @@ export const Playground: Story = {
       </div>
     );
   },
-};
+});
 
 // Typing filters the frameworks, and the button at the field's end opens the
 // list. The popup is left showing the match.
-export const FiltersWhenTyped: Story = {
+export const FiltersWhenTyped = meta.story({
   render: () => (
     <div className='m-4'>
       <Combobox items={FRAMEWORKS}>
@@ -97,11 +93,11 @@ export const FiltersWhenTyped: Story = {
     });
     await expect(screen.queryByRole('option', { name: 'Remix' })).toBeNull();
   },
-};
+});
 
 // A picked framework, with a button that clears it beside the trigger. When it
 // opens, it shows every framework while the typed text is still the picked one.
-export const WithClear: Story = {
+export const WithClear = meta.story({
   render: () => (
     <div className='m-4'>
       <Combobox items={FRAMEWORKS} defaultValue='Astro'>
@@ -122,10 +118,10 @@ export const WithClear: Story = {
       await expect(first).toBeVisible();
     });
   },
-};
+});
 
 // Open on typed text that matches no framework.
-export const Empty: Story = {
+export const Empty = meta.story({
   render: () => (
     <div className='m-4'>
       <Combobox items={FRAMEWORKS} defaultOpen defaultInputValue='Angular'>
@@ -137,10 +133,10 @@ export const Empty: Story = {
       </Combobox>
     </div>
   ),
-};
+});
 
 // A field marked invalid, with a red border.
-export const Invalid: Story = {
+export const Invalid = meta.story({
   render: () => (
     <div className='m-4'>
       <Combobox items={FRAMEWORKS}>
@@ -152,10 +148,10 @@ export const Invalid: Story = {
       </Combobox>
     </div>
   ),
-};
+});
 
 // A picked framework in a field that ignores presses.
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () => (
     <div className='m-4'>
       <Combobox items={FRAMEWORKS} defaultValue='Remix' disabled>
@@ -166,7 +162,7 @@ export const Disabled: Story = {
       </Combobox>
     </div>
   ),
-};
+});
 
 interface Produce {
   readonly value: string;
@@ -199,7 +195,7 @@ const PRODUCE: readonly ProduceGroup[] = [
 ];
 
 // Groups with a line between them, a picked item and a disabled one.
-export const Groups: Story = {
+export const Groups = meta.story({
   render: () => (
     <div className='m-4'>
       <Combobox items={PRODUCE} defaultValue={PRODUCE[0]?.items[1]} defaultOpen>
@@ -227,12 +223,12 @@ export const Groups: Story = {
       </Combobox>
     </div>
   ),
-};
+});
 
 const FRUITS = ['Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple'] as const;
 
 // A button that shows the picked fruit and opens a popup with the field.
-export const FieldInPopup: Story = {
+export const FieldInPopup = meta.story({
   render: () => (
     <div className='m-4'>
       <Combobox items={FRUITS}>
@@ -264,7 +260,7 @@ export const FieldInPopup: Story = {
       await expect(trigger).toHaveTextContent('Grapes');
     });
   },
-};
+});
 
 interface FrameworkChipsProps {
   readonly value: readonly string[];
@@ -303,7 +299,7 @@ interface MultipleArgs {
 // Several frameworks picked, as on a page: the picks are the `value` arg,
 // which a pick or a chip's remove button writes back, and `limit` hides the
 // chips after it while the field has no focus.
-export const Multiple: StoryObj<MultipleArgs> = {
+export const Multiple = meta.type<{ args: MultipleArgs }>().story({
   args: { value: ['Next.js', 'Astro'], limit: undefined },
   argTypes: {
     value: { control: 'check', options: FRAMEWORKS },
@@ -317,7 +313,7 @@ export const Multiple: StoryObj<MultipleArgs> = {
       </div>
     );
   },
-};
+});
 
 // The chip list in an inner component, which keeps the picks in React's state.
 function LimitedFrameworkChips() {
@@ -327,7 +323,7 @@ function LimitedFrameworkChips() {
 
 // Five frameworks picked with a limit of 2: two chips and a "+3" chip while
 // the field has no focus, and every chip once a press in the field focuses it.
-export const ShowsEveryChipOnFocus: Story = {
+export const ShowsEveryChipOnFocus = meta.story({
   render: () => (
     <div className='m-4'>
       <LimitedFrameworkChips />
@@ -349,4 +345,4 @@ export const ShowsEveryChipOnFocus: Story = {
     await expect(canvas.getByPlaceholderText('Add a framework')).toHaveFocus();
     await expect(canvas.queryByText('+3', { exact: true })).toBeNull();
   },
-};
+});

@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bold } from 'lucide-react';
 import { Fragment, type ComponentProps, type ReactElement } from 'react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { TOGGLE_SIZES, TOGGLE_VARIANTS, Toggle } from '../../src';
 import { useWriteBack } from '../playground';
 
@@ -14,7 +14,7 @@ function renderToggle(args: ComponentProps<typeof Toggle>): ReactElement {
   );
 }
 
-const meta: Meta<typeof Toggle> = {
+const meta = preview.meta({
   title: 'Actions/Toggle',
   component: Toggle,
   args: { onPressedChange: fn() },
@@ -23,14 +23,10 @@ const meta: Meta<typeof Toggle> = {
     size: { control: 'inline-radio', options: TOGGLE_SIZES },
   },
   render: renderToggle,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The toggle as on a page: its pressed state is an arg, written back on a click.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { pressed: false },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -39,19 +35,19 @@ export const Playground: Story = {
       onPressedChange: writeBack('pressed', { action: args.onPressedChange }),
     });
   },
-};
+});
 
-export const PressedWhenClicked: Story = {
+export const PressedWhenClicked = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const toggle = canvas.getByRole('button', { name: 'Bold' });
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(args.onPressedChange).toHaveBeenCalled();
   },
-};
+});
 
 // Every look in every size, a row for each look, each size also pressed.
-export const AllLooks: Story = {
+export const AllLooks = meta.story({
   render: () => (
     <div className='grid w-fit grid-cols-[auto_repeat(6,auto)] items-center gap-2'>
       {TOGGLE_VARIANTS.map((variant) => (
@@ -73,6 +69,6 @@ export const AllLooks: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled = meta.story({ args: { disabled: true } });

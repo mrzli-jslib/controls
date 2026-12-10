@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   Card,
@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '../../src';
 
-const meta: Meta<typeof Card> = {
+const meta = preview.meta({
   title: 'Data display/Card',
   component: Card,
   render: (args) => (
@@ -28,17 +28,13 @@ const meta: Meta<typeof Card> = {
       <CardFooter>12 fruits</CardFooter>
     </Card>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Favorites')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Add' })).toBeVisible();
   },
-};
+});
 
-export const Small: Story = { args: { size: 'sm' } };
+export const Small = meta.story({ args: { size: 'sm' } });

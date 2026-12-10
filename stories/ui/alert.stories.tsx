@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TriangleAlert } from 'lucide-react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from '../../src';
 
-const meta: Meta<typeof Alert> = {
+const meta = preview.meta({
   title: 'Feedback/Alert',
   component: Alert,
   render: (args) => (
@@ -17,16 +17,12 @@ const meta: Meta<typeof Alert> = {
       </AlertAction>
     </Alert>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('alert')).toHaveTextContent(/The save failed/);
   },
-};
+});
 
-export const Destructive: Story = { args: { variant: 'destructive' } };
+export const Destructive = meta.story({ args: { variant: 'destructive' } });

@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { DirectionProvider, Slider } from '../../src';
 
-const meta: Meta<typeof DirectionProvider> = {
+const meta = preview.meta({
   title: 'Layout/Direction',
   component: DirectionProvider,
   args: { direction: 'rtl' },
@@ -14,21 +14,17 @@ const meta: Meta<typeof DirectionProvider> = {
       </DirectionProvider>
     </div>
   ),
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A slider that fills from the right, whose value the left arrow raises.
-export const LeftArrowRaisesARightToLeftSlider: Story = {
+export const LeftArrowRaisesARightToLeftSlider = meta.story({
   play: async ({ canvas, userEvent }) => {
     const thumb = canvas.getByRole('slider', { name: 'Volume' });
     thumb.focus();
     await userEvent.keyboard('{ArrowLeft}');
     await expect(thumb).toHaveValue('31');
   },
-};
+});
 
 // The same slider, left to right, which fills from the left.
-export const LeftToRight: Story = { args: { direction: 'ltr' } };
+export const LeftToRight = meta.story({ args: { direction: 'ltr' } });

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
+import preview from '../.storybook/preview';
 import { FadingScroll } from '../src';
 
 function rows(count: number): ReactNode {
@@ -11,7 +11,7 @@ function rows(count: number): ReactNode {
   ));
 }
 
-const meta: Meta<typeof FadingScroll> = {
+const meta = preview.meta({
   title: 'Layout/Fading scroll',
   component: FadingScroll,
   decorators: [
@@ -22,15 +22,11 @@ const meta: Meta<typeof FadingScroll> = {
     ),
   ],
   args: { className: 'min-h-0 flex-1', children: rows(40) },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A list longer than its box: its bottom edge fades until it is scrolled to its
 // end, its top once it is scrolled.
-export const Long: Story = {};
+export const Long = meta.story();
 
 // A list that fits: no fade.
-export const Short: Story = { args: { children: rows(4) } };
+export const Short = meta.story({ args: { children: rows(4) } });

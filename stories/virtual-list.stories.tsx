@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactNode, useState } from 'react';
 import { expect } from 'storybook/test';
 
+import preview from '../.storybook/preview';
 import { Button, VirtualList, type VirtualListProps } from '../src';
 
 function row(index: number): ReactNode {
@@ -10,7 +10,7 @@ function row(index: number): ReactNode {
   );
 }
 
-const meta: Meta<typeof VirtualList> = {
+const meta = preview.meta({
   title: 'Data display/Virtual list',
   component: VirtualList,
   decorators: [
@@ -27,22 +27,18 @@ const meta: Meta<typeof VirtualList> = {
     selected: undefined,
     renderRow: row,
   },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A list of 100,000 rows to start with: only those on screen are drawn.
-export const Playground: Story = { argTypes: { renderRow: { control: false } } };
+export const Playground = meta.story({ argTypes: { renderRow: { control: false } } });
 
 // A row selected far down: the list opens with it in view.
-export const Selected: Story = { args: { selected: 4000 } };
+export const Selected = meta.story({ args: { selected: 4000 } });
 
 // The selected row in a look of its own.
-export const OwnRowLook: Story = {
+export const OwnRowLook = meta.story({
   args: { selected: 2, rowClassName: 'data-[state=selected]:bg-primary/15' },
-};
+});
 
 // Steps of 50 rows, so that each one scrolls.
 const STEP = 50;
@@ -78,10 +74,10 @@ function SteppedList(args: VirtualListProps) {
   );
 }
 
-export const Stepping: Story = {
+export const Stepping = meta.story({
   render: (args) => <SteppedList {...args} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Down' }));
     await expect(await canvas.findByText(`Situation ${STEP + 1}`)).toBeVisible();
   },
-};
+});

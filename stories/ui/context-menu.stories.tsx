@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Copy, Trash2 } from 'lucide-react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -20,15 +20,11 @@ import {
 } from '../../src';
 import { useWriteBack } from '../playground';
 
-const meta: Meta<typeof ContextMenu> = {
+const meta = preview.meta({
   title: 'Menus and navigation/Context menu',
   component: ContextMenu,
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function ChartArea() {
   return (
@@ -82,7 +78,7 @@ function ChartActions() {
 
 // The menu as on a page. Its open state is an arg, which every change of the
 // menu writes back.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -95,12 +91,12 @@ export const Playground: Story = {
       </div>
     );
   },
-};
+});
 
 // A right click on the area opens the menu at the pointer: items with icons
 // and a shortcut, a submenu, settings ticked as checkboxes, a choice of one,
 // and a destructive item.
-export const OpensOnRightClick: Story = {
+export const OpensOnRightClick = meta.story({
   render: () => (
     <div className='m-4'>
       <ContextMenu>
@@ -121,4 +117,4 @@ export const OpensOnRightClick: Story = {
       await expect(copy).toBeVisible();
     });
   },
-};
+});

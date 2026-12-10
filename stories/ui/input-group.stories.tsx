@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Copy, Search } from 'lucide-react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   InputGroup,
   InputGroupAddon,
@@ -11,18 +11,14 @@ import {
   InputGroupTextarea,
 } from '../../src';
 
-const meta: Meta<typeof InputGroup> = {
+const meta = preview.meta({
   title: 'Inputs/Input group',
   component: InputGroup,
   args: { className: 'w-64' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The group's settings only: the typed text lives in its input, not in an arg.
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => (
     <InputGroup {...args}>
       <InputGroupAddon>
@@ -36,9 +32,9 @@ export const Playground: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
-};
+});
 
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
   render: (args) => (
     <InputGroup {...args}>
       <InputGroupInput aria-label='Search' placeholder='Search' />
@@ -52,9 +48,9 @@ export const WithIcon: Story = {
     await userEvent.click(input);
     await expect(input).toHaveFocus();
   },
-};
+});
 
-export const WithTextAndButton: Story = {
+export const WithTextAndButton = meta.story({
   render: (args) => (
     <InputGroup {...args}>
       <InputGroupAddon>
@@ -68,9 +64,9 @@ export const WithTextAndButton: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
-};
+});
 
-export const WithTextarea: Story = {
+export const WithTextarea = meta.story({
   render: (args) => (
     <InputGroup {...args}>
       <InputGroupTextarea aria-label='Message' placeholder='Message' />
@@ -82,12 +78,12 @@ export const WithTextarea: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   render: (args) => (
     <InputGroup {...args}>
       <InputGroupInput aria-label='Name' aria-invalid defaultValue='???' />
     </InputGroup>
   ),
-};
+});

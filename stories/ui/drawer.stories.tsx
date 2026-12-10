@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactElement, ReactNode } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   Drawer,
@@ -16,15 +16,11 @@ import {
 import type { DrawerProps } from '../../src';
 import { useWriteBack } from '../playground';
 
-const meta: Meta<typeof Drawer> = {
+const meta = preview.meta({
   title: 'Overlays/Drawer',
   component: Drawer,
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A drawer of filters, opened from its trigger.
 function FiltersDrawer(props: DrawerProps): ReactNode {
@@ -53,13 +49,13 @@ function DrawerPlayground(args: DrawerProps): ReactElement {
 }
 
 // Starts closed. The trigger and the Open control in the panel both open it.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false, swipeDirection: 'down', showSwipeHandle: true },
   render: DrawerPlayground,
-};
+});
 
 // Opened from its trigger, at the bottom, and closed by its Cancel button.
-export const OpensFromTriggerAndClosesOnCancel: Story = {
+export const OpensFromTriggerAndClosesOnCancel = meta.story({
   render: () => <FiltersDrawer showSwipeHandle />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Filters' }));
@@ -73,11 +69,11 @@ export const OpensFromTriggerAndClosesOnCancel: Story = {
       await expect(screen.queryByRole('dialog')).toBeNull();
     });
   },
-};
+});
 
 // Open from the start, at the bottom, and stopping at a third of the page's
 // height, from where a swipe up opens it fully.
-export const OpenWithSnapPoints: Story = {
+export const OpenWithSnapPoints = meta.story({
   render: () => (
     <Drawer defaultOpen snapPoints={[0.33, 1]} showSwipeHandle>
       <DrawerContent>
@@ -93,4 +89,4 @@ export const OpenWithSnapPoints: Story = {
       </DrawerContent>
     </Drawer>
   ),
-};
+});

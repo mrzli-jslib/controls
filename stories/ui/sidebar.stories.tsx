@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Ellipsis, FileText, House, ImageIcon, Plus, Settings } from 'lucide-react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   SIDEBAR_COLLAPSIBLES,
   SIDEBAR_SIDES,
@@ -113,41 +113,37 @@ function FilesPage(props: SidebarProps) {
   );
 }
 
-const meta: Meta<typeof Sidebar> = {
+const meta = preview.meta({
   title: 'Menus and navigation/Sidebar',
   component: Sidebar,
   // The sidebar is fixed to the screen, so each story is a page of its own,
   // also on the docs page.
-  parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: 400 } } },
+  parameters: { layout: 'fullscreen', docs: { story: { inline: false, iframeHeight: '400px' } } },
   render: (args) => <FilesPage {...args} />,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The sidebar as on a page, with its settings as args.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { side: 'left', variant: 'sidebar', collapsible: 'offcanvas' },
   argTypes: {
     side: { control: 'inline-radio', options: SIDEBAR_SIDES },
     variant: { control: 'inline-radio', options: SIDEBAR_VARIANTS },
     collapsible: { control: 'inline-radio', options: SIDEBAR_COLLAPSIBLES },
   },
-};
+});
 
 // Open beside the page, on a wide screen, with the current page marked and its
 // sub-pages shown.
-export const ShowsTheCurrentPageAndItsSubPages: Story = {
+export const ShowsTheCurrentPageAndItsSubPages = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Home' })).toHaveAttribute('data-active');
     await expect(canvas.getByRole('link', { name: 'Drafts' })).toBeVisible();
   },
-};
+});
 
 // Narrowed to its icons by its trigger, with collapsible='icon'; a tooltip
 // names each icon.
-export const CollapsedToIconsByItsTrigger: Story = {
+export const CollapsedToIconsByItsTrigger = meta.story({
   args: { collapsible: 'icon' },
   play: async ({ canvas, userEvent }) => {
     // The rail has the same name as the trigger.
@@ -164,15 +160,15 @@ export const CollapsedToIconsByItsTrigger: Story = {
     });
     await expect(canvas.queryByRole('link', { name: 'Drafts' })).toBeNull();
   },
-};
+});
 
 // The looks that differ from the default, each in a frame of its own, because
 // a sidebar is fixed to the screen. Floating stands inside the edge of the
 // page, with a ring and a shadow. Inset is on the sidebar's color, beside the
 // page that floats on it. The frame stands in for the screen, so the sidebar
 // and the page are as tall as the frame, not the viewport.
-export const Variants: Story = {
-  parameters: { docs: { story: { inline: false, iframeHeight: 820 } } },
+export const Variants = meta.story({
+  parameters: { docs: { story: { inline: false, iframeHeight: '820px' } } },
   render: () => (
     <div className='flex flex-col gap-4'>
       {(['floating', 'inset'] as const).map((variant) => (
@@ -185,10 +181,10 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-};
+});
 
 // A sheet on a phone, opened by its trigger.
-export const OpenedAsASheetOnAPhone: Story = {
+export const OpenedAsASheetOnAPhone = meta.story({
   globals: { viewport: { value: 'mobile2', isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Toggle Sidebar' }));
@@ -198,10 +194,10 @@ export const OpenedAsASheetOnAPhone: Story = {
     });
     await expect(screen.getByRole('button', { name: 'Documents' })).toBeVisible();
   },
-};
+});
 
 // A menu whose items are loading.
-export const Loading: Story = {
+export const Loading = meta.story({
   render: (args) => (
     <SidebarProvider>
       <Sidebar {...args}>
@@ -221,4 +217,4 @@ export const Loading: Story = {
       <SidebarInset />
     </SidebarProvider>
   ),
-};
+});

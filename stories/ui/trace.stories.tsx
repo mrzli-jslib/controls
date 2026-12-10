@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Search } from 'lucide-react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   TRACE_STATUSES,
   Trace,
@@ -14,7 +14,7 @@ import {
   TraceTitle,
 } from '../../src';
 
-const meta: Meta<typeof Trace> = {
+const meta = preview.meta({
   title: 'Chat/Trace',
   component: Trace,
   render: (args) => (
@@ -28,19 +28,15 @@ const meta: Meta<typeof Trace> = {
       </TraceLine>
     </Trace>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Looked up the plums')).toBeVisible();
   },
-};
+});
 
-export const Statuses: Story = {
+export const Statuses = meta.story({
   render: () => (
     <Trace>
       {TRACE_STATUSES.map((status) => (
@@ -50,9 +46,9 @@ export const Statuses: Story = {
       ))}
     </Trace>
   ),
-};
+});
 
-export const OpensWhenPressed: Story = {
+export const OpensWhenPressed = meta.story({
   render: () => (
     <Trace>
       <TraceCollapsible>
@@ -69,9 +65,9 @@ export const OpensWhenPressed: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Looked up the plums' }));
     await expect(await canvas.findByText('Found three kinds.')).toBeVisible();
   },
-};
+});
 
-export const AsALink: Story = {
+export const AsALink = meta.story({
   render: () => (
     <Trace>
       {/* The link's text is in its line, which the rule cannot see. */}
@@ -83,4 +79,4 @@ export const AsALink: Story = {
       </a>
     </Trace>
   ),
-};
+});

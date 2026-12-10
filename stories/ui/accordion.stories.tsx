@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../src';
 import { useWriteBack } from '../playground';
 
@@ -27,7 +27,7 @@ const ITEMS: ReactNode = (
   </>
 );
 
-const meta: Meta<typeof Accordion<string>> = {
+const meta = preview.meta({
   title: 'Layout/Accordion',
   component: Accordion,
   render: (args) => (
@@ -35,15 +35,11 @@ const meta: Meta<typeof Accordion<string>> = {
       {ITEMS}
     </Accordion>
   ),
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The accordion is controlled: `value`, the list of the open items, is an arg,
 // and each click writes it back.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { value: [], multiple: false },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -53,15 +49,17 @@ export const Playground: Story = {
       </Accordion>
     );
   },
-};
+});
 
-export const SeveralOpen: Story = { args: { multiple: true, defaultValue: ['fees', 'hours'] } };
+export const SeveralOpen = meta.story({
+  args: { multiple: true, defaultValue: ['fees', 'hours'] },
+});
 
-export const OpensWhenClicked: Story = {
+export const OpensWhenClicked = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'What are the fees?' }));
     await expect(
       canvas.getByText('None for a day pass, and a small one for a guided tour.'),
     ).toBeVisible();
   },
-};
+});

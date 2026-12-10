@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Bubble,
   BubbleContent,
@@ -74,7 +74,7 @@ function Transcript({ turns, children, ...settings }: TranscriptProps): ReactNod
 // The provider applies `defaultScrollPosition` when its messages first
 // render, so the tree is keyed on it, and a change in the panel mounts it
 // again from the new position.
-const meta: Meta<typeof MessageScrollerProvider> = {
+const meta = preview.meta({
   title: 'Chat/Message scroller',
   component: MessageScrollerProvider,
   args: { defaultScrollPosition: 'end', autoScroll: false },
@@ -85,15 +85,11 @@ const meta: Meta<typeof MessageScrollerProvider> = {
   render: ({ children: _children, ...settings }) => (
     <Transcript key={settings.defaultScrollPosition} turns={TURNS} {...settings} />
   ),
-};
+});
 
-export default meta;
+export const Playground = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {};
-
-export const ScrolledToTheEndByItsButton: Story = {
+export const ScrolledToTheEndByItsButton = meta.story({
   args: { defaultScrollPosition: 'start' },
   play: async ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Scroll to end' });
@@ -107,7 +103,7 @@ export const ScrolledToTheEndByItsButton: Story = {
       ).toHaveAttribute('data-active', 'true');
     });
   },
-};
+});
 
 function Growing(): ReactNode {
   const [turns, setTurns] = useState<readonly Turn[]>(TURNS.slice(0, 4));
@@ -128,7 +124,7 @@ function Growing(): ReactNode {
   );
 }
 
-export const FollowingNewMessages: Story = {
+export const FollowingNewMessages = meta.story({
   parameters: { controls: { disable: true } },
   render: () => <Growing />,
-};
+});

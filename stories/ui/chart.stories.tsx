@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Area,
   AreaChart,
@@ -14,6 +13,7 @@ import {
 } from 'recharts';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   type ChartConfig,
   ChartContainer,
@@ -36,35 +36,31 @@ const FRUITS: ChartConfig = {
   pears: { label: 'Pears', color: 'var(--chart-4)' },
 };
 
-const meta: Meta<typeof ChartContainer> = {
+// The chart that the stories show unless one sets its own.
+const BARS = (
+  <BarChart data={DAYS}>
+    <CartesianGrid vertical={false} />
+    <XAxis dataKey='day' tickLine={false} axisLine={false} tickMargin={8} />
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <ChartLegend content={<ChartLegendContent />} />
+    <Bar dataKey='apples' fill='var(--color-apples)' />
+    <Bar dataKey='pears' fill='var(--color-pears)' />
+  </BarChart>
+);
+
+const meta = preview.meta({
   title: 'Data display/Chart',
   component: ChartContainer,
-  args: { config: FRUITS, className: 'w-96' },
-  render: (args) => (
-    <ChartContainer {...args}>
-      <BarChart data={DAYS}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey='day' tickLine={false} axisLine={false} tickMargin={8} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <ChartLegend content={<ChartLegendContent />} />
-        <Bar dataKey='apples' fill='var(--color-apples)' />
-        <Bar dataKey='pears' fill='var(--color-pears)' />
-      </BarChart>
-    </ChartContainer>
-  ),
-};
+  args: { config: FRUITS, className: 'w-96', children: BARS },
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Bars: Story = {
+export const Bars = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('Apples')).toBeVisible();
   },
-};
+});
 
-export const Lines: Story = {
+export const Lines = meta.story({
   render: (args) => (
     <ChartContainer {...args}>
       <LineChart data={DAYS}>
@@ -77,9 +73,9 @@ export const Lines: Story = {
       </LineChart>
     </ChartContainer>
   ),
-};
+});
 
-export const StackedAreas: Story = {
+export const StackedAreas = meta.story({
   render: (args) => (
     <ChartContainer {...args}>
       <AreaChart data={DAYS}>
@@ -103,7 +99,7 @@ export const StackedAreas: Story = {
       </AreaChart>
     </ChartContainer>
   ),
-};
+});
 
 const COLORS = [
   { color: 'red', votes: 12, fill: 'var(--color-red)' },
@@ -118,7 +114,7 @@ const COLOR_CONFIG: ChartConfig = {
   blue: { label: 'Blue', color: 'var(--chart-5)' },
 };
 
-export const PieOfCategories: Story = {
+export const PieOfCategories = meta.story({
   args: { config: COLOR_CONFIG, className: 'aspect-square w-64' },
   render: (args) => (
     <ChartContainer {...args}>
@@ -129,9 +125,9 @@ export const PieOfCategories: Story = {
       </PieChart>
     </ChartContainer>
   ),
-};
+});
 
-export const SeriesWithoutColors: Story = {
+export const SeriesWithoutColors = meta.story({
   args: { config: { apples: { label: 'Apples' }, pears: { label: 'Pears' } } },
   render: (args) => (
     <ChartContainer {...args}>
@@ -143,4 +139,4 @@ export const SeriesWithoutColors: Story = {
       </BarChart>
     </ChartContainer>
   ),
-};
+});

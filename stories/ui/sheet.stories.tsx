@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   Input,
@@ -23,16 +23,12 @@ import { useWriteBack } from '../playground';
 // The sheet's props, and the side of the page that its content stands at.
 type SheetArgs = ComponentProps<typeof Sheet> & Pick<SheetContentProps, 'side' | 'showCloseButton'>;
 
-const meta: Meta<SheetArgs> = {
+const meta = preview.type<{ args: SheetArgs }>().meta({
   title: 'Overlays/Sheet',
   component: Sheet,
   parameters: { layout: 'fullscreen' },
   argTypes: { side: { control: 'select', options: SHEET_SIDES } },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A sheet of settings, opened from its trigger.
 function SettingsSheet({ side, showCloseButton, ...props }: SheetArgs): ReactNode {
@@ -64,13 +60,13 @@ function SheetPlayground(args: SheetArgs): ReactElement {
 }
 
 // Starts closed. The trigger and the Open control in the panel both open it.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false, side: 'right' },
   render: SheetPlayground,
-};
+});
 
 // Opened from its trigger, at the right, and closed by its Cancel button.
-export const OpensFromTriggerAndClosesOnCancel: Story = {
+export const OpensFromTriggerAndClosesOnCancel = meta.story({
   render: () => <SettingsSheet />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
@@ -84,11 +80,11 @@ export const OpensFromTriggerAndClosesOnCancel: Story = {
       await expect(screen.queryByRole('dialog')).toBeNull();
     });
   },
-};
+});
 
 // Content taller than the window: the body scrolls, and the header, the footer
 // and the close button stay in view.
-export const LongContent: Story = {
+export const LongContent = meta.story({
   render: () => (
     <Sheet defaultOpen>
       <SheetContent>
@@ -127,4 +123,4 @@ export const LongContent: Story = {
       await expect(screen.getByRole('button', { name: 'Close' })).toBeVisible();
     });
   },
-};
+});

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { File } from 'lucide-react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   Item,
@@ -14,7 +14,7 @@ import {
   ItemTitle,
 } from '../../src';
 
-const meta: Meta<typeof Item> = {
+const meta = preview.meta({
   title: 'Data display/Item',
   component: Item,
   args: { className: 'w-96', variant: 'outline' },
@@ -34,24 +34,20 @@ const meta: Meta<typeof Item> = {
       </ItemActions>
     </Item>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('report.pdf')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Open' })).toBeVisible();
   },
-};
+});
 
-export const Muted: Story = { args: { variant: 'muted' } };
+export const Muted = meta.story({ args: { variant: 'muted' } });
 
-export const Small: Story = { args: { size: 'xs' } };
+export const Small = meta.story({ args: { size: 'xs' } });
 
-export const AsALink: Story = {
+export const AsALink = meta.story({
   args: {
     // The link's text is the item's children, which the rule cannot see.
     // oxlint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label
@@ -65,9 +61,9 @@ export const AsALink: Story = {
       </ItemContent>
     </Item>
   ),
-};
+});
 
-export const InAGroup: Story = {
+export const InAGroup = meta.story({
   render: () => (
     <ItemGroup className='w-96'>
       <Item>
@@ -83,4 +79,4 @@ export const InAGroup: Story = {
       </Item>
     </ItemGroup>
   ),
-};
+});

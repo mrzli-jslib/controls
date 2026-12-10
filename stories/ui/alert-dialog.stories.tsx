@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,15 +20,11 @@ import {
 } from '../../src';
 import { useWriteBack } from '../playground';
 
-const meta: Meta<typeof AlertDialog> = {
+const meta = preview.meta({
   title: 'Overlays/Alert dialog',
   component: AlertDialog,
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A dialog whose action deletes the list and closes it, as its caller keeps
 // whether it is open.
@@ -81,13 +77,13 @@ function AlertDialogPlayground(args: ComponentProps<typeof AlertDialog>): ReactE
 }
 
 // Starts closed. The trigger and the Open control in the panel both open it.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false },
   render: AlertDialogPlayground,
-};
+});
 
 // Opened from its trigger, and closed by its action.
-export const OpensFromTriggerAndClosesOnDelete: Story = {
+export const OpensFromTriggerAndClosesOnDelete = meta.story({
   render: () => <StatefulDeleteDialog />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Delete the list' }));
@@ -101,10 +97,10 @@ export const OpensFromTriggerAndClosesOnDelete: Story = {
       await expect(screen.queryByRole('alertdialog')).toBeNull();
     });
   },
-};
+});
 
 // Open from the start, with a media beside its title on a wide screen.
-export const OpenWithMedia: Story = {
+export const OpenWithMedia = meta.story({
   render: () => (
     <AlertDialog defaultOpen>
       <AlertDialogContent>
@@ -124,10 +120,10 @@ export const OpenWithMedia: Story = {
       </AlertDialogContent>
     </AlertDialog>
   ),
-};
+});
 
 // The small size, open from the start: centered, with its buttons side by side.
-export const OpenSmall: Story = {
+export const OpenSmall = meta.story({
   render: () => (
     <AlertDialog defaultOpen>
       <AlertDialogContent size='sm'>
@@ -145,11 +141,11 @@ export const OpenSmall: Story = {
       </AlertDialogContent>
     </AlertDialog>
   ),
-};
+});
 
 // Content taller than the window: the body scrolls, and the header and the
 // footer stay in view.
-export const LongContent: Story = {
+export const LongContent = meta.story({
   render: () => (
     <AlertDialog defaultOpen>
       <AlertDialogContent>
@@ -186,4 +182,4 @@ export const LongContent: Story = {
       screen.getByRole('button', { name: 'Delete' }).getBoundingClientRect().bottom,
     ).toBeLessThanOrEqual(box.bottom);
   },
-};
+});

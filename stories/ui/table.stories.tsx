@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../.storybook/preview';
 import {
   Table,
   TableBody,
@@ -11,14 +10,10 @@ import {
   TableRow,
 } from '../../src';
 
-const meta: Meta<typeof Table> = {
+const meta = preview.meta({
   title: 'Data display/Table',
   component: Table,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 interface Row {
   readonly fruit: string;
@@ -33,7 +28,7 @@ const ROWS: readonly Row[] = [
   { fruit: 'Plum', weight: '64.2', crates: '8' },
 ];
 
-export const Default: Story = {
+export const Default = meta.story({
   render: () => (
     <Table className='w-auto'>
       <TableCaption>The fruit of the last harvest.</TableCaption>
@@ -62,9 +57,9 @@ export const Default: Story = {
       </TableFooter>
     </Table>
   ),
-};
+});
 
-export const SelectedRow: Story = {
+export const SelectedRow = meta.story({
   render: () => (
     <Table className='w-auto'>
       <TableBody>
@@ -81,10 +76,10 @@ export const SelectedRow: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
 // The head stays on top while the rows scroll in the table's box.
-export const StickyHead: Story = {
+export const StickyHead = meta.story({
   render: () => (
     <div className='w-fit border border-border'>
       <Table className='w-auto' containerClassName='max-h-40'>
@@ -105,4 +100,4 @@ export const StickyHead: Story = {
       </Table>
     </div>
   ),
-};
+});

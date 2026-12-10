@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   cn,
   Menubar,
@@ -21,15 +21,11 @@ import {
   MenubarTrigger,
 } from '../../src';
 
-const meta: Meta<typeof Menubar> = {
+const meta = preview.meta({
   title: 'Menus and navigation/Menubar',
   component: Menubar,
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function AppMenus({ className, ...props }: ComponentProps<typeof Menubar>) {
   return (
@@ -81,12 +77,12 @@ function AppMenus({ className, ...props }: ComponentProps<typeof Menubar>) {
 
 // The menubar as on a page, with its last trigger disabled. Each menu keeps
 // its own open state, so the Controls panel has only its settings.
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) => <AppMenus {...args} />,
-};
+});
 
 // A click on a trigger opens its menu below the menubar.
-export const OpensOnClick: Story = {
+export const OpensOnClick = meta.story({
   render: () => <AppMenus />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('menuitem', { name: 'View' }));
@@ -97,4 +93,4 @@ export const OpensOnClick: Story = {
       await expect(labels).toBeVisible();
     });
   },
-};
+});

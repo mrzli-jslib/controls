@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Copy, Pencil, Trash2 } from 'lucide-react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Button,
   DropdownMenu,
@@ -21,15 +21,11 @@ import {
 } from '../../src';
 import { useWriteBack } from '../playground';
 
-const meta: Meta<typeof DropdownMenu> = {
+const meta = preview.meta({
   title: 'Menus and navigation/Dropdown menu',
   component: DropdownMenu,
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function ListActions() {
   return (
@@ -69,7 +65,7 @@ function ListActions() {
 
 // The menu as on a page. Its open state is an arg, which every change of the
 // menu writes back.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -82,11 +78,11 @@ export const Playground: Story = {
       </div>
     );
   },
-};
+});
 
 // A click on the trigger opens the menu below it: items with icons and
 // shortcuts, a disabled one, a submenu and a destructive item.
-export const OpensOnClick: Story = {
+export const OpensOnClick = meta.story({
   render: () => (
     <div className='m-4'>
       <DropdownMenu>
@@ -104,10 +100,10 @@ export const OpensOnClick: Story = {
       await expect(rename).toBeVisible();
     });
   },
-};
+});
 
 // The pointer on an item that opens a submenu opens it at the item's right.
-export const OpensASubmenu: Story = {
+export const OpensASubmenu = meta.story({
   render: () => (
     <div className='m-4'>
       <DropdownMenu>
@@ -124,11 +120,11 @@ export const OpensASubmenu: Story = {
       await expect(favorites).toBeVisible();
     });
   },
-};
+});
 
 // Open from the start: settings that are ticked, as checkboxes, and a choice
 // of one, as radio buttons, each with a check mark while on.
-export const OpenWithChecksAndRadios: Story = {
+export const OpenWithChecksAndRadios = meta.story({
   render: () => (
     <div className='m-4'>
       <DropdownMenu defaultOpen>
@@ -149,4 +145,4 @@ export const OpenWithChecksAndRadios: Story = {
       </DropdownMenu>
     </div>
   ),
-};
+});

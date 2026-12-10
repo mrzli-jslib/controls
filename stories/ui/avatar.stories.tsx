@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Avatar,
   AvatarBadge,
@@ -13,16 +13,12 @@ import {
 // A 1 px image that loads at once.
 const IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=';
 
-const meta: Meta<typeof Avatar> = {
+const meta = preview.meta({
   title: 'Data display/Avatar',
   component: Avatar,
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const WithImage: Story = {
+export const WithImage = meta.story({
   render: (args) => (
     <Avatar {...args}>
       <AvatarImage src={IMAGE} alt='Ada' />
@@ -32,9 +28,9 @@ export const WithImage: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('img', { name: 'Ada' })).toBeVisible();
   },
-};
+});
 
-export const Fallback: Story = {
+export const Fallback = meta.story({
   render: (args) => (
     <Avatar {...args}>
       <AvatarFallback>AL</AvatarFallback>
@@ -43,23 +39,23 @@ export const Fallback: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('AL')).toBeVisible();
   },
-};
+});
 
-export const Large: Story = {
+export const Large = meta.story({
   args: { size: 'lg' },
-  render: Fallback.render,
-};
+  render: Fallback.input.render,
+});
 
-export const WithBadge: Story = {
+export const WithBadge = meta.story({
   render: (args) => (
     <Avatar {...args}>
       <AvatarFallback>AL</AvatarFallback>
       <AvatarBadge />
     </Avatar>
   ),
-};
+});
 
-export const Group: Story = {
+export const Group = meta.story({
   render: () => (
     <AvatarGroup>
       <Avatar>
@@ -71,4 +67,4 @@ export const Group: Story = {
       <AvatarGroupCount>+3</AvatarGroupCount>
     </AvatarGroup>
   ),
-};
+});

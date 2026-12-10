@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../.storybook/preview';
 import { DraftField, type DraftFieldProps } from '../src';
 import { useWriteBack } from './playground';
 
-const meta: Meta<typeof DraftField> = {
+const meta = preview.meta({
   title: 'Inputs/Draft field',
   component: DraftField,
   args: { 'aria-label': 'Crates', value: '20', onApply: fn(), onDone: fn(), className: 'w-24' },
@@ -15,20 +15,16 @@ const meta: Meta<typeof DraftField> = {
     max: { control: 'number' },
     disabled: { control: 'boolean' },
   },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The field to type in: Enter applies the text, which becomes the `value` arg, and Esc puts back
 // the applied one.
-export const Playground: Story = {
+export const Playground = meta.story({
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
     return <DraftField {...args} onApply={writeBack('value', { action: args.onApply })} />;
   },
-};
+});
 
 // The field with its value kept as a page keeps it: the text applied becomes the value. The
 // stories with a `play` keep it in state, since Vitest does not write args back.
@@ -46,7 +42,7 @@ function Kept(args: DraftFieldProps) {
   );
 }
 
-export const AppliesTextOnEnter: Story = {
+export const AppliesTextOnEnter = meta.story({
   render: (args) => <Kept {...args} />,
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole('textbox', { name: 'Crates' });
@@ -55,9 +51,9 @@ export const AppliesTextOnEnter: Story = {
     await expect(args.onApply).toHaveBeenCalledWith('50');
     await expect(field).toHaveValue('50');
   },
-};
+});
 
-export const PutsBackAppliedTextOnEscape: Story = {
+export const PutsBackAppliedTextOnEscape = meta.story({
   render: (args) => <Kept {...args} />,
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole('textbox', { name: 'Crates' });
@@ -66,10 +62,10 @@ export const PutsBackAppliedTextOnEscape: Story = {
     await expect(args.onApply).not.toHaveBeenCalled();
     await expect(field).toHaveValue('20');
   },
-};
+});
 
 // The page does not accept the text applied, so the field shows its value again.
-export const ShowsValueAgainWhenPageRejectsText: Story = {
+export const ShowsValueAgainWhenPageRejectsText = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole('textbox', { name: 'Crates' });
     await userEvent.clear(field);
@@ -77,8 +73,8 @@ export const ShowsValueAgainWhenPageRejectsText: Story = {
     await expect(args.onApply).toHaveBeenCalledWith('x');
     await expect(field).toHaveValue('20');
   },
-};
+});
 
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Numeric: Story = { args: { type: 'number' } };
+export const Numeric = meta.story({ args: { type: 'number' } });

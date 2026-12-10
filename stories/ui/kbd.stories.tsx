@@ -1,29 +1,25 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Kbd, KbdGroup } from '../../src';
 
-const meta: Meta<typeof Kbd> = {
+const meta = preview.meta({
   title: 'Data display/Kbd',
   component: Kbd,
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Single: Story = {
+export const Single = meta.story({
   args: { children: 'Esc' },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Esc')).toBeVisible();
   },
-};
+});
 
-export const Group: Story = {
+export const Group = meta.story({
   render: () => (
     <KbdGroup>
       <Kbd>Ctrl</Kbd>
       <Kbd>K</Kbd>
     </KbdGroup>
   ),
-};
+});

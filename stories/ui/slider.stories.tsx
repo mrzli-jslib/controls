@@ -1,21 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Slider } from '../../src';
 import { useWriteBack } from '../playground';
 
-const meta: Meta<typeof Slider<number>> = {
+const meta = preview.meta({
   title: 'Inputs/Slider',
   component: Slider,
   args: { defaultValue: 30, onValueChange: fn(), getThumbAriaLabel: () => 'Volume' },
   render: (args) => <Slider {...args} className='w-48' />,
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     defaultValue: undefined,
     value: 30,
@@ -35,9 +31,9 @@ export const Playground: Story = {
       />
     );
   },
-};
+});
 
-export const MovesWithArrowKeys: Story = {
+export const MovesWithArrowKeys = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const thumb = canvas.getByRole('slider', { name: 'Volume' });
     thumb.focus();
@@ -45,16 +41,16 @@ export const MovesWithArrowKeys: Story = {
     await expect(thumb).toHaveValue('31');
     await expect(args.onValueChange).toHaveBeenCalled();
   },
-};
+});
 
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => <Slider {...args} className='h-40' />,
-};
+});
 
-export const Range: Story = {
+export const Range = meta.story({
   render: () => (
     <Slider
       defaultValue={[20, 60]}
@@ -66,9 +62,9 @@ export const Range: Story = {
     await expect(canvas.getByRole('slider', { name: 'From' })).toHaveValue('20');
     await expect(canvas.getByRole('slider', { name: 'To' })).toHaveValue('60');
   },
-};
+});
 
-export const ShowsThumbLabelOnFocus: Story = {
+export const ShowsThumbLabelOnFocus = meta.story({
   args: {
     getThumbAriaValueText: (value) => `${value} percent`,
     getThumbLabel: (value) => `${value}%`,
@@ -84,4 +80,4 @@ export const ShowsThumbLabelOnFocus: Story = {
     await userEvent.keyboard('{ArrowRight}');
     await expect(canvas.getByText('31%')).toBeVisible();
   },
-};
+});

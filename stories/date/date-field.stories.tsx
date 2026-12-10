@@ -1,16 +1,16 @@
 import { Temporal } from '@js-temporal/polyfill';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { expect, fn, screen } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { DateField, type DateFieldProps, parseDayOrUndefined } from '../../src';
 
 const DAY = Temporal.PlainDate.from('2024-02-14');
 const MIN = Temporal.PlainDate.from('2023-03-15');
 const MAX = Temporal.PlainDate.from('2024-06-20');
 
-const meta: Meta<typeof DateField> = {
+const meta = preview.meta({
   title: 'Inputs/Date field',
   component: DateField,
   args: {
@@ -30,11 +30,7 @@ const meta: Meta<typeof DateField> = {
     max: { control: false },
   },
   render: (args) => <Typing {...args} />,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The day and the text as a page keeps them.
 interface Page {
@@ -90,45 +86,55 @@ function Typing(args: DateFieldProps) {
   );
 }
 
-// The Playground's args: the days as `YYYY-MM-DD` text, which the Controls
-// panel edits, since it has no control for a Temporal day.
-interface PlaygroundArgs extends Omit<DateFieldProps, 'value' | 'min' | 'max'> {
-  readonly value: string;
-  readonly min: string;
-  readonly max: string;
+// The Playground's own args: the days as `YYYY-MM-DD` text, which the
+// Controls panel edits, since it has no control for a Temporal day. They stand
+// in for `value`, `min` and `max`, whose types the text cannot have.
+interface PlaygroundArgs {
+  readonly valueText: string;
+  readonly minText: string;
+  readonly maxText: string;
 }
 
+// The args that a page's change writes back: the day as text, and the text.
+type PlaygroundWrite = Partial<PlaygroundArgs & Pick<DateFieldProps, 'text'>>;
+
 // The args that a page's change writes back, its day as text.
-function playgroundArgsOf(change: PageChange): Partial<PlaygroundArgs> {
+function playgroundArgsOf(change: PageChange): PlaygroundWrite {
   const { value, text } = change;
   return {
-    ...(value === undefined ? {} : { value: value.toString() }),
+    ...(value === undefined ? {} : { valueText: value.toString() }),
     ...(text === undefined ? {} : { text }),
   };
 }
 
 // The same page, keeping the day and the text in the args, which the Controls
-// panel edits and every change writes back. A `value` that is no day, such as
-// an empty one, is no day picked. Its args are its own type, not
-// `typeof meta`, because its days are text.
-export const Playground: StoryObj<PlaygroundArgs> = {
-  args: { value: DAY.toString(), min: MIN.toString(), max: MAX.toString() },
+// panel edits and every change writes back. A `valueText` that is no day, such
+// as an empty one, is no day picked. Its days are text args of their own,
+// since the `meta`'s `value`, `min` and `max` are days.
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
+  // `value` is required, and `valueText` stands in for it, so it stays unset.
+  args: {
+    value: undefined,
+    valueText: DAY.toString(),
+    minText: MIN.toString(),
+    maxText: MAX.toString(),
+  },
   argTypes: {
-    value: { control: 'text' },
-    min: { control: 'text' },
-    max: { control: 'text' },
+    valueText: { control: 'text' },
+    minText: { control: 'text' },
+    maxText: { control: 'text' },
   },
   render: function Render(args) {
-    const [, updateArgs] = useArgs<PlaygroundArgs>();
-    const min = parseDayOrUndefined(args.min);
-    const max = parseDayOrUndefined(args.max);
+    const [, updateArgs] = useArgs<PlaygroundWrite>();
+    const min = parseDayOrUndefined(args.minText);
+    const max = parseDayOrUndefined(args.maxText);
     if (min === undefined || max === undefined || Temporal.PlainDate.compare(min, max) > 0) {
-      return <p>Set min and max to days as YYYY-MM-DD, max not before min.</p>;
+      return <p>Set minText and maxText to days as YYYY-MM-DD, max not before min.</p>;
     }
     return (
       <DateField
         {...args}
-        value={parseDayOrUndefined(args.value)}
+        value={parseDayOrUndefined(args.valueText)}
         min={min}
         max={max}
         onTextChange={(text) => {
@@ -146,9 +152,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       />
     );
   },
-};
+});
 
-export const PicksADayInTheCalendar: Story = {
+export const PicksADayInTheCalendar = meta.story({
   args: { value: DAY },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Pick a day in the calendar' }));
@@ -156,16 +162,16 @@ export const PicksADayInTheCalendar: Story = {
     await expect(args.onPick).toHaveBeenCalledOnce();
     await expect(canvas.getByTitle('Go to a date')).toHaveValue('2024-02-20');
   },
-};
+});
 
 // No day: the calendar opens on the last day, with none selected.
-export const Empty: Story = { args: { value: undefined, text: '' } };
+export const Empty = meta.story({ args: { value: undefined, text: '' } });
 
 // A text that is no day, kept beside the day: the calendar opens on the day,
 // and Esc puts the day's text back.
-export const NotADay: Story = { args: { value: DAY, text: '2024-13-45' } };
+export const NotADay = meta.story({ args: { value: DAY, text: '2024-13-45' } });
 
-export const PutsTheDayBackOnEscape: Story = {
+export const PutsTheDayBackOnEscape = meta.story({
   args: { value: DAY },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByTitle('Go to a date');
@@ -175,4 +181,4 @@ export const PutsTheDayBackOnEscape: Story = {
     await expect(args.onCancel).toHaveBeenCalledOnce();
     await expect(input).toHaveValue('2024-02-14');
   },
-};
+});

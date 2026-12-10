@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement } from 'react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   TABS_LIST_VARIANTS,
   TABS_ORIENTATIONS,
@@ -37,19 +37,15 @@ function renderViews({ variant, disabledTable, ...args }: ViewsArgs): ReactEleme
   );
 }
 
-const meta: Meta<ViewsArgs> = {
+const meta = preview.type<{ args: ViewsArgs }>().meta({
   title: 'Menus and navigation/Tabs',
   component: Tabs,
   render: renderViews,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The tabs as on a page. The active tab is an arg, which every click on a tab
 // writes back.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { value: 'chart', variant: 'default', orientation: 'horizontal', disabledTable: false },
   argTypes: {
     variant: { control: 'inline-radio', options: TABS_LIST_VARIANTS },
@@ -62,17 +58,17 @@ export const Playground: Story = {
       onValueChange: writeBack('value'),
     });
   },
-};
+});
 
-export const Line: Story = { args: { variant: 'line' } };
+export const Line = meta.story({ args: { variant: 'line' } });
 
-export const Vertical: Story = { args: { orientation: 'vertical' } };
+export const Vertical = meta.story({ args: { orientation: 'vertical' } });
 
-export const DisabledTab: Story = { args: { disabledTable: true } };
+export const DisabledTab = meta.story({ args: { disabledTable: true } });
 
-export const ShowsTheTableWhenItsTabIsClicked: Story = {
+export const ShowsTheTableWhenItsTabIsClicked = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('tab', { name: 'Table' }));
     await expect(canvas.getByText('The table.')).toBeVisible();
   },
-};
+});

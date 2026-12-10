@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactNode, useEffect, useState } from 'react';
 import { expect, userEvent } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Card,
   CardContent,
@@ -15,7 +15,7 @@ import {
 
 const FRUITS = ['Apple', 'Banana', 'Cherry', 'Grape', 'Lemon', 'Mango'] as const;
 
-const meta: Meta<typeof Carousel> = {
+const meta = preview.meta({
   title: 'Data display/Carousel',
   component: Carousel,
   args: { className: 'mx-10 w-48' },
@@ -36,22 +36,18 @@ const meta: Meta<typeof Carousel> = {
       <CarouselNext />
     </Carousel>
   ),
-};
+});
 
-export default meta;
+export const Playground = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {};
-
-export const MovedOnByNext: Story = {
+export const MovedOnByNext = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Next slide' }));
     await expect(canvas.getByRole('button', { name: 'Previous slide' })).toBeEnabled();
   },
-};
+});
 
-export const ThreeAtATime: Story = {
+export const ThreeAtATime = meta.story({
   args: { className: 'mx-10 w-96', opts: { align: 'start' } },
   render: (args) => (
     <Carousel {...args}>
@@ -68,9 +64,9 @@ export const ThreeAtATime: Story = {
       <CarouselNext />
     </Carousel>
   ),
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { className: 'my-10 w-48', orientation: 'vertical' },
   render: (args) => (
     <Carousel {...args}>
@@ -87,7 +83,7 @@ export const Vertical: Story = {
       <CarouselNext />
     </Carousel>
   ),
-};
+});
 
 function WithCount(): ReactNode {
   const [api, setApi] = useState<CarouselApi>();
@@ -126,10 +122,10 @@ function WithCount(): ReactNode {
   );
 }
 
-export const CountedThroughTheApi: Story = {
+export const CountedThroughTheApi = meta.story({
   render: () => <WithCount />,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Next slide' }));
     await expect(await canvas.findByText('Slide 2 of 6')).toBeVisible();
   },
-};
+});

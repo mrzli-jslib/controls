@@ -1,18 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Separator } from '../../src';
 
-const meta: Meta<typeof Separator> = {
+const meta = preview.meta({
   title: 'Layout/Separator',
   component: Separator,
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   render: (args) => (
     <div className='w-64 text-xs'>
       Chart
@@ -23,9 +19,9 @@ export const Horizontal: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('separator')).toHaveAttribute('data-orientation', 'horizontal');
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => (
     <div className='flex h-4 items-center gap-2 text-xs'>
@@ -34,4 +30,4 @@ export const Vertical: Story = {
       Table
     </div>
   ),
-};
+});

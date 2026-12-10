@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   NATIVE_SELECT_SIZES,
   NativeSelect,
@@ -21,7 +21,7 @@ const MEASURE_OPTIONS = [
   </NativeSelectOption>,
 ];
 
-const meta: Meta<typeof NativeSelect> = {
+const meta = preview.meta({
   title: 'Inputs/Native select',
   component: NativeSelect,
   args: { 'aria-label': 'Measure', onChange: fn(), children: MEASURE_OPTIONS },
@@ -29,13 +29,9 @@ const meta: Meta<typeof NativeSelect> = {
     size: { control: 'inline-radio', options: NATIVE_SELECT_SIZES },
     value: { control: 'inline-radio', options: ['height', 'weight', 'count'] },
   },
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { value: 'weight' },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -49,10 +45,10 @@ export const Playground: Story = {
       />
     );
   },
-};
+});
 
 // The select in every size.
-export const AllLooks: Story = {
+export const AllLooks = meta.story({
   render: () => (
     <div className='grid w-fit grid-cols-[auto_auto] items-center gap-2'>
       {NATIVE_SELECT_SIZES.map((size) => (
@@ -65,14 +61,14 @@ export const AllLooks: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Disabled: Story = { args: { disabled: true, defaultValue: 'weight' } };
+export const Disabled = meta.story({ args: { disabled: true, defaultValue: 'weight' } });
 
-export const Invalid: Story = { args: { 'aria-invalid': true, defaultValue: 'weight' } };
+export const Invalid = meta.story({ args: { 'aria-invalid': true, defaultValue: 'weight' } });
 
 // Options in groups, under their labels.
-export const Groups: Story = {
+export const Groups = meta.story({
   args: {
     defaultValue: 'week',
     children: [
@@ -85,4 +81,4 @@ export const Groups: Story = {
       </NativeSelectOptGroup>,
     ],
   },
-};
+});

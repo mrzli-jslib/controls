@@ -1,8 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../.storybook/preview';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '../../src';
 
-const meta: Meta<typeof ResizablePanelGroup> = {
+const meta = preview.meta({
   title: 'Layout/Resizable',
   component: ResizablePanelGroup,
   render: (args) => (
@@ -16,19 +15,15 @@ const meta: Meta<typeof ResizablePanelGroup> = {
       </ResizablePanelGroup>
     </div>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   argTypes: { orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] } },
-};
+});
 
-export const Vertical: Story = { args: { orientation: 'vertical' } };
+export const Vertical = meta.story({ args: { orientation: 'vertical' } });
 
-export const Nested: Story = {
+export const Nested = meta.story({
   render: () => (
     <div className='h-64 w-96 border border-border text-xs'>
       <ResizablePanelGroup>
@@ -48,4 +43,4 @@ export const Nested: Story = {
       </ResizablePanelGroup>
     </div>
   ),
-};
+});

@@ -1,31 +1,31 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Button, Input, NativeSelect, NativeSelectOption } from '../../src';
 import { useWriteBack } from '../playground';
 
-const meta: Meta<typeof Input> = {
+const meta = preview.meta({
   title: 'Inputs/Input',
   component: Input,
   args: {
     placeholder: "A new list's name",
-    autoComplete: 'off',
     className: 'w-48',
     onChange: fn(),
   },
-};
+  // The browser offers no autofill. It is not an arg, because TypeScript
+  // cannot take the many values of `autoComplete` there (TS2590, a union too
+  // complex).
+  render: (args) => <Input autoComplete='off' {...args} />,
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { value: '' },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
     return (
       <Input
+        autoComplete='off'
         {...args}
         onChange={writeBack('value', {
           action: args.onChange,
@@ -34,18 +34,18 @@ export const Playground: Story = {
       />
     );
   },
-};
+});
 
-export const NumberField: Story = {
+export const NumberField = meta.story({
   args: { type: 'number', min: 1, defaultValue: '5', className: 'w-14' },
-};
+});
 
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled = meta.story({ args: { disabled: true } });
 
-export const Invalid: Story = { args: { defaultValue: '2024-13-45', 'aria-invalid': true } };
+export const Invalid = meta.story({ args: { defaultValue: '2024-13-45', 'aria-invalid': true } });
 
 // In a toolbar: a field, a select and the buttons are as tall, so they line up.
-export const InAToolbar: Story = {
+export const InAToolbar = meta.story({
   render: () => (
     <div className='flex items-center gap-1'>
       <Input aria-label='Fruit' className='w-[90px]' defaultValue='Plum' />
@@ -64,4 +64,4 @@ export const InAToolbar: Story = {
       <Button>New set</Button>
     </div>
   ),
-};
+});

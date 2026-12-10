@@ -1,18 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Button, createToastManager, Toaster, useToastManager } from '../../src';
 
-const meta: Meta<typeof Toaster> = {
+const meta = preview.meta({
   title: 'Feedback/Toast',
   component: Toaster,
   parameters: { layout: 'fullscreen' },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A button that shows a toast through the Toaster around it.
 function SaveButton() {
@@ -30,7 +26,7 @@ function SaveButton() {
 
 // The Toaster's settings: how many toasts show at once, and how long each stays
 // (0 keeps it until it is closed). Save shows one through the Toaster around it.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { limit: 3, timeout: 5000 },
   argTypes: { children: { control: false }, toastManager: { control: false } },
   render: (args) => (
@@ -38,9 +34,9 @@ export const Playground: Story = {
       <SaveButton />
     </Toaster>
   ),
-};
+});
 
-export const ShowsAToastWhenClicked: Story = {
+export const ShowsAToastWhenClicked = meta.story({
   render: () => (
     <Toaster>
       <SaveButton />
@@ -54,7 +50,7 @@ export const ShowsAToastWhenClicked: Story = {
       await expect(title).toBeVisible();
     });
   },
-};
+});
 
 // Toasts that a manager outside the tree shows when the story opens, one of
 // each type that has an icon, which stay until they are closed. They stack,
@@ -70,7 +66,7 @@ function EveryTypeToaster() {
   return <Toaster toastManager={toasts} limit={5} />;
 }
 
-export const EveryType: Story = { render: () => <EveryTypeToaster /> };
+export const EveryType = meta.story({ render: () => <EveryTypeToaster /> });
 
 // A toast with an Undo action, which stays until it is closed.
 function WithActionToaster() {
@@ -86,4 +82,4 @@ function WithActionToaster() {
   return <Toaster toastManager={toasts} />;
 }
 
-export const WithAction: Story = { render: () => <WithActionToaster /> };
+export const WithAction = meta.story({ render: () => <WithActionToaster /> });

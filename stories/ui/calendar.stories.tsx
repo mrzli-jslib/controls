@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactElement, useState } from 'react';
 import type { DateRange, DayButtonProps } from 'react-day-picker';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Calendar, CalendarDayButton } from '../../src';
 import { useWriteBack } from '../playground';
 
@@ -10,14 +10,10 @@ const FEBRUARY_2024 = new Date(2024, 1, 1);
 
 // The calendar's props are a union, one member for each selection mode, which
 // Storybook's args cannot take, so the stories render it themselves.
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Inputs/Calendar',
   component: Calendar,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function SinglePick() {
   const [day, setDay] = useState<Date | undefined>(new Date(2024, 1, 14));
@@ -38,7 +34,7 @@ interface PlaygroundArgs {
 // arg, which the Controls panel edits and a click writes back.
 // Its args are its own type, not `typeof meta`, because the calendar's props
 // are a union that the untyped meta cannot give.
-export const Playground: StoryObj<PlaygroundArgs> = {
+export const Playground = meta.type<{ args: PlaygroundArgs }>().story({
   args: {
     selected: new Date(2024, 1, 14).getTime(),
     captionLayout: 'label',
@@ -86,17 +82,17 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       />
     );
   },
-};
+});
 
 // A day picked stays selected.
-export const PickedDayStaysSelected: Story = {
+export const PickedDayStaysSelected = meta.story({
   render: () => <SinglePick />,
   play: async ({ canvas, userEvent }) => {
     const day = canvas.getByRole('button', { name: /February 20th, 2024/ });
     await userEvent.click(day);
     await expect(day).toHaveAttribute('data-selected-single', 'true');
   },
-};
+});
 
 function RangePick() {
   const [range, setRange] = useState<DateRange | undefined>({
@@ -109,10 +105,10 @@ function RangePick() {
 }
 
 // A range of days, its ends filled and its middle muted.
-export const Range: Story = { render: () => <RangePick /> };
+export const Range = meta.story({ render: () => <RangePick /> });
 
 // The months and years in dropdowns, between the first and last month.
-export const Dropdowns: Story = {
+export const Dropdowns = meta.story({
   render: () => (
     <Calendar
       mode='single'
@@ -122,10 +118,10 @@ export const Dropdowns: Story = {
       endMonth={new Date(2024, 5, 1)}
     />
   ),
-};
+});
 
 // Only the days between the first and the last are offered, the others disabled.
-export const DisabledDays: Story = {
+export const DisabledDays = meta.story({
   render: () => (
     <Calendar
       mode='single'
@@ -137,11 +133,11 @@ export const DisabledDays: Story = {
     await expect(canvas.getByRole('button', { name: /February 9th, 2024/ })).toBeDisabled();
     await expect(canvas.getByRole('button', { name: /February 10th, 2024/ })).toBeEnabled();
   },
-};
+});
 
-export const WeekNumbers: Story = {
+export const WeekNumbers = meta.story({
   render: () => <Calendar mode='single' defaultMonth={FEBRUARY_2024} showWeekNumber />,
-};
+});
 
 // A calendar's own day button needs a ReactElement, as react-day-picker's
 // components do.
@@ -150,7 +146,7 @@ function BoldDayButton(props: DayButtonProps): ReactElement {
 }
 
 // A day button of its own, built on CalendarDayButton.
-export const OwnDayButton: Story = {
+export const OwnDayButton = meta.story({
   render: () => (
     <Calendar
       mode='single'
@@ -158,4 +154,4 @@ export const OwnDayButton: Story = {
       components={{ DayButton: BoldDayButton }}
     />
   ),
-};
+});

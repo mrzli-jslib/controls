@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Checkbox,
   Field,
@@ -15,16 +15,12 @@ import {
   Input,
 } from '../../src';
 
-const meta: Meta<typeof Field> = {
+const meta = preview.meta({
   title: 'Forms/Field',
   component: Field,
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: (args) => (
     <Field {...args} className='w-64'>
       <FieldLabel htmlFor='fruit'>Fruit</FieldLabel>
@@ -36,9 +32,9 @@ export const Default: Story = {
     await userEvent.click(canvas.getByText('Fruit'));
     await expect(canvas.getByRole('textbox', { name: 'Fruit' })).toHaveFocus();
   },
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   render: (args) => (
     <Field {...args} data-invalid='true' className='w-64'>
       <FieldLabel htmlFor='fruit'>Fruit</FieldLabel>
@@ -46,9 +42,9 @@ export const WithError: Story = {
       <FieldError errors={[{ message: 'Enter a fruit' }]} />
     </Field>
   ),
-};
+});
 
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: { orientation: 'horizontal' },
   render: (args) => (
     <Field {...args} className='w-72'>
@@ -59,9 +55,9 @@ export const Horizontal: Story = {
       </FieldContent>
     </Field>
   ),
-};
+});
 
-export const InASet: Story = {
+export const InASet = meta.story({
   render: () => (
     <FieldSet className='w-72'>
       <FieldLegend>Account</FieldLegend>
@@ -78,4 +74,4 @@ export const InASet: Story = {
       </FieldGroup>
     </FieldSet>
   ),
-};
+});

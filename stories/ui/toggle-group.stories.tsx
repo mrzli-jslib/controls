@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bold, Italic, Underline } from 'lucide-react';
 import { Fragment, type ComponentProps, type ReactElement } from 'react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { TOGGLE_SIZES, TOGGLE_VARIANTS, ToggleGroup, ToggleGroupItem } from '../../src';
 import { useWriteBack } from '../playground';
 
@@ -22,7 +22,7 @@ function renderGroup(args: ComponentProps<typeof ToggleGroup>): ReactElement {
   );
 }
 
-const meta: Meta<typeof ToggleGroup> = {
+const meta = preview.meta({
   title: 'Actions/Toggle group',
   component: ToggleGroup,
   args: { 'aria-label': 'Text style', multiple: true, onValueChange: fn() },
@@ -32,14 +32,10 @@ const meta: Meta<typeof ToggleGroup> = {
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
   },
   render: renderGroup,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The group as on a page: its value is an arg, written back on a click.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { value: [] },
   render: function Render(args) {
     const writeBack = useWriteBack<typeof args>();
@@ -48,19 +44,19 @@ export const Playground: Story = {
       onValueChange: writeBack('value', { action: args.onValueChange }),
     });
   },
-};
+});
 
-export const PressesAnItemWhenClicked: Story = {
+export const PressesAnItemWhenClicked = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const bold = canvas.getByRole('button', { name: 'Bold' });
     await userEvent.click(bold);
     await expect(bold).toHaveAttribute('aria-pressed', 'true');
     await expect(args.onValueChange).toHaveBeenCalled();
   },
-};
+});
 
 // Without `multiple`, pressing an item releases the one pressed before.
-export const ReleasesThePreviousItemWhenAnotherIsPressed: Story = {
+export const ReleasesThePreviousItemWhenAnotherIsPressed = meta.story({
   args: { multiple: false },
   play: async ({ canvas, userEvent }) => {
     const bold = canvas.getByRole('button', { name: 'Bold' });
@@ -70,10 +66,10 @@ export const ReleasesThePreviousItemWhenAnotherIsPressed: Story = {
     await expect(bold).toHaveAttribute('aria-pressed', 'false');
     await expect(italic).toHaveAttribute('aria-pressed', 'true');
   },
-};
+});
 
 // Every look in every size, a row for each look, with its items joined and apart.
-export const AllLooks: Story = {
+export const AllLooks = meta.story({
   render: () => (
     <div className='grid w-fit grid-cols-[auto_repeat(6,auto)] items-center gap-2'>
       {TOGGLE_VARIANTS.map((variant) => (
@@ -97,10 +93,12 @@ export const AllLooks: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Joined: Story = { args: { variant: 'outline', spacing: 0, defaultValue: ['bold'] } };
+export const Joined = meta.story({
+  args: { variant: 'outline', spacing: 0, defaultValue: ['bold'] },
+});
 
-export const Vertical: Story = { args: { orientation: 'vertical', variant: 'outline' } };
+export const Vertical = meta.story({ args: { orientation: 'vertical', variant: 'outline' } });
 
-export const Disabled: Story = { args: { disabled: true } };
+export const Disabled = meta.story({ args: { disabled: true } });

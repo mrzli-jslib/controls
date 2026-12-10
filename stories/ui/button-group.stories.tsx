@@ -1,20 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Minus, Plus } from 'lucide-react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText, Input } from '../../src';
 
-const meta: Meta<typeof ButtonGroup> = {
+const meta = preview.meta({
   title: 'Actions/Button group',
   component: ButtonGroup,
   args: { 'aria-label': 'Zoom' },
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: (args) => {
     const onClick = fn();
     return (
@@ -33,9 +29,9 @@ export const Default: Story = {
     await userEvent.click(zoomIn);
     await expect(zoomIn).toBeVisible();
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => (
     <ButtonGroup {...args}>
@@ -43,9 +39,9 @@ export const Vertical: Story = {
       <Button variant='outline'>Bottom</Button>
     </ButtonGroup>
   ),
-};
+});
 
-export const WithSeparator: Story = {
+export const WithSeparator = meta.story({
   render: (args) => (
     <ButtonGroup {...args}>
       <Button variant='secondary'>Save</Button>
@@ -53,9 +49,9 @@ export const WithSeparator: Story = {
       <Button variant='secondary'>Discard</Button>
     </ButtonGroup>
   ),
-};
+});
 
-export const WithTextAndInput: Story = {
+export const WithTextAndInput = meta.story({
   render: (args) => (
     <ButtonGroup {...args} className='w-72'>
       <ButtonGroupText>https://</ButtonGroupText>
@@ -63,4 +59,4 @@ export const WithTextAndInput: Story = {
       <Button variant='outline'>Go</Button>
     </ButtonGroup>
   ),
-};
+});

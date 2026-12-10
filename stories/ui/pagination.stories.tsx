@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps } from 'react';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   BUTTON_SIZES,
   Pagination,
@@ -20,7 +20,7 @@ interface PagesArgs extends ComponentProps<typeof Pagination> {
   readonly size?: ButtonSize;
 }
 
-const meta: Meta<PagesArgs> = {
+const meta = preview.type<{ args: PagesArgs }>().meta({
   title: 'Menus and navigation/Pagination',
   component: Pagination,
   render: ({ size, ...args }) => (
@@ -53,20 +53,16 @@ const meta: Meta<PagesArgs> = {
       </PaginationContent>
     </Pagination>
   ),
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The pagination as on a page, with the size of its links as an arg.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { size: 'icon' },
   argTypes: { size: { control: 'select', options: BUTTON_SIZES } },
-};
+});
 
-export const SecondPageIsCurrent: Story = {
+export const SecondPageIsCurrent = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page');
   },
-};
+});

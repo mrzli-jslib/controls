@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ReactNode, useState } from 'react';
 import { expect, userEvent } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -93,19 +93,15 @@ function Survey({ shortcuts, item, onItemChange }: SurveyProps): ReactNode {
   );
 }
 
-const meta: Meta<typeof Questionnaire> = {
+const meta = preview.meta({
   title: 'Chat/Questionnaire',
   component: Questionnaire,
   render: ({ shortcuts, item }) => <Survey shortcuts={shortcuts} item={item} />,
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // The questionnaire is controlled: `item`, the name of the question it shows, is
 // an arg, and each move to another question writes it back.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { item: 'fruit' },
   argTypes: {
     item: { control: 'inline-radio', options: ['fruit', 'colors', 'day'] },
@@ -115,11 +111,11 @@ export const Playground: Story = {
     const writeBack = useWriteBack<typeof args>();
     return <Survey shortcuts={args.shortcuts} item={args.item} onItemChange={writeBack('item')} />;
   },
-};
+});
 
-export const WithShortcuts: Story = { args: { shortcuts: 'letters' } };
+export const WithShortcuts = meta.story({ args: { shortcuts: 'letters' } });
 
-export const AnsweredToTheEnd: Story = {
+export const AnsweredToTheEnd = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('radio', { name: /Pear/u }));
     await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
@@ -131,4 +127,4 @@ export const AnsweredToTheEnd: Story = {
       'Answers: fruit: pear, colors: blue, day: Friday',
     );
   },
-};
+});

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FileText, X } from 'lucide-react';
 import { expect, fn } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import {
   ATTACHMENT_STATES,
   Attachment,
@@ -19,7 +19,7 @@ import {
 // A 1 px image that loads at once.
 const IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=';
 
-const meta: Meta<typeof Attachment> = {
+const meta = preview.meta({
   title: 'Chat/Attachment',
   component: Attachment,
   args: { onClick: fn() },
@@ -34,19 +34,15 @@ const meta: Meta<typeof Attachment> = {
       </AttachmentContent>
     </Attachment>
   ),
-};
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('fruit-list.txt')).toBeVisible();
   },
-};
+});
 
-export const States: Story = {
+export const States = meta.story({
   render: () => (
     <div className='flex flex-col gap-2'>
       {ATTACHMENT_STATES.map((state) => (
@@ -62,13 +58,13 @@ export const States: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Small: Story = { args: { size: 'sm' } };
+export const Small = meta.story({ args: { size: 'sm' } });
 
-export const ExtraSmall: Story = { args: { size: 'xs' } };
+export const ExtraSmall = meta.story({ args: { size: 'xs' } });
 
-export const WithActions: Story = {
+export const WithActions = meta.story({
   render: (args) => (
     <Attachment {...args}>
       <AttachmentMedia>
@@ -88,9 +84,9 @@ export const WithActions: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Remove fruit-list.txt' })).toBeVisible();
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   render: () => (
     <Attachment orientation='vertical'>
       <AttachmentMedia variant='image'>
@@ -107,9 +103,9 @@ export const Vertical: Story = {
       </AttachmentActions>
     </Attachment>
   ),
-};
+});
 
-export const PressedByItsTrigger: Story = {
+export const PressedByItsTrigger = meta.story({
   render: (args) => (
     <Attachment {...args}>
       <AttachmentContent>
@@ -123,9 +119,9 @@ export const PressedByItsTrigger: Story = {
     // The click reaches the attachment's own onClick.
     await expect(args.onClick).toHaveBeenCalled();
   },
-};
+});
 
-export const InAGroup: Story = {
+export const InAGroup = meta.story({
   render: () => (
     <div className='w-64'>
       <AttachmentGroup>
@@ -142,4 +138,4 @@ export const InAGroup: Story = {
       </AttachmentGroup>
     </div>
   ),
-};
+});

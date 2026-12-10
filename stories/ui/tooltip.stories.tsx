@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { expect, screen, waitFor } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../src';
 import type { TooltipContentProps } from '../../src';
 import { POPUP_ALIGNS, POPUP_SIDES, useWriteBack } from '../playground';
@@ -10,7 +10,7 @@ import { POPUP_ALIGNS, POPUP_SIDES, useWriteBack } from '../playground';
 type TooltipArgs = ComponentProps<typeof Tooltip> &
   Pick<TooltipContentProps, 'side' | 'align'> & { readonly text: string };
 
-const meta: Meta<TooltipArgs> = {
+const meta = preview.type<{ args: TooltipArgs }>().meta({
   title: 'Overlays/Tooltip',
   component: Tooltip,
   decorators: [
@@ -27,11 +27,7 @@ const meta: Meta<TooltipArgs> = {
     align: { control: 'select', options: POPUP_ALIGNS },
     text: { control: 'text' },
   },
-};
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // A button with a tooltip.
 function HoverMeTooltip({ side, align, text, ...props }: TooltipArgs): ReactNode {
@@ -53,13 +49,13 @@ function TooltipPlayground(args: TooltipArgs): ReactElement {
 
 // Starts closed. Resting the pointer on the button and the Open control in the
 // panel both show it. A long text wraps at the tooltip's largest width.
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { open: false, side: 'top', align: 'center', text: 'What the button does' },
   render: TooltipPlayground,
-};
+});
 
 // Shown while the pointer rests on the trigger, or it has the focus.
-export const ShowsTheTooltipWhenHovered: Story = {
+export const ShowsTheTooltipWhenHovered = meta.story({
   render: () => <HoverMeTooltip text='What the button does' />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole('button', { name: 'Hover me' }));
@@ -69,4 +65,4 @@ export const ShowsTheTooltipWhenHovered: Story = {
       await expect(content).toBeVisible();
     });
   },
-};
+});
