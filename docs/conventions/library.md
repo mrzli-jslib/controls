@@ -95,7 +95,12 @@ display, such as badge, separator or skeleton, has none.
 
 - In the Playground the control works as it does on a page, and its settings
   are args that Storybook's Controls panel edits. Where Storybook's inference
-  gives no usable control, the story sets `argTypes`.
+  gives no usable control, the story sets `argTypes`. Stories are in CSF 4
+  (`meta.story({ ... })`, see `docs/conventions/react/testing.md`), whose args
+  are the component's props. A Playground whose control needs another type
+  than a prop's, such as a day as text for the Controls panel, adds args of its
+  own names with `meta.type<{ args: { ... } }>().story(...)`, as the date
+  field's does, because a story's args cannot change the type of a prop.
 - A value the control holds, including an overlay's or menu's `open`, is an arg
   passed as the controlled prop. Each change is written back with
   `useWriteBack` from `stories/playground.ts`, so the control and the panel show
