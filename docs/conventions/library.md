@@ -125,11 +125,11 @@ display, such as badge, separator or skeleton, has none.
 ## Example data
 
 The library is generic, so its examples use generic data: the stories, the
-README's examples, the JSDoc examples and the tests' data. Nothing in them
-comes from a domain such as trading or markets, so there are no stock symbols,
-tickers, prices, quotes, price changes, orders, portfolios or similar. Days and
-times, or arbitrary things such as fruits, colors, frameworks or movies, are
-fine.
+examples on the group pages in `docs/controls/`, the JSDoc examples and the
+tests' data. Nothing in them comes from a domain such as trading or markets,
+so there are no stock symbols, tickers, prices, quotes, price changes,
+orders, portfolios or similar. Days and times, or arbitrary things such as
+fruits, colors, frameworks or movies, are fine.
 
 ## Adapting a shadcn control
 
@@ -1189,10 +1189,35 @@ passes a prop to it, as `Button` passes its look, throws as the function does.
 A helper that only the library's own code calls takes input that its caller
 has checked.
 
-## README examples
+## README examples and screenshots
 
-This overrides the shared rule that the README has an example for each export,
-because many exports are parts that make sense only together, such as a
-dialog's trigger, content, title and footer. The README has one example for
-each control, which shows its parts together, and one for each export that
-stands alone, such as `cn` or `clampDay`.
+This overrides the shared rule that the README has the API, with an example
+for each export, because the README would be too long for the library's many
+controls, and because many exports are parts that make sense only together,
+such as a dialog's trigger, content, title and footer.
+
+- The README says what the library is, how to set it up in an app, and shows
+  one usage example and the notes that hold for every control. It has a table
+  of the controls, grouped by page, with a one-line description of each and a
+  link to the control's section on its group page.
+- The sections of the controls are on the group pages in `docs/controls/`,
+  one Markdown file for each group of related controls. A section has one
+  example for each control, which shows its parts together, and one for each
+  export that stands alone, such as `cn` or `clampDay`. A new control goes in
+  the section of its group, and in the README's table.
+- The README's links to the group pages are absolute
+  `https://github.com/mrzli-jslib/controls/blob/master/docs/controls/...`
+  links, not relative ones, because npmjs.com shows only the README and
+  documents no resolving of relative links. A group page may link to the
+  README and to its images with relative links, since only GitHub shows it.
+- A control that has a visual look has a screenshot in the dark theme, a PNG
+  in `docs/controls/images/`, shown at the top of its section. A hook, `cn`,
+  `DirectionProvider` and the like have none.
+- `bun run screenshots` (`scripts/screenshots.ts`) makes every screenshot
+  from the stories. It starts Storybook on its own port, takes each
+  screenshot in Playwright's Chromium, and stops Storybook, and it replaces
+  every image, so run it and commit the images after a change that alters how
+  a control looks. The script lists, for each control, the story to show, what
+  to do in it first, such as opening a popup, and what to crop to. A new
+  control with a look gets an entry there. `--only name,name` takes only the
+  named screenshots, and `--url` uses a running Storybook.
