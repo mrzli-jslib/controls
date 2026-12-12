@@ -1,3 +1,5 @@
+/// <reference lib="dom" />
+// The callbacks of `page.evaluate` run in the browser, so they use its types.
 /**
  * Makes the screenshots on the group pages in `docs/controls/`: one PNG per
  * control in `docs/controls/images/`, in the dark theme, from the library's
@@ -10,8 +12,10 @@
  * - `--url <url>` uses a Storybook that already runs there, and leaves it
  *   running, instead of starting one.
  */
+import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 import { chromium, type Page } from 'playwright';
@@ -258,7 +262,7 @@ async function waitForStorybook(url: string): Promise<void> {
     if (await isUp(url)) {
       return;
     }
-    await Bun.sleep(500);
+    await sleep(500);
   }
   throw new Error(`Storybook did not start at ${url}.`);
 }
@@ -348,8 +352,8 @@ async function takeShot(page: Page, baseUrl: string, shot: Shot): Promise<void> 
   });
 }
 
-async function main(): Promise<void> {
-  const options = parseOptions(Bun.argv.slice(2));
+async function main(args: readonly string[]): Promise<void> {
+  const options = parseOptions(args);
   const shots = SHOTS.filter(
     (shot) => options.only === undefined || options.only.includes(shot.name),
   );
@@ -364,10 +368,9 @@ async function main(): Promise<void> {
   }
   const storybook =
     options.url === undefined
-      ? Bun.spawn(['bunx', 'storybook', 'dev', '--ci', '--port', String(STORYBOOK_PORT)], {
+      ? spawn('bunx', ['storybook', 'dev', '--ci', '--port', String(STORYBOOK_PORT)], {
           cwd: ROOT,
-          stdout: 'ignore',
-          stderr: 'ignore',
+          stdio: 'ignore',
         })
       : undefined;
   const failures: string[] = [];
@@ -398,4 +401,7 @@ async function main(): Promise<void> {
   }
 }
 
-await main();
+// This is the script's entry point, which reads the command line once and
+// passes it down.
+// oxlint-disable-next-line no-restricted-properties
+await main(process.argv.slice(2));
