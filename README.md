@@ -164,7 +164,9 @@ over its own of the same kind. The roots `AlertDialog`, `Combobox`,
 neither do `ComboboxValue`, `ComboboxCollection`, `CommandCollection`,
 `ContextMenuSub`, `DropdownMenuSub`, `MenubarMenu` and `MenubarSub`.
 
-The controls are in groups, one page each. A page has the full API of each control of its group, an example and a screenshot, and the tables below link to them.
+The controls are in groups, one page each. A page has the full API of each
+control of its group, an example, and a screenshot where the control has a
+look. The tables below link to each control's section.
 
 ### [Buttons and toggles](https://github.com/mrzli-jslib/controls/blob/master/docs/controls/buttons.md)
 

@@ -1200,6 +1200,9 @@ such as a dialog's trigger, content, title and footer.
   one usage example and the notes that hold for every control. It has a table
   of the controls, grouped by page, with a one-line description of each and a
   link to the control's section on its group page.
+- A change to the exports updates the control's section on its group page, in
+  the place of the README's API that the shared rules name, and the README's
+  table only when a control is added or removed.
 - The sections of the controls are on the group pages in `docs/controls/`,
   one Markdown file for each group of related controls. A section has one
   example for each control, which shows its parts together, and one for each
