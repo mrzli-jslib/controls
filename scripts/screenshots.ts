@@ -185,9 +185,9 @@ const SHOTS: readonly Shot[] = [
   { name: 'item', story: 'data-display-item--in-a-group' },
   { name: 'empty', story: 'data-display-empty--default' },
   { name: 'fading-scroll', story: 'layout-fading-scroll--long' },
-  { name: 'heading', story: 'data-display-heading--with-title' },
 
   // Feedback and display.
+  { name: 'heading', story: 'data-display-heading--with-title' },
   { name: 'alert', story: 'feedback-alert--destructive' },
   {
     name: 'toast',
@@ -225,21 +225,38 @@ function parseOptions(args: readonly string[]): {
   readonly only: readonly string[] | undefined;
   readonly url: string | undefined;
 } {
+  const unknownFlag = args.find(
+    (arg) => arg.startsWith('--') && !['--only', '--url'].includes(arg),
+  );
+  if (unknownFlag !== undefined) {
+    throw new Error(`Unknown option ${unknownFlag}. Options are --only and --url.`);
+  }
   const valueOf = (flag: string): string | undefined => {
     const index = args.indexOf(flag);
-    return index === -1 ? undefined : args[index + 1];
+    if (index === -1) {
+      return undefined;
+    }
+    const value = args[index + 1];
+    if (value === undefined || value.startsWith('--')) {
+      throw new Error(`${flag} needs a value.`);
+    }
+    return value;
   };
   return { only: valueOf('--only')?.split(','), url: valueOf('--url') };
 }
 
+async function isUp(url: string): Promise<boolean> {
+  try {
+    return (await fetch(`${url}/index.json`)).ok;
+  } catch {
+    return false;
+  }
+}
+
 async function waitForStorybook(url: string): Promise<void> {
   for (let attempt = 0; attempt < START_ATTEMPTS; attempt += 1) {
-    try {
-      if ((await fetch(`${url}/index.json`)).ok) {
-        return;
-      }
-    } catch {
-      // It is not up yet.
+    if (await isUp(url)) {
+      return;
     }
     await Bun.sleep(500);
   }
@@ -296,9 +313,20 @@ async function takeShot(page: Page, baseUrl: string, shot: Shot): Promise<void> 
   await page.evaluate(() => document.fonts.ready);
   for (const step of shot.steps ?? []) {
     const target = page.locator(step.selector).first();
-    await (step.action === 'click' ? target.click() : undefined);
-    await (step.action === 'rightClick' ? target.click({ button: 'right' }) : undefined);
-    await (step.action === 'hover' ? target.hover() : undefined);
+    switch (step.action) {
+      case 'click': {
+        await target.click();
+        break;
+      }
+      case 'rightClick': {
+        await target.click({ button: 'right' });
+        break;
+      }
+      case 'hover': {
+        await target.hover();
+        break;
+      }
+    }
   }
   await page.waitForTimeout(SETTLE_MS);
   const box = await boxOf(page, shot.clip);
@@ -331,6 +359,9 @@ async function main(): Promise<void> {
   }
 
   const baseUrl = options.url ?? `http://localhost:${STORYBOOK_PORT}`;
+  if (options.url === undefined && (await isUp(baseUrl))) {
+    throw new Error(`Something already serves ${baseUrl}. Stop it, or pass it as --url.`);
+  }
   const storybook =
     options.url === undefined
       ? Bun.spawn(['bunx', 'storybook', 'dev', '--ci', '--port', String(STORYBOOK_PORT)], {
