@@ -13,6 +13,7 @@
  *   running, instead of starting one.
  */
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -375,6 +376,10 @@ async function main(args: readonly string[]): Promise<void> {
       : undefined;
   const failures: string[] = [];
   try {
+    if (storybook !== undefined) {
+      // Rejects with the error when the process cannot start.
+      await once(storybook, 'spawn');
+    }
     await waitForStorybook(baseUrl);
     await mkdir(OUT_DIR, { recursive: true });
     const browser = await chromium.launch();
