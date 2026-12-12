@@ -30,6 +30,7 @@
     "build": "tsdown",
     "dev": "tsdown --watch",
     "storybook": "storybook dev --port 6006",
+    "screenshots": "bun scripts/screenshots.ts",
     "typecheck": "tsc --build --force",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
