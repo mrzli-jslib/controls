@@ -138,9 +138,12 @@ export const Sizes = meta.story({
 
 export const Highlighted = meta.story({
   render: () => <HighlightedFruits />,
-  play: async ({ canvas }) => {
+  play: async ({ canvas, globals }) => {
+    // The color of a keyword in the theme's palette: github-light, or
+    // github-dark in the dark theme.
+    const color = globals.theme === 'dark' ? 'rgb(249, 117, 131)' : 'rgb(215, 58, 73)';
     await waitFor(async () => {
-      await expect(canvas.getAllByText('const')[0]).toHaveStyle({ color: 'rgb(215, 58, 73)' });
+      await expect(canvas.getAllByText('const')[0]).toHaveStyle({ color });
     });
   },
 });
