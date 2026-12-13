@@ -8,7 +8,7 @@
 /// <reference types="vite/client" />
 // Loads the library's styles. Vite's client types declare the CSS import.
 import '../../../.storybook/preview.css';
-import { beforeAll, test } from 'vitest';
+import { beforeAll, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import preview from '../../../.storybook/preview';
@@ -474,6 +474,26 @@ beforeAll(() => {
   document.body.style.color = 'var(--foreground)';
 });
 
+// The elements of the page other than the root, such as a story's portals.
+function otherElements(): readonly Element[] {
+  return [...document.body.children].filter((element) => element !== root);
+}
+
+// Whether an element takes up any area within the viewport. An element
+// that a library keeps off the screen to measure text, such as Recharts'
+// measurement span, does not show.
+function shows(element: Element): boolean {
+  const box = element.getBoundingClientRect();
+  return (
+    box.width > 0 &&
+    box.height > 0 &&
+    box.right > 0 &&
+    box.bottom > 0 &&
+    box.left < window.innerWidth &&
+    box.top < window.innerHeight
+  );
+}
+
 async function takeShot(shot: Shot): Promise<void> {
   const [width, height] = shot.viewport ?? [640, 480];
   await page.viewport(width, height);
@@ -484,13 +504,22 @@ async function takeShot(shot: Shot): Promise<void> {
   // renders it and runs its play function, as Storybook does.
   //
   // This relies on two behaviors of Storybook's portable stories that its
-  // types show but its docs don't describe: `run()` renders into the
-  // `canvasElement` it is given, and it tears down the story that ran before,
-  // portals included, before it renders. `bun run screenshots` is their
-  // test: if either changes, a screenshot fails or shows the wrong story.
+  // docs don't describe: `run()` renders into the `canvasElement` it is
+  // given, or into portals for a story that is only a popup, and it tears
+  // down the story that ran before, portals included, before it renders.
+  // The checks after it fail when either changes. Some parts may stay on
+  // the page, such as a library's hidden helper elements, but none that
+  // shows.
+  const before = otherElements();
   await shot.story
     .extend({ args: shot.args ?? {}, globals: { theme: 'dark' }, beforeEach: applyLayout })
     .run({ canvasElement: root });
+  const added = otherElements().filter((element) => !before.includes(element));
+  expect(root.childElementCount + added.length, 'the story renders').toBeGreaterThan(0);
+  expect(
+    before.filter((element) => element.isConnected && shows(element)),
+    'the story that ran before leaves nothing that shows',
+  ).toEqual([]);
   await document.fonts.ready;
   for (const step of shot.steps ?? []) {
     await act(step);
@@ -514,6 +543,4 @@ async function takeShot(shot: Shot): Promise<void> {
   }
 }
 
-// A test saves its image, and checks nothing.
-// oxlint-disable-next-line vitest/expect-expect
 test.for(SHOTS)('$name', takeShot);
