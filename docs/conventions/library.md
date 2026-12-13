@@ -1189,25 +1189,23 @@ passes a prop to it, as `Button` passes its look, throws as the function does.
 A helper that only the library's own code calls takes input that its caller
 has checked.
 
-## README examples and screenshots
+## API pages and screenshots
 
-This overrides the shared rule that the README has the API, with an example
-for each export, because the README would be too long for the library's many
-controls, and because many exports are parts that make sense only together,
-such as a dialog's trigger, content, title and footer.
+The library keeps its API and examples on pages under `docs/`, as the shared
+documentation rules allow a large library to.
 
 - The README says what the library is, how to set it up in an app, and shows
   one usage example and the notes that hold for every control. It has a table
   of the controls, grouped by page, with a one-line description of each and a
-  link to the control's section on its group page.
-- A change to the exports updates the control's section on its group page, in
-  the place of the README's API that the shared rules name, and the README's
-  table only when a control is added or removed.
+  link to the control's section on its group page. The table changes only
+  when a control is added or removed.
 - The sections of the controls are on the group pages in `docs/controls/`,
   one Markdown file for each group of related controls. A section has one
-  example for each control, which shows its parts together, and one for each
-  export that stands alone, such as `cn` or `clampDay`. A new control goes in
-  the section of its group, and in the README's table.
+  example for each control, which shows its parts together, rather than one
+  for each export, because many exports are parts that make sense only
+  together, such as a dialog's trigger, content, title and footer. An export
+  that stands alone, such as `cn` or `clampDay`, has its own example. A new
+  control goes in the section of its group, and in the README's table.
 - The README's links to the group pages are absolute
   `https://github.com/mrzli-jslib/controls/blob/master/docs/controls/...`
   links, not relative ones, because npmjs.com shows only the README and
