@@ -22,9 +22,9 @@ now passes each child its position through per-corner variables
 (`--button-group-radius-tl/tr/br/bl`, `--button-group-border-l/t`), which
 the library's controls read, so a caller's class on a child wins. An app's
 own element in a group no longer joins it (its corners stay round), and the
-README lists only the library's controls that join. Recommended: publish
-the variables in the README, so an app's own elements can join by reading
-them; they then become part of the public interface. The other option keeps
+button group's section in `docs/controls/buttons.md` lists only the
+library's controls that join. Recommended: publish the variables in that
+section, so an app's own elements can join by reading them; they then become part of the public interface. The other option keeps
 them internal.
 
 ## 7. Controls that ignore a radius set below the page root
