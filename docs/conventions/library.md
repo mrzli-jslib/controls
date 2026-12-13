@@ -1214,11 +1214,15 @@ documentation rules allow a large library to.
 - A control that has a visual look has a screenshot in the dark theme, a PNG
   in `docs/controls/images/`, shown at the top of its section. A hook, `cn`,
   `DirectionProvider` and the like have none.
-- `bun run screenshots` (`scripts/screenshots.ts`) makes every screenshot
-  from the stories. It starts Storybook on its own port, takes each
-  screenshot in Playwright's Chromium, and stops Storybook, and it replaces
+- `bun run screenshots` makes every screenshot from the stories and replaces
   every image, so run it and commit the images after a change that alters how
-  a control looks. The script lists, for each control, the story to show, what
-  to do in it first, such as opening a popup, and what to crop to. A new
-  control with a look gets an entry there. `--only name,name` takes only the
-  named screenshots, and `--url` uses a running Storybook.
+  a control looks. It runs the tests in
+  `test/component/screenshots/controls.screenshots.tsx` in Vitest's browser
+  mode, with the configuration in `vitest.screenshots.config.ts`, at two
+  pixels per CSS pixel. The test projects of `verify` leave them out, as they
+  write into `docs/`. Each test runs a story in the dark theme, as Storybook
+  shows it, does what its entry says, such as opening a popup, and saves the
+  screenshot of the area it crops to. The file lists, for each control, the
+  story to show, what to do in it first and what to crop to. A new control
+  with a look gets an entry there. `bun run screenshots -t <pattern>` takes
+  only the screenshots whose names match the pattern.

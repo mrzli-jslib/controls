@@ -30,7 +30,7 @@
     "build": "tsdown",
     "dev": "tsdown --watch",
     "storybook": "storybook dev --port 6006",
-    "screenshots": "bun scripts/screenshots.ts",
+    "screenshots": "vitest run --config vitest.screenshots.config.ts",
     "typecheck": "tsc --build --force",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
