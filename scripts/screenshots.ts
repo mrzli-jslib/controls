@@ -1,5 +1,3 @@
-/// <reference lib="dom" />
-// The callbacks of `page.evaluate` run in the browser, so they use its types.
 /**
  * Makes the screenshots on the group pages in `docs/controls/`: one PNG per
  * control in `docs/controls/images/`, in the dark theme, from the library's
@@ -293,25 +291,14 @@ async function boxOf(page: Page, selectors: readonly string[] | undefined) {
 async function takeShot(page: Page, baseUrl: string, shot: Shot): Promise<void> {
   const [width, height] = shot.viewport ?? [640, 480];
   await page.setViewportSize({ width, height });
-  await page.goto(`${baseUrl}/iframe.html?id=${shot.story}&viewMode=story`, {
+  // The `theme` global selects the dark theme, as the Storybook toolbar's
+  // theme switch does, which puts the `dark` class on the page.
+  await page.goto(`${baseUrl}/iframe.html?id=${shot.story}&viewMode=story&globals=theme:dark`, {
     waitUntil: 'load',
   });
   await page.waitForSelector('body.sb-show-main', { state: 'attached', timeout: 60_000 });
-  // The theme keys its dark colors on the `dark` class of the page, which the
-  // Storybook toolbar's theme switch sets too. The theme sets no style of the
-  // page itself, so the page gets the theme's colors, as an app does.
-  // Storybook's theme decorator resets the class when it renders again, so an
-  // observer puts it back.
-  await page.evaluate(() => {
-    const root = document.documentElement;
-    const keepDark = (): void => {
-      if (!root.classList.contains('dark')) {
-        root.classList.add('dark');
-      }
-    };
-    new MutationObserver(keepDark).observe(root, { attributes: true, attributeFilter: ['class'] });
-    keepDark();
-  });
+  // The theme sets no style of the page itself, so the page gets the theme's
+  // colors, as an app does.
   await page.addStyleTag({
     content: 'body { background: var(--background); color: var(--foreground); }',
   });
