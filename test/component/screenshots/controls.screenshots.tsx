@@ -413,7 +413,8 @@ async function movePointerAway(): Promise<void> {
 // such as the first button of a dialog that opens, as on a page that the user
 // has not clicked yet. Storybook shows each story in a new page, while the
 // clicks of the shots before would make the browser hide that ring here. A
-// key press shows that the user uses the keyboard.
+// key press shows that the user uses the keyboard. This relies on Chromium's
+// heuristic for `:focus-visible`, which the browser decides.
 async function showFocusAsOnANewPage(): Promise<void> {
   await userEvent.keyboard('{Shift}');
 }
@@ -456,10 +457,14 @@ async function takeShot(shot: Shot): Promise<void> {
   await movePointerAway();
   await showFocusAsOnANewPage();
   // The story's layout parameter sets the space around it, as in
-  // Storybook, which pads the page by 1rem unless the layout is
-  // `fullscreen`.
-  document.body.style.padding =
-    shot.story.composed.parameters.layout === 'fullscreen' ? '0' : '1rem';
+  // Storybook, which pads the page by 1rem in the default `padded` layout
+  // and not at all in the `fullscreen` one. The `centered` layout, which
+  // also centers the story, is not reproduced.
+  const layout = shot.story.composed.parameters.layout ?? 'padded';
+  if (layout !== 'padded' && layout !== 'fullscreen') {
+    throw new Error(`The ${layout} layout has no screenshots.`);
+  }
+  document.body.style.padding = layout === 'fullscreen' ? '0' : '1rem';
   // The `theme` global selects the dark theme, as the toolbar's theme
   // switch does, which puts the `dark` class on the page. Running the story
   // renders it and runs its play function, as Storybook does, and
