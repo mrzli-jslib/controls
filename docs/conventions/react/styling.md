@@ -88,7 +88,9 @@ variant, and leaves out `vendor/`. Like the rest of `.storybook/`, it comes
 from the meta repository's template.
 
 Storybook's toolbar switches between the light and the dark theme, with the
-`dark` class on the page.
+`dark` class on the page. The themes addon in `.storybook/preview.ts` defines
+the `theme` global that the switch sets, so a story's URL can choose the
+theme too, as `iframe.html?id=<story>&globals=theme:dark` does.
 
 ## Class order
 

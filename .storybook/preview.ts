@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 // Vite's client types declare the CSS import.
 import addonDocs from '@storybook/addon-docs';
-import { withThemeByClassName } from '@storybook/addon-themes';
+import addonThemes, { withThemeByClassName } from '@storybook/addon-themes';
 import { definePreview } from '@storybook/react-vite';
 
 import './preview.css';
@@ -16,5 +16,7 @@ export default definePreview({
       defaultTheme: 'light',
     }),
   ],
-  addons: [addonDocs()],
+  // The themes addon defines the theme global that the decorator and the
+  // toolbar read.
+  addons: [addonDocs(), addonThemes()],
 });
