@@ -481,8 +481,13 @@ async function takeShot(shot: Shot): Promise<void> {
   await showFocusAsOnANewPage();
   // The `theme` global selects the dark theme, as the toolbar's theme
   // switch does, which puts the `dark` class on the page. Running the story
-  // renders it and runs its play function, as Storybook does, and
-  // Storybook tears down the story that ran before it first.
+  // renders it and runs its play function, as Storybook does.
+  //
+  // This relies on two behaviors of Storybook's portable stories that its
+  // types show but its docs don't describe: `run()` renders into the
+  // `canvasElement` it is given, and it tears down the story that ran before,
+  // portals included, before it renders. `bun run screenshots` is their
+  // test: if either changes, a screenshot fails or shows the wrong story.
   await shot.story
     .extend({ args: shot.args ?? {}, globals: { theme: 'dark' }, beforeEach: applyLayout })
     .run({ canvasElement: root });

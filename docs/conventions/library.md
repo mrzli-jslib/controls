@@ -1226,3 +1226,7 @@ documentation rules allow a large library to.
   story to show, what to do in it first and what to crop to. A new control
   with a look gets an entry there. `bun run screenshots -t <pattern>` takes
   only the screenshots whose names match the pattern.
+- The tests rely on two behaviors of Storybook's portable stories that its
+  docs don't describe: a story's `run()` renders into the `canvasElement` it
+  is given, and it tears down the story that ran before. `bun run screenshots`
+  is their test, so run it after updating Storybook.
