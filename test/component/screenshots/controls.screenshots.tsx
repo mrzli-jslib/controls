@@ -133,6 +133,9 @@ interface Shot {
   // The viewport, `[width, height]`. The default is narrow, so that a block
   // that fills the page's width stays small.
   readonly viewport?: readonly [number, number];
+  // Whether the story renders only popups, in portals, and nothing in the
+  // root.
+  readonly onlyPopups?: boolean;
 }
 
 // The element that each story renders in, as Storybook's own root.
@@ -195,6 +198,7 @@ const SHOTS: readonly Shot[] = [
   },
   {
     name: 'alert-dialog',
+    onlyPopups: true,
     story: AlertDialog.OpenWithMedia,
     clip: [css('[role=alertdialog]')],
   },
@@ -300,6 +304,7 @@ const SHOTS: readonly Shot[] = [
   { name: 'alert', story: Alert.Destructive },
   {
     name: 'toast',
+    onlyPopups: true,
     story: Toast.EveryType,
     // The pointer spreads the stacked toasts out.
     steps: [hover(css('[data-slot=toast]'))],
@@ -479,19 +484,23 @@ function otherElements(): readonly Element[] {
   return [...document.body.children].filter((element) => element !== root);
 }
 
-// Whether an element takes up any area within the viewport. An element
-// that a library keeps off the screen to measure text, such as Recharts'
-// measurement span, does not show.
+// Whether an element or anything in it takes up area within the viewport.
+// A library's portal is often a wrapper whose popup is positioned out of the
+// flow, so the wrapper alone has no area. An element that a library keeps
+// off the screen to measure text, such as Recharts' measurement span, does
+// not show.
 function shows(element: Element): boolean {
-  const box = element.getBoundingClientRect();
-  return (
-    box.width > 0 &&
-    box.height > 0 &&
-    box.right > 0 &&
-    box.bottom > 0 &&
-    box.left < window.innerWidth &&
-    box.top < window.innerHeight
-  );
+  return [element, ...element.querySelectorAll('*')].some((part) => {
+    const box = part.getBoundingClientRect();
+    return (
+      box.width > 0 &&
+      box.height > 0 &&
+      box.right > 0 &&
+      box.bottom > 0 &&
+      box.left < window.innerWidth &&
+      box.top < window.innerHeight
+    );
+  });
 }
 
 async function takeShot(shot: Shot): Promise<void> {
@@ -505,17 +514,20 @@ async function takeShot(shot: Shot): Promise<void> {
   //
   // This relies on two behaviors of Storybook's portable stories that its
   // docs don't describe: `run()` renders into the `canvasElement` it is
-  // given, or into portals for a story that is only a popup, and it tears
-  // down the story that ran before, portals included, before it renders.
-  // The checks after it fail when either changes. Some parts may stay on
-  // the page, such as a library's hidden helper elements, but none that
-  // shows.
+  // given, and it tears down the story that ran before, portals included,
+  // before it renders. A story that renders only popups, such as an alert
+  // dialog, leaves the root empty and renders into portals. The checks after
+  // it fail when either behavior changes. Some parts may stay on the page,
+  // such as a library's hidden helper elements, but none that shows.
   const before = otherElements();
   await shot.story
     .extend({ args: shot.args ?? {}, globals: { theme: 'dark' }, beforeEach: applyLayout })
     .run({ canvasElement: root });
   const added = otherElements().filter((element) => !before.includes(element));
-  expect(root.childElementCount + added.length, 'the story renders').toBeGreaterThan(0);
+  expect(
+    shot.onlyPopups === true ? added.length : root.childElementCount,
+    'the story renders',
+  ).toBeGreaterThan(0);
   expect(
     before.filter((element) => element.isConnected && shows(element)),
     'the story that ran before leaves nothing that shows',

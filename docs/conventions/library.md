@@ -1228,7 +1228,6 @@ documentation rules allow a large library to.
   only the screenshots whose names match the pattern.
 - The tests rely on two behaviors of Storybook's portable stories that its
   docs don't describe: a story's `run()` renders into the `canvasElement` it
-  is given, or into portals for a story that is only a popup, and it tears
-  down the story that ran before, portals included, so that nothing of it
+  is given, and it tears down the story that ran before, portals included, so that nothing of it
   shows. Each screenshot test checks both, so run `bun run screenshots` after
   updating Storybook.
