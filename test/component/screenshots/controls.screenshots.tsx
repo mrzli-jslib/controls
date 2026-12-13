@@ -11,6 +11,7 @@ import '../../../.storybook/preview.css';
 import { beforeAll, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
+import preview from '../../../.storybook/preview';
 import * as DateField from '../../../stories/date/date-field.stories';
 import * as DraftField from '../../../stories/draft-field.stories';
 import * as FadingScroll from '../../../stories/fading-scroll.stories';
@@ -92,13 +93,18 @@ const SETTLE_MS = 700;
 // The part of a story that a screenshot uses. A story of a stories file is
 // one.
 interface ShotStory {
-  readonly composed: { readonly parameters: { readonly layout?: string } };
   extend(input: {
     readonly args: Readonly<Record<string, unknown>>;
     readonly globals: { readonly theme: string };
+    readonly beforeEach: (context: { readonly parameters: StoryParameters }) => void;
   }): {
     run(context: { readonly canvasElement: HTMLElement }): Promise<void>;
   };
+}
+
+// The parameters of a story that a screenshot reads.
+interface StoryParameters {
+  readonly layout?: string;
 }
 
 // Finds elements in the page, such as the ones to crop to.
@@ -419,6 +425,19 @@ async function showFocusAsOnANewPage(): Promise<void> {
   await userEvent.keyboard('{Shift}');
 }
 
+// Sets the space around the story from its layout parameter, as Storybook
+// does, which pads the page by 1rem in the default `padded` layout and not at
+// all in the `fullscreen` one. The `centered` layout, which also centers the
+// story, is not reproduced. It runs as the story's beforeEach, before the
+// story renders.
+function applyLayout({ parameters }: { readonly parameters: StoryParameters }): void {
+  const layout = parameters.layout ?? 'padded';
+  if (layout !== 'padded' && layout !== 'fullscreen') {
+    throw new Error(`The ${layout} layout has no screenshots.`);
+  }
+  document.body.style.padding = layout === 'fullscreen' ? '0' : '1rem';
+}
+
 async function act(step: Step): Promise<void> {
   const [element] = step.target();
   if (element === undefined) {
@@ -443,6 +462,10 @@ async function act(step: Step): Promise<void> {
 const root = document.createElement('div');
 root.id = ROOT_ID;
 
+// Storybook's setup for the stories, which its portable stories need before
+// they run.
+beforeAll(preview.composed.beforeAll);
+
 beforeAll(() => {
   document.body.append(root);
   // The page gets the theme's colors, as an app does, since the theme sets
@@ -456,21 +479,12 @@ async function takeShot(shot: Shot): Promise<void> {
   await page.viewport(width, height);
   await movePointerAway();
   await showFocusAsOnANewPage();
-  // The story's layout parameter sets the space around it, as in
-  // Storybook, which pads the page by 1rem in the default `padded` layout
-  // and not at all in the `fullscreen` one. The `centered` layout, which
-  // also centers the story, is not reproduced.
-  const layout = shot.story.composed.parameters.layout ?? 'padded';
-  if (layout !== 'padded' && layout !== 'fullscreen') {
-    throw new Error(`The ${layout} layout has no screenshots.`);
-  }
-  document.body.style.padding = layout === 'fullscreen' ? '0' : '1rem';
   // The `theme` global selects the dark theme, as the toolbar's theme
   // switch does, which puts the `dark` class on the page. Running the story
   // renders it and runs its play function, as Storybook does, and
   // Storybook tears down the story that ran before it first.
   await shot.story
-    .extend({ args: shot.args ?? {}, globals: { theme: 'dark' } })
+    .extend({ args: shot.args ?? {}, globals: { theme: 'dark' }, beforeEach: applyLayout })
     .run({ canvasElement: root });
   await document.fonts.ready;
   for (const step of shot.steps ?? []) {
