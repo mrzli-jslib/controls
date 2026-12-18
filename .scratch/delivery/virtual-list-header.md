@@ -30,7 +30,7 @@ on 2026-12-18.
   `test/component/virtual-list.test.tsx`, `stories/virtual-list.stories.tsx`,
   `docs/controls/data.md`, maybe the screenshot tests and images.
 - **Depends on:** none.
-- **Status:** in progress.
-- **Commits:**
-- **Times:** started 2026-12-18 14:32.
-- **Measurements:**
+- **Status:** integrated.
+- **Commits:** 901313d, 8091e8a, be3cf1b, d7d0943, 3563d70.
+- **Times:** started 2026-12-18 14:32, integrated 2026-12-18 14:46, 14 min. Implementer's first run 3.7 min; fix rounds 3.5 (Opus), 1.3, 1.0, 1.3 min (Sonnet).
+- **Measurements:** implementer Sonnet, no restarts, stalls or takeovers. Review of 901313d (Opus, by the implementer): 0 blocking, 1 major, 2 minor, 4 nits. Major fixed on Opus (8091e8a), its review on Opus: 0 blocking, 0 major, 1 minor, 1 nit, fixed on Sonnet (d7d0943), which went beyond the suggestion; its Opus review: 0 blocking, 0 major, 1 minor, 2 nits, applied as suggested on Sonnet (3563d70). Four fix rounds in all. First `bun run verify` failed (lint); later fix rounds' first runs failed twice, passed twice. Implementer about 97k tokens.
