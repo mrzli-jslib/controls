@@ -49,9 +49,10 @@ export interface VirtualListProps {
   readonly header?: ReactNode;
   /**
    * The classes of the box that holds the header and the rows, which share its
-   * width, such as `w-[50rem]` or `w-max min-w-full`. The scrolling box scrolls
-   * sideways too when this box is wider than it. Without it, the content is as
-   * wide as the scrolling box.
+   * width, such as `w-[50rem]`. Set the width explicitly: the rows are
+   * absolutely placed, so they give the box no width of their own. The
+   * scrolling box scrolls sideways too when this box is wider than it. Without
+   * it, the content is as wide as the scrolling box.
    */
   readonly contentClassName?: string;
 }

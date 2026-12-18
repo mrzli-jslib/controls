@@ -249,6 +249,50 @@ describe('virtual-list', () => {
         );
       });
 
+      it('reveals the last row in full below the header and above a horizontal scrollbar', async () => {
+        const screen = await render(
+          <List
+            count={1000}
+            selected={undefined}
+            header={HEADER}
+            className='h-[100px] w-[100px] overflow-x-scroll'
+            contentClassName='w-[300px]'
+          />,
+        );
+        const box = slotOf(screen.container);
+        await expect.poll(() => rowsOf(screen.container).length).toBeGreaterThan(5);
+        await screen.rerender(
+          <List
+            count={1000}
+            selected={999}
+            header={HEADER}
+            className='h-[100px] w-[100px] overflow-x-scroll'
+            contentClassName='w-[300px]'
+          />,
+        );
+        await expect
+          .poll(() => box.scrollTop)
+          .toBe(1000 * ROW_HEIGHT + HEADER_HEIGHT - box.clientHeight);
+        await expect.poll(() => rowsOf(screen.container)).toContain(999);
+        const clientBottom = box.getBoundingClientRect().top + box.clientHeight;
+        expect(selectedRowOf(screen.container).getBoundingClientRect().bottom).toBe(clientBottom);
+        expect(selectedRowOf(screen.container).getBoundingClientRect().top).toBeGreaterThanOrEqual(
+          box.getBoundingClientRect().top + HEADER_HEIGHT,
+        );
+      });
+
+      it('reveals the last row in full below the header', async () => {
+        const screen = await render(<List count={1000} selected={999} header={HEADER} />);
+        const box = slotOf(screen.container);
+        await expect.poll(() => rowsOf(screen.container)).toContain(999);
+        await expect
+          .poll(() => box.scrollTop)
+          .toBe(1000 * ROW_HEIGHT + HEADER_HEIGHT - box.clientHeight);
+        const row = selectedRowOf(screen.container).getBoundingClientRect();
+        expect(row.bottom).toBe(box.getBoundingClientRect().bottom);
+        expect(row.top).toBeGreaterThanOrEqual(box.getBoundingClientRect().top + HEADER_HEIGHT);
+      });
+
       it('draws the rows of the height that the header leaves', async () => {
         const screen = await render(<List count={1000} selected={undefined} header={HEADER} />);
         // 70 px of rows are 4 rows in part, and 5 more beyond them.
