@@ -351,6 +351,17 @@ describe('virtual-list', () => {
         await expect.poll(() => rowsOf(screen.container)).toContain(50);
       });
 
+      it('leaves the view where the user scrolled it when a header is added', async () => {
+        const screen = await render(<List count={1000} selected={50} />);
+        const box = slotOf(screen.container);
+        await expect.poll(() => rowsOf(screen.container)).toContain(50);
+        box.scrollTop = 0;
+        await expect.poll(() => rowsOf(screen.container)[0]).toBe(0);
+        await screen.rerender(<List count={1000} selected={50} header={HEADER} />);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(9);
+        expect(box.scrollTop).toBe(0);
+      });
+
       it('leaves the view where the user scrolled it when the header changes its height', async () => {
         function Changing({ tall }: { readonly tall: boolean }): ReactNode {
           return (
