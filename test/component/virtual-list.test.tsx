@@ -271,6 +271,67 @@ describe('virtual-list', () => {
         // 40 px of rows are 2 rows, and 5 more beyond them.
         await expect.poll(() => rowsOf(screen.container).length).toBe(7);
       });
+
+      it('follows a header that comes and goes', async () => {
+        const screen = await render(<List count={1000} selected={undefined} />);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(10);
+        await screen.rerender(<List count={1000} selected={undefined} header={HEADER} />);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(9);
+        await screen.rerender(<List count={1000} selected={undefined} />);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(10);
+      });
+
+      it('reveals a row selected from the start below the header', async () => {
+        const screen = await render(<List count={1000} selected={50} header={HEADER} />);
+        const box = slotOf(screen.container);
+        await expect.poll(() => box.scrollTop).toBe(51 * ROW_HEIGHT - (100 - HEADER_HEIGHT));
+        await expect.poll(() => rowsOf(screen.container)).toContain(50);
+      });
+
+      it('leaves the view where the user scrolled it when the header changes its height', async () => {
+        function Changing({ tall }: { readonly tall: boolean }): ReactNode {
+          return (
+            <List
+              count={1000}
+              selected={50}
+              header={<div className={tall ? 'h-[60px]' : 'h-[30px]'}>Header</div>}
+            />
+          );
+        }
+        const screen = await render(<Changing tall={false} />);
+        const box = slotOf(screen.container);
+        await expect.poll(() => rowsOf(screen.container)).toContain(50);
+        box.scrollTop = 0;
+        await expect.poll(() => rowsOf(screen.container)[0]).toBe(0);
+        await screen.rerender(<Changing tall={true} />);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(7);
+        expect(box.scrollTop).toBe(0);
+      });
+
+      it('renders the rows once for each scroll that changes the drawn rows', async () => {
+        const drawn: number[] = [];
+        const screen = await render(
+          <VirtualList
+            className='h-[100px]'
+            header={HEADER}
+            count={1000}
+            rowHeight={ROW_HEIGHT}
+            selected={undefined}
+            renderRow={(index) => {
+              drawn.push(index);
+              return <span data-row={index}>{`Row ${index}`}</span>;
+            }}
+          />,
+        );
+        const box = slotOf(screen.container);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(9);
+        for (const scrollTop of [400, 800, 1200]) {
+          drawn.length = 0;
+          box.scrollTop = scrollTop;
+          await expect.poll(() => rowsOf(screen.container)[0]).toBe(scrollTop / ROW_HEIGHT - 5);
+          expect(drawn).toEqual(rowsOf(screen.container));
+        }
+      });
     });
 
     describe('throws', () => {
