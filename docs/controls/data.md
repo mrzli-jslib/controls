@@ -117,9 +117,34 @@ is not a non-negative integer, `rowHeight` not a positive finite number, or
 `selected` neither `undefined` nor a non-negative integer. Its props are
 `VirtualListProps`.
 
+`header` is drawn inside the scrolling box above the rows. It stays at the
+box's top while the rows scroll up and down, and moves sideways with them, so
+it needs a background of its own, such as `bg-background`, for the rows to
+scroll under. The list measures its height, so that the drawn rows and the
+scrolling of the selected row into view leave out the part it covers.
+`contentClassName` gives the classes of the box that holds the header and the
+rows, which share its width, such as `w-[50rem]` or `w-max min-w-full`. When
+that box is wider than the list, the list scrolls sideways too, and its
+vertical scrollbar stays at its own right edge. The scrolling box has
+`data-slot='virtual-list'`, which is the way to find it, such as in a test.
+
 ```tsx
 <VirtualList
   className='min-h-0 flex-1'
+  count={items.length}
+  rowHeight={24}
+  selected={selected}
+  renderRow={(index) => <div className='px-2'>{items[index]?.name}</div>}
+/>
+```
+
+A wide, table-like list with a header, in a narrow box:
+
+```tsx
+<VirtualList
+  className='min-h-0 flex-1'
+  contentClassName='w-[50rem]'
+  header={<div className='bg-background px-2'>Name</div>}
   count={items.length}
   rowHeight={24}
   selected={selected}

@@ -38,6 +38,21 @@ export interface VirtualListProps {
   readonly className?: string;
   /** The classes of each row's box, such as its look while selected, `data-[state=selected]:bg-muted` by default. */
   readonly rowClassName?: string;
+  /**
+   * A header, drawn inside the scrolling box above the rows. It stays at the
+   * box's top while the rows scroll up and down, and moves sideways with them.
+   * The list measures its height, so that the drawn rows and the selected
+   * row's scrolling into view leave out the part it covers. Rows scroll under
+   * it, so it needs a background of its own, such as `bg-background`.
+   */
+  readonly header?: ReactNode;
+  /**
+   * The classes of the box that holds the header and the rows, which share its
+   * width, such as `w-[50rem]` or `w-max min-w-full`. The scrolling box scrolls
+   * sideways too when this box is wider than it. Without it, the content is as
+   * wide as the scrolling box.
+   */
+  readonly contentClassName?: string;
 }
 
 /**
@@ -46,7 +61,11 @@ export interface VirtualListProps {
  * of ten. It scrolls inside its box, whose height the caller gives. Each row is
  * a box of the row height, with `data-state='selected'` and the muted
  * background while selected. When the selected row or the rows change, the
- * list scrolls the selected row into view by the least distance.
+ * list scrolls the selected row into view by the least distance, below the
+ * header when there is one.
+ *
+ * The scrolling box has `data-slot='virtual-list'`, which is the way to find it,
+ * such as in a test.
  *
  * @param props The list's props.
  * @returns The list.
@@ -70,6 +89,8 @@ export function VirtualList({
   selected,
   className,
   rowClassName,
+  header,
+  contentClassName,
 }: VirtualListProps): ReactNode {
   if (!Number.isSafeInteger(count) || count < 0) {
     throw new Error(`'count' must be a non-negative integer, got ${formatValue(count)}`);
@@ -84,7 +105,19 @@ export function VirtualList({
   }
 
   const box = useRef<HTMLDivElement>(null);
+  const [headerBox, setHeaderBox] = useState<HTMLDivElement | undefined>(undefined);
   const [{ first, end }, setWindow] = useState<RowWindow>({ first: 0, end: 0 });
+  const [measuredHeaderHeight, setHeaderHeight] = useState(0);
+  const hasHeader = header !== undefined;
+  const headerHeight = hasHeader ? measuredHeaderHeight : 0;
+
+  // The header's height follows its content.
+  useEffect(() => {
+    if (headerBox === undefined) {
+      return undefined;
+    }
+    return followHeight(headerBox, setHeaderHeight);
+  }, [headerBox]);
 
   // The window follows the scroll, the box's size and the list's rows.
   useEffect(() => {
@@ -92,8 +125,8 @@ export function VirtualList({
     if (element === null) {
       return undefined;
     }
-    return followWindow(element, rowHeight, count, setWindow);
-  }, [rowHeight, count]);
+    return followWindow(element, rowHeight, count, headerHeight, setWindow);
+  }, [rowHeight, count, headerHeight]);
 
   // The selected row comes into view when the selection changes, such as by a
   // key that the page handles, and when the rows change, such as when the rows
@@ -105,14 +138,14 @@ export function VirtualList({
     }
     const target = scrollTopToReveal({
       scrollTop: element.scrollTop,
-      viewportHeight: element.clientHeight,
+      viewportHeight: rowsHeightOf(element, headerHeight),
       rowHeight,
       index: selected,
     });
     if (target !== undefined) {
       element.scrollTop = target;
     }
-  }, [selected, rowHeight, count]);
+  }, [selected, rowHeight, count, headerHeight]);
 
   // The window is the one of the rows before a change until the box reports
   // again, so it may reach past a list that has shrunk.
@@ -132,12 +165,48 @@ export function VirtualList({
   }
 
   return (
-    <div ref={box} className={cn('overflow-y-auto', className)}>
-      <div className='relative' style={{ height: count * rowHeight }}>
-        {rows}
+    <div ref={box} data-slot='virtual-list' className={cn('overflow-auto', className)}>
+      <div className={contentClassName}>
+        {hasHeader && (
+          <div
+            ref={(element) => {
+              setHeaderBox(element ?? undefined);
+            }}
+            className='sticky top-0 z-10'
+          >
+            {header}
+          </div>
+        )}
+        <div className='relative' style={{ height: count * rowHeight }}>
+          {rows}
+        </div>
       </div>
     </div>
   );
+}
+
+// The height of the box that is left for the rows, below the header, which is
+// sticky at the box's top. The rows' own scroll position stays the box's,
+// because the header takes the same height from the rows' start as from the
+// view.
+function rowsHeightOf(element: HTMLElement, headerHeight: number): number {
+  return Math.max(0, element.clientHeight - headerHeight);
+}
+
+// Keeps the header's height in step with its size, and gives the function that
+// stops it. A ResizeObserver also reports the header once when it starts to
+// observe it, which sets the first height.
+function followHeight(
+  element: HTMLElement,
+  setHeight: Dispatch<SetStateAction<number>>,
+): () => void {
+  const observer = new ResizeObserver(() => {
+    setHeight(element.getBoundingClientRect().height);
+  });
+  observer.observe(element);
+  return (): void => {
+    observer.disconnect();
+  };
 }
 
 // Keeps the window of the rows to draw in step with the box's scroll and size,
@@ -148,12 +217,13 @@ function followWindow(
   element: HTMLElement,
   rowHeight: number,
   count: number,
+  headerHeight: number,
   setWindow: Dispatch<SetStateAction<RowWindow>>,
 ): () => void {
   function follow(): void {
     const next = windowOf({
       scrollTop: element.scrollTop,
-      viewportHeight: element.clientHeight,
+      viewportHeight: rowsHeightOf(element, headerHeight),
       rowHeight,
       count,
       overscan: OVERSCAN,

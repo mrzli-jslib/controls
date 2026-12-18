@@ -11,13 +11,25 @@ interface ListProps {
   readonly count: number;
   readonly selected: number | undefined;
   readonly rowClassName?: string;
+  readonly header?: ReactNode;
+  readonly className?: string;
+  readonly contentClassName?: string;
 }
 
 // A box 100 px tall.
-function List({ count, selected, rowClassName }: ListProps): ReactNode {
+function List({
+  count,
+  selected,
+  rowClassName,
+  header,
+  className = 'h-[100px]',
+  contentClassName,
+}: ListProps): ReactNode {
   return (
     <VirtualList
-      className='h-[100px]'
+      className={className}
+      contentClassName={contentClassName}
+      header={header}
       count={count}
       rowHeight={ROW_HEIGHT}
       selected={selected}
@@ -33,6 +45,30 @@ function boxOf(container: HTMLElement): HTMLElement {
     throw new Error('no list box rendered');
   }
   return box;
+}
+
+// The header of the tests: 30 px tall, with its own background.
+const HEADER_HEIGHT = 30;
+const HEADER = (
+  <div data-header className='h-[30px] bg-background'>
+    Header
+  </div>
+);
+
+function slotOf(container: HTMLElement): HTMLElement {
+  const box = container.querySelector<HTMLElement>('[data-slot="virtual-list"]');
+  if (box === null) {
+    throw new Error('no list box with the slot rendered');
+  }
+  return box;
+}
+
+function elementOf(container: HTMLElement, selector: string): HTMLElement {
+  const element = container.querySelector<HTMLElement>(selector);
+  if (element === null) {
+    throw new Error(`no element for ${selector} rendered`);
+  }
+  return element;
 }
 
 function rowsOf(container: HTMLElement): readonly number[] {
@@ -132,6 +168,109 @@ describe('virtual-list', () => {
       await screen.rerender(<Shrinking count={2} />);
       await expect.poll(() => rowsOf(screen.container)).toEqual([0, 1]);
       expect(drawn.every((index) => index < 2)).toBe(true);
+    });
+
+    describe('without a header', () => {
+      it('has the slot on the box, which is the whole content, and draws the rows of its height', async () => {
+        const screen = await render(<List count={1000} selected={undefined} />);
+        const box = boxOf(screen.container);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(10);
+        expect(slotOf(screen.container)).toBe(box);
+        expect(box.scrollHeight).toBe(1000 * ROW_HEIGHT);
+        expect(box.scrollWidth).toBe(box.clientWidth);
+        expect(box.querySelector('[data-header]')).toBeNull();
+      });
+    });
+
+    describe('with a header', () => {
+      it('keeps the header at the top of the box while the rows scroll', async () => {
+        const screen = await render(<List count={1000} selected={undefined} header={HEADER} />);
+        const box = slotOf(screen.container);
+        const header = elementOf(screen.container, '[data-header]');
+        await expect.poll(() => rowsOf(screen.container).length).toBeGreaterThan(5);
+        expect(header.getBoundingClientRect().top).toBe(box.getBoundingClientRect().top);
+        box.scrollTop = 300;
+        await expect.poll(() => rowsOf(screen.container)[0]).toBeGreaterThan(0);
+        expect(header.getBoundingClientRect().top).toBe(box.getBoundingClientRect().top);
+        const row = elementOf(screen.container, '[data-row="15"]').parentElement;
+        if (row === null) {
+          throw new Error('row has no box');
+        }
+        // Row 15 starts 300 px into the rows, which start below the header.
+        expect(row.getBoundingClientRect().top).toBe(
+          box.getBoundingClientRect().top + HEADER_HEIGHT,
+        );
+      });
+
+      it('scrolls the header and the rows sideways together, within the content width', async () => {
+        const screen = await render(
+          <List
+            count={1000}
+            selected={undefined}
+            header={HEADER}
+            className='h-[100px] w-[100px]'
+            contentClassName='w-[300px]'
+          />,
+        );
+        const box = slotOf(screen.container);
+        const header = elementOf(screen.container, '[data-header]');
+        await expect.poll(() => rowsOf(screen.container).length).toBeGreaterThan(5);
+        const row = elementOf(screen.container, '[data-row="0"]').parentElement;
+        if (row === null) {
+          throw new Error('row has no box');
+        }
+        expect(box.scrollWidth).toBe(300);
+        expect(header.getBoundingClientRect().width).toBe(300);
+        expect(row.getBoundingClientRect().width).toBe(300);
+        const headerLeft = header.getBoundingClientRect().left;
+        const rowLeft = row.getBoundingClientRect().left;
+        box.scrollLeft = 80;
+        await expect.poll(() => header.getBoundingClientRect().left).toBe(headerLeft - 80);
+        expect(row.getBoundingClientRect().left).toBe(rowLeft - 80);
+      });
+
+      it('reveals a selected row below the header, from below and from above', async () => {
+        const screen = await render(<List count={1000} selected={undefined} header={HEADER} />);
+        const box = slotOf(screen.container);
+        await expect.poll(() => rowsOf(screen.container).length).toBeGreaterThan(5);
+        await screen.rerender(<List count={1000} selected={50} header={HEADER} />);
+        // The row's bottom edge at the box's bottom: 70 px of rows are in view.
+        await expect.poll(() => box.scrollTop).toBe(51 * ROW_HEIGHT - (100 - HEADER_HEIGHT));
+        await expect.poll(() => rowsOf(screen.container)).toContain(50);
+        expect(selectedRowOf(screen.container).getBoundingClientRect().bottom).toBe(
+          box.getBoundingClientRect().bottom,
+        );
+        await screen.rerender(<List count={1000} selected={40} header={HEADER} />);
+        // The row's top edge just below the header, not under it.
+        await expect.poll(() => box.scrollTop).toBe(40 * ROW_HEIGHT);
+        await expect.poll(() => rowsOf(screen.container)).toContain(40);
+        expect(selectedRowOf(screen.container).getBoundingClientRect().top).toBe(
+          box.getBoundingClientRect().top + HEADER_HEIGHT,
+        );
+      });
+
+      it('draws the rows of the height that the header leaves', async () => {
+        const screen = await render(<List count={1000} selected={undefined} header={HEADER} />);
+        // 70 px of rows are 4 rows in part, and 5 more beyond them.
+        await expect.poll(() => rowsOf(screen.container).length).toBe(9);
+      });
+
+      it('follows a header that changes its height', async () => {
+        function Changing({ tall }: { readonly tall: boolean }): ReactNode {
+          return (
+            <List
+              count={1000}
+              selected={undefined}
+              header={<div className={tall ? 'h-[60px]' : 'h-[30px]'}>Header</div>}
+            />
+          );
+        }
+        const screen = await render(<Changing tall={false} />);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(9);
+        await screen.rerender(<Changing tall={true} />);
+        // 40 px of rows are 2 rows, and 5 more beyond them.
+        await expect.poll(() => rowsOf(screen.container).length).toBe(7);
+      });
     });
 
     describe('throws', () => {

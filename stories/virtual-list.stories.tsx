@@ -81,3 +81,22 @@ export const Stepping = meta.story({
     await expect(await canvas.findByText(`Situation ${STEP + 1}`)).toBeVisible();
   },
 });
+
+// A wide, table-like list in a narrow box: the header stays at the top while
+// the rows scroll up and down, and it moves sideways with them, so the list
+// scrolls both ways and its vertical scrollbar stays at the box's right edge.
+export const WideWithHeader = meta.story({
+  args: {
+    count: 5000,
+    contentClassName: 'w-[50rem]',
+    header: (
+      <div className='border-b border-border bg-muted px-2 py-1 text-xs font-medium'>
+        Situation (a wide header that scrolls sideways with the rows)
+      </div>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Situation 1')).toBeVisible();
+    await expect(canvas.getByText(/^Situation \(a wide header/)).toBeVisible();
+  },
+});
