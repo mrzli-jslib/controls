@@ -2,8 +2,8 @@ import { formatValue } from '@mrzli-jslib/inspect';
 import {
   type Dispatch,
   type ReactNode,
-  type RefObject,
   type SetStateAction,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -108,7 +108,12 @@ export function VirtualList({
 
   const box = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const headerBox = useRef<HTMLDivElement>(null);
+  // The header's element, set by React, once it is in the page.
+  const [headerElement, setHeaderElement] = useState<HTMLDivElement | undefined>(undefined);
+  // Stable, so that React doesn't call it again on each render.
+  const headerRef = useCallback((element: HTMLDivElement | null): void => {
+    setHeaderElement(element ?? undefined);
+  }, []);
   const [{ first, end }, setWindow] = useState<RowWindow>({ first: 0, end: 0 });
   const hasHeader = header !== undefined;
 
@@ -120,13 +125,13 @@ export function VirtualList({
     if (element === null || inner === null) {
       return undefined;
     }
-    return followWindow(element, inner, headerBox, rowHeight, count, setWindow);
-  }, [rowHeight, count]);
+    return followWindow(element, inner, headerElement, rowHeight, count, setWindow);
+  }, [rowHeight, count, headerElement]);
 
   // The selected row comes into view when the selection changes, such as by a
   // key that the page handles, and when the rows change, such as when the rows
-  // of a selection kept from before arrive. A header that changes its height
-  // leaves the scroll alone, as a box that changes its height does, so that it
+  // of a selection kept from before arrive, and when the header comes. A header
+  // that changes its height leaves the scroll alone, as a box that changes its height does, so that it
   // doesn't pull the view back to a selected row that the user scrolled away
   // from.
   useEffect(() => {
@@ -136,14 +141,14 @@ export function VirtualList({
     }
     const target = scrollTopToReveal({
       scrollTop: element.scrollTop,
-      viewportHeight: rowsHeightOf(element, headerBox.current ?? undefined),
+      viewportHeight: rowsHeightOf(element, headerElement),
       rowHeight,
       index: selected,
     });
     if (target !== undefined) {
       element.scrollTop = target;
     }
-  }, [selected, rowHeight, count]);
+  }, [selected, rowHeight, count, headerElement]);
 
   // The window is the one of the rows before a change until the box reports
   // again, so it may reach past a list that has shrunk.
@@ -166,7 +171,7 @@ export function VirtualList({
     <div ref={box} data-slot='virtual-list' className={cn('overflow-auto', className)}>
       <div ref={content} className={contentClassName}>
         {hasHeader && (
-          <div ref={headerBox} className='sticky top-0 z-10'>
+          <div ref={headerRef} className='sticky top-0 z-10'>
             {header}
           </div>
         )}
@@ -188,17 +193,17 @@ function rowsHeightOf(element: HTMLElement, header: HTMLElement | undefined): nu
 }
 
 // Keeps the window of the rows to draw in step with the box's scroll, the box's
-// size and the header's height, and gives the function that stops it. The
-// content, which holds the header and the rows, changes its height with the
-// header's, also when the header comes or goes, so watching it follows the
-// header, which is read when the window is worked out. A ResizeObserver also
+// size and the header's height, and gives the function that stops it. It
+// watches the header too, because the content that holds it and the rows
+// keeps its height when a class fixes it, so a header that changes its height
+// would not be noticed through the content. A ResizeObserver also
 // reports each element once when it starts to observe it, which sets the first
 // window. A scroll or a resize within the same rows sets the same window, which
 // renders nothing.
 function followWindow(
   element: HTMLElement,
   content: HTMLElement,
-  header: RefObject<HTMLElement | null>,
+  header: HTMLElement | undefined,
   rowHeight: number,
   count: number,
   setWindow: Dispatch<SetStateAction<RowWindow>>,
@@ -206,7 +211,7 @@ function followWindow(
   function follow(): void {
     const next = windowOf({
       scrollTop: element.scrollTop,
-      viewportHeight: rowsHeightOf(element, header.current ?? undefined),
+      viewportHeight: rowsHeightOf(element, header),
       rowHeight,
       count,
       overscan: OVERSCAN,
@@ -216,6 +221,9 @@ function followWindow(
   const observer = new ResizeObserver(follow);
   observer.observe(element);
   observer.observe(content);
+  if (header !== undefined) {
+    observer.observe(header);
+  }
   element.addEventListener('scroll', follow, { passive: true });
   return (): void => {
     observer.disconnect();

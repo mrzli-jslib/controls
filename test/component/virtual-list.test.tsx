@@ -316,6 +316,25 @@ describe('virtual-list', () => {
         await expect.poll(() => rowsOf(screen.container).length).toBe(7);
       });
 
+      it('follows a header that changes its height in content of a fixed height', async () => {
+        function Changing({ tall }: { readonly tall: boolean }): ReactNode {
+          return (
+            <List
+              count={1000}
+              selected={undefined}
+              contentClassName='h-[3000px]'
+              header={<div className={tall ? 'h-[60px]' : 'h-[30px]'}>Header</div>}
+            />
+          );
+        }
+        const screen = await render(<Changing tall={false} />);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(9);
+        await screen.rerender(<Changing tall={true} />);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(7);
+        await screen.rerender(<Changing tall={false} />);
+        await expect.poll(() => rowsOf(screen.container).length).toBe(9);
+      });
+
       it('follows a header that comes and goes', async () => {
         const screen = await render(<List count={1000} selected={undefined} />);
         await expect.poll(() => rowsOf(screen.container).length).toBe(10);
