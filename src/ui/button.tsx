@@ -26,7 +26,9 @@ export interface ButtonProps extends StyledProps<ButtonPrimitive.Props> {
  * `render` prop renders it as another element that takes a button's role, such
  * as a `<div>` with `nativeButton={false}`. A link that looks like a button is
  * an `<a>` with the classes of `buttonVariants`, since a link keeps its own
- * role.
+ * role. While pressed, it moves its content 1px down and keeps its box. Its
+ * vertical padding is set through `--button-py`, as `buttonVariants` says,
+ * such as `className='h-auto [--button-py:8px]'`, not with `py-*`.
  *
  * @param props The button's props.
  * @returns The button.

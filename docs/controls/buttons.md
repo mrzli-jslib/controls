@@ -16,8 +16,18 @@ classes of a look and size, such as for a link that looks like a button, and
 throws for a look or size that is none of the lists'; its options are
 `ButtonVariantsOptions`.
 
+While pressed, a button moves its content 1px down and keeps its box, so it
+never shifts the layout around it. Its vertical padding is the CSS variable
+`--button-py`, 1px unless a class sets it, such as `[--button-py:8px]`, and
+pressed it is 1px more above and 1px less below. A value below 1px moves the
+content only by that value, and 0 not at all. Set the vertical padding through
+`--button-py`, not with `py-*` or `p-*`: such a class replaces the padding at
+rest but not while pressed, so a button with an automatic height would change
+its height while pressed.
+
 ```tsx
 <Button variant='outline' size='sm' onClick={save}>Save</Button>
+<Button className='h-auto [--button-py:8px]'>A taller button</Button>
 <a href='/help' className={buttonVariants({ variant: 'link' })}>Help</a>
 ```
 

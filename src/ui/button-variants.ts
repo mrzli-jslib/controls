@@ -14,9 +14,12 @@ import { isOneOf } from './is-one-of';
 // sizes, as lists, and a pressed toggle (aria-pressed) in the outline and ghost
 // looks, shown as an open one (aria-expanded) is. The corners follow the
 // theme's radius. A pressed button moves its content 1px down through its
-// padding (1px above and below at rest, 2px above and none below pressed), not
-// its box through translate-y-px as shadcn's does, so a press never changes
-// the box's size or position, which made a scrolling box overflow.
+// padding, not its box through translate-y-px as shadcn's does, so a press
+// never changes the box's size or position, which made a scrolling box
+// overflow. The vertical padding is --button-py (1px) at rest, and pressed it
+// is that plus 1px above and that less 1px below. Below 1px the content moves
+// only by --button-py, so the bottom padding never goes negative, which CSS
+// would clamp to 0 and so grow the box.
 
 /**
  * The looks of a button: filled with the primary color (`'default'`), outlined,
@@ -82,13 +85,18 @@ export interface ButtonVariantsOptions {
   readonly variant?: ButtonVariant;
   /** The size, `'default'` when left out. */
   readonly size?: ButtonSize;
-  /** More classes, which win over the button's own of the same kind. */
+  /**
+   * More classes, which win over the button's own of the same kind. The
+   * vertical padding is set through `--button-py`, such as
+   * `'h-auto [--button-py:8px]'`, so that it stays when the button is pressed;
+   * see `buttonVariants`.
+   */
   readonly className?: string;
 }
 
 const variantsOf = cva(
   [
-    "group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding py-px text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 active:not-aria-[haspopup]:pt-0.5 active:not-aria-[haspopup]:pb-0 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    "group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding py-(--button-py) text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none [--button-py:1px] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 active:not-aria-[haspopup]:pt-[calc(var(--button-py)+min(1px,var(--button-py)))] active:not-aria-[haspopup]:pb-[max(0px,var(--button-py)-1px)] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     BUTTON_GROUP_ITEM_RADIUS_MD,
     BUTTON_GROUP_ITEM_BORDER,
   ],
@@ -132,6 +140,14 @@ const variantsOf = cva(
  * The classes of a button's look and size, for an element that should look
  * like a button without being a `Button`, such as a link or a calendar's day.
  *
+ * While pressed, the button moves its content 1px down and keeps its box. Its
+ * vertical padding is the CSS variable `--button-py`, 1px unless a class sets
+ * it, such as `[--button-py:8px]`, and pressed it is 1px more above and 1px
+ * less below. A value below 1px moves the content only by that value, and 0
+ * not at all. A `py-*` or `p-*` class replaces the padding at rest but not
+ * while pressed, so a button with such a class and an automatic height
+ * changes its height while pressed; set `--button-py` instead.
+ *
  * @param options The look, the size and more classes, each optional.
  * @returns The classes, the ones of `options.className` winning over the
  * button's own of the same kind.
@@ -140,6 +156,7 @@ const variantsOf = cva(
  *
  * @example
  * <a href='/help' className={buttonVariants({ variant: 'outline', size: 'sm' })}>Help</a>
+ * <a href='/help' className={buttonVariants({ className: 'h-auto [--button-py:8px]' })}>Help</a>
  */
 export function buttonVariants(options: ButtonVariantsOptions = {}): string {
   const { variant, size, className } = options;

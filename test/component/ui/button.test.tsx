@@ -131,6 +131,43 @@ describe('button', () => {
         return range.getBoundingClientRect().top;
       }
 
+      interface Box {
+        readonly top: number;
+        readonly left: number;
+        readonly width: number;
+        readonly height: number;
+      }
+
+      interface PressResult {
+        readonly wasActive: boolean;
+        readonly boxBefore: Box;
+        readonly boxPressed: Box;
+        readonly textShift: number;
+      }
+
+      function boxOf(element: Element): Box {
+        const { top, left, width, height } = element.getBoundingClientRect();
+        return { top, left, width, height };
+      }
+
+      // Presses the button, measures its box and how far its text moved down,
+      // and releases it.
+      async function measurePress(element: Element): Promise<PressResult> {
+        const boxBefore = boxOf(element);
+        const textBefore = textTop(element);
+        await press(element);
+        try {
+          return {
+            wasActive: element.matches(':active'),
+            boxBefore,
+            boxPressed: boxOf(element),
+            textShift: textTop(element) - textBefore,
+          };
+        } finally {
+          await release(element);
+        }
+      }
+
       it.each(BUTTON_SIZES)(
         'moves the content of a %s button down 1px and keeps its box',
         async (size) => {
@@ -139,38 +176,37 @@ describe('button', () => {
               Go
             </Button>,
           );
-          const element = screen.getByRole('button', { name: 'Go' }).element();
-          const boxBefore = element.getBoundingClientRect();
-          const textBefore = textTop(element);
-          await press(element);
-          try {
-            expect(element.matches(':active')).toBe(true);
-            const boxAfter = element.getBoundingClientRect();
-            expect(boxAfter.top).toBe(boxBefore.top);
-            expect(boxAfter.left).toBe(boxBefore.left);
-            expect(boxAfter.width).toBe(boxBefore.width);
-            expect(boxAfter.height).toBe(boxBefore.height);
-            expect(textTop(element) - textBefore).toBeCloseTo(1, 1);
-          } finally {
-            await release(element);
-          }
+          const result = await measurePress(screen.getByRole('button', { name: 'Go' }).element());
+          expect(result.wasActive).toBe(true);
+          expect(result.boxPressed).toEqual(result.boxBefore);
+          expect(result.textShift).toBeCloseTo(1, 1);
         },
       );
 
-      it('keeps the size of a button with an automatic height', async () => {
+      it('moves the content of a button with an automatic height down 1px and keeps its box', async () => {
         const screen = await render(<Button className='m-4 h-auto'>Go</Button>);
+        const result = await measurePress(screen.getByRole('button', { name: 'Go' }).element());
+        expect(result.wasActive).toBe(true);
+        expect(result.boxPressed).toEqual(result.boxBefore);
+        expect(result.textShift).toBeCloseTo(1, 1);
+      });
+
+      it('keeps a vertical padding set through --button-py while pressed', async () => {
+        const screen = await render(<Button className='m-4 h-auto [--button-py:8px]'>Go</Button>);
         const element = screen.getByRole('button', { name: 'Go' }).element();
-        const before = element.getBoundingClientRect();
-        const textBefore = textTop(element);
-        await press(element);
-        try {
-          const after = element.getBoundingClientRect();
-          expect(after.height).toBe(before.height);
-          expect(after.top).toBe(before.top);
-          expect(textTop(element) - textBefore).toBeCloseTo(1, 1);
-        } finally {
-          await release(element);
-        }
+        await expect.element(element).toHaveStyle({ paddingTop: '8px', paddingBottom: '8px' });
+        const result = await measurePress(element);
+        expect(result.wasActive).toBe(true);
+        expect(result.boxPressed).toEqual(result.boxBefore);
+        expect(result.textShift).toBeCloseTo(1, 1);
+      });
+
+      it('does not move the content of a button whose --button-py is 0', async () => {
+        const screen = await render(<Button className='m-4 h-auto [--button-py:0px]'>Go</Button>);
+        const result = await measurePress(screen.getByRole('button', { name: 'Go' }).element());
+        expect(result.wasActive).toBe(true);
+        expect(result.boxPressed).toEqual(result.boxBefore);
+        expect(result.textShift).toBeCloseTo(0, 1);
       });
 
       it('does not make a scrolling box overflow when a button flush with its bottom is held', async () => {
