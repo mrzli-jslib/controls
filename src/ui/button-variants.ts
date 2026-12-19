@@ -146,7 +146,8 @@ const variantsOf = cva(
  * less below. A value below 1px moves the content only by that value, and 0
  * not at all. A `py-*` or `p-*` class replaces the padding at rest but not
  * while pressed, so a button with such a class and an automatic height
- * changes its height while pressed; set `--button-py` instead.
+ * changes its height while pressed; set `--button-py` instead. On a button
+ * with a fixed height, such a class is fine.
  *
  * @param options The look, the size and more classes, each optional.
  * @returns The classes, the ones of `options.className` winning over the

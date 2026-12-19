@@ -23,7 +23,8 @@ pressed it is 1px more above and 1px less below. A value below 1px moves the
 content only by that value, and 0 not at all. Set the vertical padding through
 `--button-py`, not with `py-*` or `p-*`: such a class replaces the padding at
 rest but not while pressed, so a button with an automatic height would change
-its height while pressed.
+its height while pressed. On a button with a fixed height, such as `p-0` on a
+square one, such a class is fine.
 
 ```tsx
 <Button variant='outline' size='sm' onClick={save}>Save</Button>
