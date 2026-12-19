@@ -29,7 +29,7 @@ Source: handoff from trading-lab, "a pressed button must not move its box".
   other users of `buttonVariants` (`calendar.tsx`, `pagination.tsx`,
   `questionnaire.tsx`, `button.tsx`) and any docs that describe the pressed look.
 - Depends on: none.
-- Status: in progress: fix of the review's major finding on Opus, started 2026-12-19 11:53. User chose a CSS variable `--button-py` (default 1px) for the vertical padding; pressed padding is derived from it; callers set their padding through it, documented.
-- Commits:
-- Times: started 2026-12-19 11:43; implementer run 6.4 min.
-- Measurements: Sonnet, no restarts or takeovers; Opus review: 0 blocking, 1 major (open), 1 minor (fixed), 2 nits; first complete verify run passed; 80k tokens. Branch worktree-agent-a842d4a425f493d75 (bef3032, a06efa6); screenshots not run.
+- Status: integrated. Callers set vertical padding through the CSS variable `--button-py` (default 1px); pressed padding derives from it; below 1px the content moves only by that value (documented in docs/controls/buttons.md).
+- Commits: 0fb0d1c, 94e4a3d, bfd9fa2, b0715ec.
+- Times: started 2026-12-19 11:43, integrated 2026-12-19 12:01, 18 min (includes waiting on the user); Sonnet implementer 6.4 min, Opus fix 6.9 min.
+- Measurements: Sonnet, no restarts or takeovers; Opus review: 0 blocking, 1 major (fixed below), 1 minor (fixed), 2 nits; first complete verify run passed; 80k tokens. Major fixed on Opus in 1 round (101k tokens), its Opus review: 1 nit fixed, 1 nit left (no test for a --button-py between 0 and 1px). Screenshots run: no baseline changed.
