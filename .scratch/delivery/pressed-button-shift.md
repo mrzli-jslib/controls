@@ -29,7 +29,7 @@ Source: handoff from trading-lab, "a pressed button must not move its box".
   other users of `buttonVariants` (`calendar.tsx`, `pagination.tsx`,
   `questionnaire.tsx`, `button.tsx`) and any docs that describe the pressed look.
 - Depends on: none.
-- Status: in progress.
+- Status: blocked on the user's answer to the review's major finding (caller vertical padding loses to the pressed padding; CSS-variable fix proposed).
 - Commits:
-- Times: started 2026-12-19 11:43.
-- Measurements:
+- Times: started 2026-12-19 11:43; implementer run 6.4 min.
+- Measurements: Sonnet, no restarts or takeovers; Opus review: 0 blocking, 1 major (open), 1 minor (fixed), 2 nits; first complete verify run passed; 80k tokens. Branch worktree-agent-a842d4a425f493d75 (bef3032, a06efa6); screenshots not run.
