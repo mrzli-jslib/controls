@@ -13,7 +13,10 @@ import { isOneOf } from './is-one-of';
 // Adapted from shadcn's button (base-mira), fetched 2026-12-03: its looks and
 // sizes, as lists, and a pressed toggle (aria-pressed) in the outline and ghost
 // looks, shown as an open one (aria-expanded) is. The corners follow the
-// theme's radius.
+// theme's radius. A pressed button moves its content 1px down through its
+// padding (1px above and below at rest, 2px above and none below pressed), not
+// its box through translate-y-px as shadcn's does, so a press never changes
+// the box's size or position, which made a scrolling box overflow.
 
 /**
  * The looks of a button: filled with the primary color (`'default'`), outlined,
