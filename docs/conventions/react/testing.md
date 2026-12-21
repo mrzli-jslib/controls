@@ -1,14 +1,15 @@
 # Testing
 
-These rules add to `docs/conventions/shared/testing.md` for a `react`
-library, and override it where they say so.
+These rules add to the testing rules in `docs/conventions/shared/` for a
+`react` library, and override them where they say so.
 
 ## Where tests and stories go
 
 A `react` library has three kinds of checks, each a Vitest project in
 `vitest.config.ts`, and each is type-checked by its own TypeScript
-configuration, as the code style's
-[where the code runs](../shared/code-style.md#where-the-code-runs) says:
+configuration, as the library code style's
+[where the code runs](../shared/library/code-style.md#where-the-code-runs)
+says:
 
 | Kind      | Files                          | Vitest project | Runs in                 | TypeScript configuration  |
 | --------- | ------------------------------ | -------------- | ----------------------- | ------------------------- |
