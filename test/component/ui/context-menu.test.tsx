@@ -84,8 +84,6 @@ describe('context-menu', () => {
     it('stands at the right of the pointer, 4 px below it, at least 128 px wide', async () => {
       const screen = await render(<Actions />);
       const trigger = screen.getByText('Chart');
-      // Playwright names the offsets of a click from the element's corner x and y.
-      // oxlint-disable-next-line id-length
       await trigger.click({ button: 'right', position: { x: 10, y: 20 } });
       const content = screen.getByTestId('content');
       await expect.element(content).toBeVisible();

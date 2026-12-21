@@ -156,7 +156,6 @@ describe('slider', () => {
         const rootRect = root.getBoundingClientRect();
         const trackRect = track.getBoundingClientRect();
         await userEvent.click(root, {
-          // oxlint-disable-next-line id-length -- Playwright's position keys are x and y.
           position: { x: rootRect.width * 0.8, y: trackRect.top - rootRect.top - 4 },
         });
         expect(onValueChange.mock.lastCall?.[0]).toBeGreaterThan(60);

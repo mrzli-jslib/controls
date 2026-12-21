@@ -96,13 +96,10 @@ describe('button', () => {
     describe('while pressed', () => {
       const HOLD_MS = 1000;
 
-      // The names x and y are the ones of the DevTools protocol's mouse events.
-      /* oxlint-disable id-length */
       function centerOf(element: Element): { readonly x: number; readonly y: number } {
         const rect = element.getBoundingClientRect();
         return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
       }
-      /* oxlint-enable id-length */
 
       async function press(element: Element): Promise<void> {
         const point = { ...centerOf(element), button: 'left' as const };
