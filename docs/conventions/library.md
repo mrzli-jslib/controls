@@ -211,7 +211,7 @@ These add to `docs/conventions/react/shadcn.md`.
   `ItemGroup`'s does.
 - A control uses no module-level singleton, such as a shared toast manager:
   the caller creates its own and passes it in, as
-  `docs/conventions/shared/code-style.md` says.
+  `docs/conventions/shared/base/code-style.md` says.
 - A story's name stays true of what it shows after `play` has run,
   as `docs/conventions/react/testing.md` says.
 - Each control is one commit. A fix to it before it reaches `master` is
