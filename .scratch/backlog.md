@@ -79,3 +79,17 @@ output was cut short, so the test is unknown. Next time it fails, record
 the test's name and error here, then find why it is flaky. Story and
 component tests also failed now and then while several `verify` runs
 shared the machine (sheet, drawer, code block and select tests).
+
+## 10. No test for a pressed button with a padding between 0 and 1px
+
+From the review of the pressed button fix on 2026-12-21. A pressed button
+moves its content by `min(1px, var(--button-py))`, and the tests cover a
+`--button-py` of 0, the default 1px and 8px, but no value between 0 and 1px,
+where the box must also keep its height. The reviewer rated the risk as small.
+
+## 11. The toast screenshot changes between runs
+
+Seen on 2026-12-21: `bun run screenshots` changed `toast.png` although the
+toast had not changed. Only the rotation of the animated loading spinner
+differed, so the baseline was restored. Until the screenshot shows the spinner
+at a fixed point, each run may change this file.
