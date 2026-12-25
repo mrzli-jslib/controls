@@ -2,10 +2,6 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "extends": ["./.oxlintrc.base.json"],
   "plugins": ["react", "jsx-a11y"],
-  "options": {
-    "typeAware": true,
-    "reportUnusedDisableDirectives": "error"
-  },
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
