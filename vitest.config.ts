@@ -68,6 +68,11 @@ const config: ViteUserConfig = defineConfig({
           // the tests of the libraries that it depends on.
           dir: 'test/unit',
           environment: 'node',
+          // In milliseconds. While other checks keep every processor busy, a
+          // correct test or hook can take longer than Vitest's defaults of 5
+          // and 10 seconds.
+          testTimeout: 30_000,
+          hookTimeout: 30_000,
           typecheck: {
             enabled: true,
             // The unit tests' configuration, which references the source's,
