@@ -34,20 +34,25 @@
         "no-restricted-globals": [
           "error",
           {
-            "name": "Date",
-            "message": "Do not use Date. Use Temporal: see docs/conventions/shared/typescript/code-style.md."
-          },
-          "process",
-          "Buffer",
-          "global",
-          "require",
-          "module",
-          "exports",
-          "__dirname",
-          "__filename",
-          "setImmediate",
-          "clearImmediate",
-          "gc"
+            "globals": [
+              {
+                "name": "Date",
+                "message": "Do not use Date. Use Temporal: see docs/conventions/shared/typescript/code-style.md."
+              },
+              "process",
+              "Buffer",
+              "global",
+              "require",
+              "module",
+              "exports",
+              "__dirname",
+              "__filename",
+              "setImmediate",
+              "clearImmediate",
+              "gc"
+            ],
+            "checkGlobalObject": true
+          }
         ]
       }
     }
