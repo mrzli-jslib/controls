@@ -1,3 +1,7 @@
+// The calendar is react-day-picker's, which takes and gives its days only as
+// Dates, so its stories use Date.
+/* oxlint-disable no-restricted-globals, typescript/no-restricted-types */
+
 import { type ReactElement, useState } from 'react';
 import type { DateRange, DayButtonProps } from 'react-day-picker';
 import { expect } from 'storybook/test';

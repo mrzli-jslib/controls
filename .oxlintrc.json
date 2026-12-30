@@ -33,6 +33,10 @@
         "import/no-nodejs-modules": "error",
         "no-restricted-globals": [
           "error",
+          {
+            "name": "Date",
+            "message": "Do not use Date. Use Temporal: see docs/conventions/shared/typescript/code-style.md."
+          },
           "process",
           "Buffer",
           "global",

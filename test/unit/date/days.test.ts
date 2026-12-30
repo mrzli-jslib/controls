@@ -146,7 +146,8 @@ describe('days', () => {
       const call = () => {
         checkDayRange(
           Temporal.PlainDate.from('2020-01-02'),
-          // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+          // A Date is a likely wrong value, which the check must reject.
+          // oxlint-disable-next-line no-restricted-globals, typescript/no-unsafe-type-assertion
           new Date(0) as unknown as Temporal.PlainDate,
         );
       };

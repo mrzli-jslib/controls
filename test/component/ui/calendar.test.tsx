@@ -1,3 +1,7 @@
+// The calendar is react-day-picker's, which takes and gives its days only as
+// Dates, so its tests use Date.
+/* oxlint-disable no-restricted-globals, typescript/no-restricted-types */
+
 import { type ReactElement, useState } from 'react';
 import type { DayButtonProps } from 'react-day-picker';
 import { de } from 'react-day-picker/locale';

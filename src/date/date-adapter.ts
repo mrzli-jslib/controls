@@ -1,3 +1,7 @@
+// react-day-picker takes and gives its days only as Dates, so this file, which
+// converts them, uses Date.
+/* oxlint-disable no-restricted-globals, typescript/no-restricted-types */
+
 import { Temporal } from '@js-temporal/polyfill';
 
 // The calendar's days are react-day-picker's Dates at the local midnight, and

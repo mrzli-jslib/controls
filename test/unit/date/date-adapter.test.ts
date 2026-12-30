@@ -44,6 +44,8 @@ describe('date-adapter', () => {
     }
 
     it('gives the local day of a Date that is not at midnight', () => {
+      // react-day-picker gives its days only as Dates.
+      // oxlint-disable-next-line no-restricted-globals
       const actual = dayOfDate(new Date(2024, 1, 29, 23, 59));
       expect(actual.toString()).toBe('2024-02-29');
     });
